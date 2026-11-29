@@ -20,6 +20,9 @@ python3 werkzeug/seite.py veroeffentlichen -m "..." --warte-auf "Merkmal" --url 
 Tafelbilder werden mit `tafelbild bau X.tafel.json --oeffentlich -o <klasse>/<reihe>/<id>/index.html`
 direkt hierher gebaut (ohne Lehrer-Notizen).
 
+`seite.py bauen` setzt in jede Seite das App-Symbol für „Zum Home-Bildschirm“
+(`images/apple-touch-icon.png`, Quelle `images/apple-touch-icon.svg`) als relativen Link ein.
+
 ## Grenzen
 
 GitHub empfiehlt höchstens 1 GB pro Repo und lehnt Dateien ab 100 MB ab. `seite.py pruefen`

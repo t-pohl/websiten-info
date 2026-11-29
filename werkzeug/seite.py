@@ -39,6 +39,7 @@ WARN_REPO_MB = 500                   # GitHub empfiehlt hoechstens 1 GB
 ARTEN = {'tafelbild': 'Tafelbild', 'simulation': 'Simulation', 'programm': 'Programm',
          'wettbewerb': 'Wettbewerb', 'arbeitsblatt': 'Arbeitsblatt', 'seite': 'Seite'}
 FARBEN = ['daten', 'systeme', 'algorithmen', 'ki', 'sicherheit', 'theorie']
+ICON = 'images/apple-touch-icon.png'   # App-Symbol fuer "Zum Home-Bildschirm" (iPad/iPhone)
 
 
 class Fehler(Exception):
@@ -249,6 +250,7 @@ def seite_html(tiefe, titel, krumen, inhalt):
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{e(kopf)}</title>
   <link rel="stylesheet" href="{vor}stil.css">
+  {icon_link(vor)}
 </head>
 <body>
   <header class="leiste"><a class="marke" href="{vor}"><span class="marke-name">Informatik</span><span class="marke-punkt">.</span><span class="marke-zusatz">Unterricht</span></a></header>
@@ -260,6 +262,25 @@ def seite_html(tiefe, titel, krumen, inhalt):
 </body>
 </html>
 '''
+
+
+def icon_link(vor):
+    return f'<link rel="apple-touch-icon" sizes="180x180" href="{vor}{ICON}">'
+
+
+def icon_einsetzen(datei, tiefe):
+    """Setzt den apple-touch-icon-Link in eine fertige Seite (Tafelbild, Programm ...), falls er fehlt.
+    Relativer Pfad, weil die Seite unter /websiten-schule/ liegt und /images/... dort ins Leere ginge."""
+    text = datei.read_text(encoding='utf-8')
+    if 'rel="apple-touch-icon"' in text:
+        return False
+    m = (re.search(r'<meta\s+charset=[^>]*>', text, re.I)
+         or re.search(r'<head(\s[^>]*)?>', text, re.I))
+    if not m:
+        raise Fehler(f'{datei}: kein <head> gefunden, App-Symbol nicht eingesetzt.')
+    neu = text[:m.end()] + '\n' + icon_link('../' * tiefe) + text[m.end():]
+    datei.write_text(neu, encoding='utf-8')
+    return True
 
 
 def zahl(n, eins, mehr):
@@ -316,6 +337,10 @@ def bauen():
             (REPO / k['id'] / r['id'] / 'index.html').write_text(
                 seite_html(2, r['titel'], [(k['titel'], '../'), (r['titel'], None)], inhalt), encoding='utf-8')
             gebaut += 1
+            for s in r['seiten']:
+                seite = REPO / k['id'] / r['id'] / s['id'] / 'index.html'
+                if seite.exists() and icon_einsetzen(seite, 3):
+                    print(f'App-Symbol eingesetzt: {k["id"]}/{r["id"]}/{s["id"]}/')
     print(f'Uebersichten gebaut: {gebaut}')
 
 
