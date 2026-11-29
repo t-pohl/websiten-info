@@ -20,6 +20,25 @@
       ]
     },
     {
+      "id": "9",
+      "titel": "Klasse 9",
+      "reihen": [
+        {
+          "id": "datenbankentwurf-und-abfragen",
+          "titel": "Datenbankentwurf und -abfragen",
+          "seiten": [
+            {
+              "id": "merkkarte-ii",
+              "titel": "SQL: ORDER BY, DISTINCT, Rechnen",
+              "beschreibung": "SQL-Simulation zur Musik-Datenbank",
+              "datum": "2026-12-01",
+              "art": "tafelbild"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "10hf",
       "titel": "Klasse 10HF",
       "reihen": [
