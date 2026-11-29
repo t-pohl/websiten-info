@@ -28,6 +28,34 @@
           "titel": "Datenbankentwurf und -abfragen",
           "seiten": [
             {
+              "id": "order-by",
+              "titel": "SQL: ORDER BY",
+              "beschreibung": "SQL-Simulation zum Spiele-Shop",
+              "datum": "2026-11-03",
+              "art": "tafelbild"
+            },
+            {
+              "id": "distinct",
+              "titel": "SQL: DISTINCT",
+              "beschreibung": "SQL-Simulation zum Sportverein",
+              "datum": "2026-11-10",
+              "art": "tafelbild"
+            },
+            {
+              "id": "rechnen",
+              "titel": "SQL: Rechnen",
+              "beschreibung": "SQL-Simulation zum Spiele-Shop",
+              "datum": "2026-11-10",
+              "art": "tafelbild"
+            },
+            {
+              "id": "primaerschluessel",
+              "titel": "SQL: Der Primärschlüssel",
+              "beschreibung": "SQL-Simulation zur Schul-Datenbank",
+              "datum": "2026-11-24",
+              "art": "tafelbild"
+            },
+            {
               "id": "merkkarte-ii",
               "titel": "SQL: ORDER BY, DISTINCT, Rechnen",
               "beschreibung": "SQL-Simulation zur Musik-Datenbank",

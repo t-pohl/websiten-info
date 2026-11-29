@@ -1682,8 +1682,10 @@ async (block, konfig) => {
     nr++;
     [e, f] = lauf(s.sql);
     const kopf = e ? e.spalten.map(x => x.name).join(' | ') : '';
-    erg.push([`Schritt ${nr}${s.kurz ? ' (' + s.kurz + ')' : ''}: ${zeile(s.sql)} → ${e ? e.zeilen.length + ' Zeilen [' + kopf + ']' : 'Fehler'}`,
-              !!e && e.zeilen.length > 0, f || (e && !e.zeilen.length ? 'leeres Ergebnis' : '')]);
+    const name = `Schritt ${nr}${s.kurz ? ' (' + s.kurz + ')' : ''}: ${zeile(s.sql)}`;
+    if (s.fehler) erg.push([`${name} → Fehler (gewollt)`, !e, f || 'kein Fehler, obwohl "fehler": true']);
+    else erg.push([`${name} → ${e ? e.zeilen.length + ' Zeilen [' + kopf + ']' : 'Fehler'}`,
+                   !!e && e.zeilen.length > 0, f || (e && !e.zeilen.length ? 'leeres Ergebnis' : '')]);
   }
   // Oberflaeche: Schritt-Knopf laedt die Abfrage, Ausfuehren zeigt die Tabelle
   const knoepfe = [...block.querySelectorAll('.sql-schritt')];
@@ -1699,6 +1701,20 @@ async (block, konfig) => {
     const impuls = getComputedStyle(block.querySelector('.sql-impuls')).display !== 'none';
     block.querySelector('[data-sql="szenario"]').click();
     erg.push(['Szenario zeigen blendet den Impuls ein', !s1.impuls || impuls, '']);
+  }
+  // 🔑 im Ergebnis erst ab dem Schritt mit "schluessel": true
+  const sk = (d.schritte || []).filter(s => !s.teil).findIndex(s => s.schluessel);
+  if (sk >= 0) {
+    const pkVorher = !!(sql.neu(), block.querySelector('.sql-ergebnis thead .sql-pk'));
+    const ss = (d.schritte || []).filter(s => !s.teil)[sk];
+    knoepfe[sk].click(); block.querySelector('[data-sql="los"]').click(); await warte(100);
+    const tabDa = sql.fuehreAus(ss.sql).tabelle;
+    if (ss.schluessel !== true && !ss.schluessel.includes(tabDa))
+      return [...erg, [`Schritt ${sk + 1} mit "schluessel" fragt eine der genannten Tabellen ab`, false, tabDa]];
+    const pkDanach = !!block.querySelector('.sql-ergebnis thead .sql-pk');
+    erg.push([`🔑 im Ergebnis erst ab Schritt ${sk + 1}`, !pkVorher && pkDanach, `${pkVorher} ${pkDanach}`]);
+    sql.neu(); await warte(50);
+    erg.push(['Neu beginnen nimmt das 🔑 im Ergebnis wieder weg', !block.querySelector('.sql-ergebnis thead .sql-pk'), '']);
   }
   // Schema: Klick auf jeden Tabellennamen gibt die ganze Tabelle aus
   block.querySelector('[data-sql="schema"]').click();
@@ -1717,9 +1733,14 @@ async (block, konfig) => {
   const gross = Object.entries(d.tabellen).sort((a, b) => b[1].zeilen.length - a[1].zeilen.length)[0][0];
   sql.setze(`SELECT * FROM ${gross}`); sql.ausfuehren(); await warte(80);
   const box = block.querySelector('.sql-ergebnis'), tab = box.querySelector('table');
-  erg.push([`Ganze Tabelle ${gross} passt ohne Scrollen ins Ergebnisfeld`, tab.offsetHeight <= box.clientHeight + 2 && tab.scrollWidth <= box.clientWidth + 2,
-            `${tab.offsetHeight}/${box.clientHeight} ${tab.scrollWidth}/${box.clientWidth}`]);
   const fs = parseFloat(tab.style.fontSize);
+  const passt = tab.offsetHeight <= box.clientHeight + 2;
+  if (passt || fs > 16.5)
+    erg.push([`Ganze Tabelle ${gross} passt ohne Scrollen ins Ergebnisfeld`, passt && tab.scrollWidth <= box.clientWidth + 2,
+              `${tab.offsetHeight}/${box.clientHeight} ${tab.scrollWidth}/${box.clientWidth}`]);
+  else
+    erg.push([`Tabelle ${gross} ist zu groß für 16 px: Ergebnisfeld scrollt, Breite passt`, tab.scrollWidth <= box.clientWidth + 2
+              && getComputedStyle(box).overflowY === 'auto', `${tab.offsetHeight}/${box.clientHeight} ${tab.scrollWidth}/${box.clientWidth}`]);
   erg.push([`Ergebnisschrift lesbar (${Math.round(fs)} px)`, fs >= 16, '']);
   sql.neu();
   return erg;
@@ -2265,7 +2286,9 @@ window.TafelEigen = (function () {
    [LIMIT n]; Rechnen + - * / mit Klammern (ganze Zahl / ganze Zahl schneidet ab wie in SQL, Kommazahl-Spalten
    ("dezimal") rechnen mit .0); SQL-Woerter hinter AS -> Fehler; eine Tabelle pro Abfrage (kein JOIN).
    konfig.daten = {datenbank, tabellen: {name: {spalten, zeilen, dezimal, typen}}, schluessel: {tabelle: [spalten]},
-   schritte: [{teil} | {kurz, impuls, sql}], start}. Fuer den Test: block.sql = {fuehreAus, setze, ausfuehren}. */
+   schritte: [{teil} | {kurz, impuls, sql, fehler, schluessel}], start}. fehler: true = Schritt zeigt absichtlich eine
+   Fehlermeldung; schluessel: true (oder Liste von Tabellen) = ab diesem Schritt (bis "Neu beginnen") tragen
+   die Schluesselspalten dieser Tabellen im Ergebnis ein 🔑. Fuer den Test: block.sql = {fuehreAus, setze, ausfuehren}. */
 (function () {
   'use strict';
 
@@ -2618,6 +2641,7 @@ function SqlEngine(TABELLEN) {
     return {
       spalten: ausgabe.map((a, i) => ({
         name: a.name, berechnet: a.berechnet,
+        quelle: a.x.art === 'spalte' ? tab.spalten[a.x.idx] : null,
         istZahl: zeilen.length ? !zeilen[0].zellen[i].istText : false,
       })),
       zeilen: zeilen.map(r => ({ id: r.id, zellen: r.zellen.map(c => ({ text: c.text, weg: c.weg })) })),
@@ -2705,6 +2729,8 @@ window.TafelEigen.registrieren('sql', (block, konfig) => {
     schemaKnopf = $('[data-sql="schema"]'), schemaBox = $('.sql-schema');
   let letzterSchl = '', letztesErgebnis = null, rechenweg = false, animToken = 0;
   let szenario = false, aktiverSchritt = null;
+  // ab einem Schritt mit "schluessel" (true = alle Tabellen, sonst Liste) tragen Schluesselspalten im Ergebnis ein 🔑
+  let pkImErgebnis = new Set();
   const schrittKnoepfe = [];
 
   function groesseAnpassen() {
@@ -2761,7 +2787,9 @@ window.TafelEigen.registrieren('sql', (block, konfig) => {
       const so = sortNr.get(i);
       const kl = [s.istZahl ? 'zahl' : '', s.berechnet ? 'ber' : '', so ? 'sort' : ''].join(' ').trim();
       const pfeil = so ? `<span class="pfeil">${so.absteigend ? '▼' : '▲'}${mehrere ? `<sub>${so.nr}</sub>` : ''}</span>` : '';
-      return `<th class="${kl}">${esc(s.name)}${pfeil}</th>`;
+      const pk = pkImErgebnis.has(e.tabelle) && s.quelle && (schluessel[e.tabelle] || []).includes(s.quelle)
+        ? '<span class="sql-pk" title="Primärschlüssel">🔑</span>' : '';
+      return `<th class="${kl}">${pk}${esc(s.name)}${pfeil}</th>`;
     }).join('');
   }
 
@@ -2811,7 +2839,8 @@ window.TafelEigen.registrieren('sql', (block, konfig) => {
     const hZ = zeile.getBoundingClientRect().height / probe, hK = kopf.getBoundingClientRect().height / probe;
     let f = (ergebnisBox.clientHeight - 4) / (hZ * gesamtZeilen + hK);
     const max = parseFloat(getComputedStyle(ui).fontSize) * 1.9;
-    f = Math.max(12, Math.min(max, f));
+    // nicht kleiner als 16 px: passt eine grosse Tabelle so nicht, scrollt das Ergebnisfeld
+    f = Math.max(16, Math.min(max, f));
     tab.style.fontSize = f + 'px';
     if (tab.scrollWidth > ergebnisBox.clientWidth) {
       f = Math.max(12, f * ergebnisBox.clientWidth / tab.scrollWidth);
@@ -2843,6 +2872,7 @@ window.TafelEigen.registrieren('sql', (block, konfig) => {
     b.addEventListener('click', () => {
       schrittKnoepfe.forEach(([x]) => x.classList.toggle('aktiv', x === b));
       aktiverSchritt = s;
+      if (s.schluessel) (s.schluessel === true ? namen : s.schluessel).forEach(n => pkImErgebnis.add(n));
       schritteBeschriften();
       setze(s.sql);
       eingabe.focus();
@@ -2876,6 +2906,7 @@ window.TafelEigen.registrieren('sql', (block, konfig) => {
   function neu() {
     schrittAus();
     if (rechenweg) wegKnopf.click();
+    pkImErgebnis = new Set();
     letzterSchl = ''; letztesErgebnis = null; ergebnisBox.innerHTML = '';
     setze(start);
     ausfuehren();

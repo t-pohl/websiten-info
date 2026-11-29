@@ -1,0 +1,3051 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SQL – Der Primärschlüssel</title>
+  <style>
+/* ===================== Reset & Base ===================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f7f8fa; color: #1a1a2e; line-height: 1.6; }
+a { color: #4a90d9; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ===================== Navbar ===================== */
+.navbar {
+  background: #1b1f24;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .75rem 2rem;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-brand a { color: #fff; font-size: 1.2rem; font-weight: 700; }
+/* Logo "Informatik.book": Farben wie im Logo-Zeichen (static/img/logo-mark.svg) */
+.brand-logo { display: inline-flex; align-items: center; gap: .55rem; text-decoration: none !important; }
+.brand-mark { display: block; width: 34px; height: 34px; }
+.brand-text { font-size: 1.35rem; letter-spacing: -.01em; line-height: 1; white-space: nowrap; }
+.brand-name { color: #fff; font-weight: 800; }
+.brand-dot { color: #4fe0dc; font-weight: 800; }
+.brand-book { color: #c3ccd4; font-weight: 400; }
+.nav-links a {
+  color: #ccd; margin-left: 1.5rem; font-size: .95rem;
+}
+.nav-links a:hover { color: #fff; }
+.nav-toggle { display: none; }
+/* Schmale Bildschirme (Handy): Menue eingeklappt, Knopf ☰ klappt es unter der Kopfzeile aus; ohne JS bleibt alles sichtbar */
+@media (max-width: 700px) {
+  .navbar { padding: .6rem 1rem; flex-wrap: wrap; }
+  .js .nav-toggle { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+    margin-left: auto; font-size: 1.5rem; line-height: 1; color: #fff; background: transparent;
+    border: 1px solid rgba(255,255,255,.35); border-radius: 8px; cursor: pointer; }
+  .js .nav-links { display: none; flex-basis: 100%; flex-direction: column; padding-top: .4rem; }
+  .js .navbar.nav-offen .nav-links { display: flex; }
+  .nav-links a { margin-left: 0; padding: .7rem .2rem; font-size: 1rem; border-top: 1px solid rgba(255,255,255,.12); }
+  .brand-text { font-size: 1.15rem; }
+}
+
+/* ===================== Main ===================== */
+.main-content { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
+
+/* Sections embedding the BFS widget need much more horizontal room than plain text/exercises. */
+.wide-page .main-content { max-width: 1900px; }
+
+/* ===================== Flash Messages ===================== */
+.flash-messages { margin-bottom: 1rem; }
+.alert {
+  padding: .75rem 1rem; border-radius: 6px; margin-bottom: .5rem;
+  font-size: .95rem;
+}
+.alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.alert-danger  { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+.alert-info    { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+.alert-warning { background: #fff3cd; color: #856404; border: 1px solid #ffc107; }
+
+/* ===================== Buttons ===================== */
+.btn {
+  display: inline-block; padding: .55rem 1.2rem; border-radius: 6px;
+  font-size: .95rem; font-weight: 600; border: none; cursor: pointer;
+  transition: background .2s, transform .1s;
+}
+.btn:hover { transform: translateY(-1px); text-decoration: none; }
+.btn:active { transform: translateY(0); }
+.btn-primary   { background: #4a90d9; color: #fff; }
+.btn-primary:hover { background: #3578c7; color: #fff; }
+.btn-secondary { background: #e2e6ea; color: #333; }
+.btn-secondary:hover { background: #cdd3da; }
+.btn-hint      { background: #fff3cd; color: #856404; border: 1px solid #ffc107; }
+.btn-hint:hover { background: #ffe69c; }
+.btn-sm { padding: .35rem .85rem; font-size: .85rem; }
+.btn-loeschen { background: #fff; color: #b42318; border: 1px solid #e4a3a0; }
+.btn-loeschen:hover { background: #fdecec; color: #8f1c13; }
+.btn-gefahr { background: #c62828; color: #fff; }
+.btn-gefahr:hover { background: #a11d1d; color: #fff; }
+.btn-gefahr:disabled { background: #e8a5a5; cursor: not-allowed; transform: none; }
+.geloeschte-schueler { margin: 1rem 0; border: 1px solid #ddd; border-radius: 8px; padding: .5rem .9rem; background: #fafafa; }
+.geloeschte-schueler summary { cursor: pointer; font-weight: 600; }
+.geloeschte-schueler form { margin: 0; }
+/* Kollegenverwaltung (teacher/colleagues.html, kollegen-liste.js) */
+.kollegen-filter { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: .5rem 0 .8rem; }
+.kollegen-filter input[type=search] { min-width: 14rem; flex: 1 1 14rem; max-width: 26rem; padding: .35rem .5rem; }
+.kollegen-anzahl { color: #4a5a63; }
+.sortier-knopf { background: none; border: 0; padding: .2rem 0; font: inherit; font-weight: 600; cursor: pointer; color: inherit; text-align: left; }
+.sortier-knopf[aria-sort=ascending]::after { content: ' \25B2'; }
+.sortier-knopf[aria-sort=descending]::after { content: ' \25BC'; }
+.stufe-marke { display: inline-block; border-radius: 999px; padding: .05rem .55rem; font-size: .85rem; font-weight: 600; white-space: nowrap; background: #eef2f5; }
+.stufe-marke.stufe-1 { background: #e6f4ea; color: #1d6b38; }
+.stufe-marke.stufe-2 { background: #fff3dc; color: #8a5a00; }
+.stufe-marke.stufe-3 { background: #e8eefc; color: #2446a8; }
+.kollegen-tabelle .stufe-form { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+/* Auswertung der Moodle-Berichte (teacher/auswertung.html, auswertung.js) */
+.auswertung-datei input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.auswertung-datei { display: inline-block; margin-right: .6rem; }
+.auswertung-anleitung { margin-top: .8rem; }
+.auswertung-leiste { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: 1rem 0 .5rem; }
+.auswertung-knoepfe { display: flex; gap: .4rem; flex-wrap: wrap; }
+.auswertung-titel { margin: .6rem 0 .2rem; }
+.auswertung-tabelle td, .auswertung-tabelle th { text-align: center; white-space: nowrap; }
+.auswertung-tabelle td:first-child, .auswertung-tabelle th:first-child { text-align: left; }
+.aw-name { background: none; border: 0; padding: 0; font: inherit; color: #0f5f8a; cursor: pointer; text-decoration: underline; text-align: left; }
+.aw-zelle.ist-fertig { background: #dff3e4; color: #1d6b38; font-weight: 600; }
+.aw-zelle.ist-teil { background: #fff3dc; color: #8a5a00; }
+.aw-zelle.ist-offen { color: #9aa5ad; }
+.aw-person { margin-top: 1rem; }
+.aw-antworten td { vertical-align: top; text-align: left; }
+.aw-antwort pre { white-space: pre-wrap; margin: 0; font-family: ui-monospace, Consolas, monospace; font-size: .9rem; }
+.auswertung-erkannt, .auswertung-wahl { display: inline-flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+.auswertung-erkannt[hidden], .auswertung-wahl[hidden] { display: none; }
+.aw-kapitel-knopf { background: none; border: 0; padding: .2rem .3rem; font: inherit; font-weight: 600; color: #0f5f8a; cursor: pointer; text-decoration: underline; }
+.aw-stand td { vertical-align: top; text-align: left; }
+.aw-stand .aw-leute { display: flex; flex-wrap: wrap; gap: .25rem; }
+.aw-stand .aw-chip { border-radius: 999px; padding: .1rem .55rem; font-size: .9rem; border: 1px solid transparent; }
+.aw-chip.ist-richtig { background: #dff3e4; color: #1d6b38; }
+.aw-chip.ist-uebersprungen { background: #fde8e4; color: #9a3412; }
+.aw-chip.ist-gespeichert { background: #e6f0fb; color: #0f5f8a; }
+.aw-chip.ist-offen { background: #f1f3f5; color: #6b7780; }
+.aw-stand details summary { cursor: pointer; }
+@media print {
+  .navbar, .auswertung-start, .auswertung-leiste, .auswertung-kopf .btn, .site-footer { display: none !important; }
+  .table-scroll { overflow: visible !important; }
+  .aw-zelle.ist-fertig, .aw-zelle.ist-teil { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .aw-name, .aw-kapitel-knopf { color: inherit; text-decoration: none; }
+  .aw-chip { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+/* Dashboard Stufe 0 (teacher/dashboard_basis.html) */
+.basis-haupt { border-left: 4px solid #0f7b8a; margin-bottom: 1rem; }
+.basis-karten { margin-bottom: 1rem; }
+.basis-kommt { opacity: .8; border-style: dashed; }
+.kommt-marke { font-size: .75rem; font-weight: 600; background: #eef2f5; color: #4a5a63; border-radius: 999px; padding: .1rem .5rem; vertical-align: middle; }
+.basis-vollversion { background: #f7f9fa; }
+/* Einverstaendnis je Schueler (einverstaendnis.py) */
+.einverstaendnis-kasten { margin: .5rem 0 1rem; border-left: 4px solid #0083a7; background: #eef8fc; border-radius: 6px; padding: .6rem .9rem; }
+.einverstaendnis-kasten p { margin: 0 0 .5rem; }
+.einverstaendnis-knoepfe { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.einverstaendnis-knoepfe form, .einverstaendnis-zelle form { margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.wartet-marke { color: #9a5b00; font-weight: 600; white-space: nowrap; }
+.wartende-hinweis { color: #9a5b00; font-weight: 600; }
+
+/* ===================== Hero ===================== */
+.hero {
+  text-align: center; padding: 4rem 1rem;
+  background: linear-gradient(135deg, #1b1f24 0%, #1e2a3a 55%, #16404a 100%);
+  border-radius: 12px; color: #fff; margin-bottom: 2rem;
+}
+.hero h1 { font-size: 2.2rem; margin-bottom: 1rem; }
+.hero-sub { font-size: 1.1rem; color: #b0c4de; margin-bottom: 2rem; }
+.hero-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.btn-oopventure {
+  display: inline-flex; align-items: center; gap: .9rem; margin-top: 2rem; padding: .7rem 1.4rem .7rem .8rem;
+  border-radius: 999px; color: #fff; text-align: left;
+  background: linear-gradient(120deg, #a3c02a 0%, #7f9a0f 55%, #5d7209 100%);
+  box-shadow: 0 6px 18px rgba(127,154,15,.45), inset 0 1px 0 rgba(255,255,255,.35);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn-oopventure:hover { text-decoration: none; transform: translateY(-2px); box-shadow: 0 10px 24px rgba(127,154,15,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+.btn-oopventure:focus-visible { outline: 3px solid #fde68a; outline-offset: 3px; }
+.btn-oopventure-held { width: 52px; height: 52px; background: rgba(255,255,255,.18); border-radius: 50%; padding: 4px; object-fit: contain; }
+.btn-oopventure-text { display: grid; line-height: 1.25; }
+.btn-oopventure-titel { font-size: 1.25rem; font-weight: 800; letter-spacing: .01em; }
+.btn-oopventure-sub { font-size: .88rem; color: #eef5d2; }
+.btn-oopventure-coin { width: 30px; height: 30px; transition: transform .4s ease; }
+.btn-oopventure:hover .btn-oopventure-coin { transform: rotateY(180deg); }
+.hero-abenteuer { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1rem; }
+.btn-codeventure {
+  background: linear-gradient(120deg, #2bb3a3 0%, #13867a 55%, #0b5f57 100%);
+  box-shadow: 0 6px 18px rgba(19,134,122,.45), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.btn-codeventure:hover { box-shadow: 0 10px 24px rgba(19,134,122,.55), inset 0 1px 0 rgba(255,255,255,.35); }
+.btn-codeventure .btn-oopventure-sub { color: #d6f3ef; }
+@media (max-width: 480px) {
+  .btn-oopventure { gap: .6rem; padding: .55rem 1rem .55rem .55rem; }
+  .btn-oopventure-held { width: 42px; height: 42px; }
+  .btn-oopventure-titel { font-size: 1.05rem; }
+  .btn-oopventure-sub { font-size: .78rem; }
+  .btn-oopventure-coin { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-oopventure, .btn-oopventure-coin { transition: none; }
+  .btn-oopventure:hover { transform: none; }
+  .btn-oopventure:hover .btn-oopventure-coin { transform: none; }
+}
+
+/* Banner: Logo gross (Farben wie .brand-* in der Kopfzeile) */
+.hero-logo { display: inline-flex; align-items: center; gap: 1.1rem; margin-bottom: 1.2rem; max-width: 100%; }
+.hero-logo-mark { width: 96px; height: 96px; flex: none; }
+.hero-logo-text { font-size: 3.6rem; letter-spacing: -.02em; line-height: 1; white-space: nowrap; }
+@media (max-width: 600px) {
+  .hero { padding: 2.5rem 1rem; }
+  .hero-logo { gap: .6rem; }
+  .hero-logo-mark { width: 54px; height: 54px; }
+  .hero-logo-text { font-size: 2.1rem; }
+}
+
+/* Kacheln je Klassenstufe (Startseite) und je Themenfeld (Stufenseite), Motive: static/img/themen/ */
+.stufen-kacheln, .feld-kacheln {
+  display: grid; gap: 1.1rem; margin: 1rem 0 2.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+}
+.stufen-kachel, .feld-kachel {
+  position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; gap: .35rem;
+  min-height: 150px; padding: 1.2rem 1.3rem; border-radius: 14px; color: #fff; text-decoration: none !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .18); transition: transform .15s ease, box-shadow .15s ease;
+}
+.stufen-kachel::after, .feld-kachel::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; background: var(--motive); opacity: .22;
+}
+a.stufen-kachel:hover, a.feld-kachel:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15, 23, 42, .28); }
+a.stufen-kachel:focus-visible, a.feld-kachel:focus-visible { outline: 3px solid #4fe0dc; outline-offset: 3px; }
+.stufen-kachel { min-height: 170px; background: linear-gradient(135deg, #1b1f24 0%, #1e3348 60%, #135e66 100%); }
+.stufen-kachel::after { opacity: .2; }
+.stufen-kachel-titel { font-size: 1.7rem; font-weight: 800; letter-spacing: -.01em; }
+.stufen-kachel-sub { color: #c3ccd4; font-size: .92rem; }
+.stufen-kachel-zahl {
+  margin-top: auto; align-self: flex-start; font-size: .8rem; font-weight: 600; color: #1b1f24;
+  background: #4fe0dc; border-radius: 999px; padding: .15rem .65rem;
+}
+.feld-kachel-bereich { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
+.feld-kachel-titel { font-size: 1.2rem; font-weight: 800; line-height: 1.25; max-width: 85%; }
+.feld-kachel-text { font-size: .9rem; opacity: .92; max-width: 80%; }
+.feld-kachel-marke {
+  margin-top: auto; align-self: flex-start; font-size: .78rem; font-weight: 700;
+  background: rgba(255, 255, 255, .22); border-radius: 999px; padding: .15rem .65rem;
+}
+.feld-kachel-links { display: grid; gap: .25rem; margin-top: auto; }
+/* Abiturtraining freigegeben: zwei Wege auf der Kachel (Heft bzw. Lernwelt und Abiturtraining) */
+.feld-kachel-wege { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
+.feld-kachel-weg {
+  display: inline-flex; align-items: center; min-height: 44px; padding: .2rem .9rem; border-radius: 999px;
+  background: rgba(255, 255, 255, .22); color: #fff !important; font-weight: 700; font-size: .9rem; text-decoration: none !important;
+}
+.feld-kachel-weg:hover, .feld-kachel-weg:focus-visible { background: rgba(255, 255, 255, .38); }
+.feld-kachel-weg.ist-abitur { background: #fff; color: #1b1f24 !important; }
+.feld-kachel-links a { color: #fff; font-weight: 700; }
+.bereich-daten { background: linear-gradient(135deg, #1e3a8a, #2563eb); }
+.bereich-systeme { background: linear-gradient(135deg, #4c1d95, #7c3aed); }
+.bereich-algorithmen { background: linear-gradient(135deg, #115e59, #0d9488); }
+.bereich-ki { background: linear-gradient(135deg, #9a3412, #ea580c); }
+.bereich-sicherheit { background: linear-gradient(135deg, #7f1d1d, #dc2626); }
+.bereich-theorie { background: linear-gradient(135deg, #312e81, #4f46e5); }
+.bereich-allgemein { background: linear-gradient(135deg, #1b1f24, #334155); }
+/* Themenfeld ohne Inhalt: sichtbar, aber ausgegraut und nicht anklickbar */
+.feld-kachel.ist-leer { background: linear-gradient(135deg, #8a94a3, #aab3bf); box-shadow: none; cursor: default; color: #f4f6f8; }
+.feld-kachel.ist-leer::after { opacity: .14; }
+@media (prefers-reduced-motion: reduce) {
+  .stufen-kachel, .feld-kachel { transition: none; }
+  a.stufen-kachel:hover, a.feld-kachel:hover { transform: none; }
+}
+
+/* ===================== Auth Forms ===================== */
+.auth-intro {
+  background: #eef7f7; border-left: 4px solid #4fe0dc; border-radius: 6px;
+  padding: .7rem .9rem; margin: .25rem 0 1.1rem; font-size: .92rem; color: #334155;
+}
+.auth-container {
+  max-width: 480px; margin: 2rem auto; background: #fff;
+  border-radius: 10px; padding: 2rem; box-shadow: 0 4px 20px rgba(0,0,0,.1);
+}
+.auth-container h2 { margin-bottom: 1.5rem; }
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; margin-bottom: .3rem; font-weight: 600; font-size: .9rem; }
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%; padding: .6rem .85rem; border: 1.5px solid #dee2e6;
+  border-radius: 6px; font-size: 1rem;
+}
+.form-group input:focus, .form-group select:focus { border-color: #4a90d9; outline: none; }
+.form-hint { font-size: .85rem; color: #666; margin-top: .75rem; }
+.form-check { display: flex; align-items: baseline; gap: .4rem; flex-wrap: wrap; margin-bottom: 1rem; cursor: pointer; }
+.form-check .form-hint { margin: 0; }
+
+.tab-nav { display: flex; gap: .5rem; margin-bottom: 1.5rem; }
+.tab-btn {
+  padding: .4rem 1rem; border: 1.5px solid #dee2e6; background: #f8f9fa;
+  border-radius: 6px; cursor: pointer; font-size: .9rem;
+}
+.tab-btn.active { background: #4a90d9; color: #fff; border-color: #4a90d9; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.code-result { text-align: center; }
+.login-code-display {
+  font-size: 2.5rem; font-weight: 800; letter-spacing: .2em;
+  background: #e8f4fd; padding: 1rem; border-radius: 8px;
+  margin: 1rem 0; color: #1a1a2e;
+}
+
+/* ===================== Dashboard ===================== */
+.page-header { margin-bottom: 1.5rem; }
+.oopventure-kachel {
+  display: grid; gap: .2rem; margin-bottom: 1.5rem; padding: 1rem 1.25rem; border-radius: 12px;
+  background: linear-gradient(120deg, #7f9a0f, #5d7209); color: #fff; box-shadow: 0 4px 14px rgba(60,80,0,.18);
+}
+.oopventure-kachel:hover { text-decoration: none; filter: brightness(1.05); }
+.oopventure-kachel-titel { font-size: 1.3rem; font-weight: 800; }
+.codeventure-kachel { background: linear-gradient(120deg, #1f8a70, #146152); box-shadow: 0 4px 14px rgba(0,70,55,.18); }
+.page-header h1 { font-size: 1.8rem; }
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.cards-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.2rem;
+}
+.card {
+  background: #fff; border-radius: 10px; padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,.07);
+}
+.card h3 { margin-bottom: .4rem; }
+.code-badge {
+  display: inline-block; background: #e8f4fd; color: #1a73e8;
+  padding: .2rem .6rem; border-radius: 4px; font-size: .9rem;
+}
+.empty-state { text-align: center; padding: 3rem; color: #666; }
+
+/* ===================== Teacher Group Detail ===================== */
+.shift-bar {
+  background: #f0f7ff; padding: .75rem 1rem; border-radius: 8px;
+  margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem;
+  flex-wrap: wrap;
+}
+.topic-unlock-card {
+  background: #fff; border-radius: 10px; padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,.07); margin-bottom: 1.5rem;
+}
+.topic-unlock-card h3 { margin-bottom: 1rem; color: #1a1a2e; }
+.unlock-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.unlock-table th, .unlock-table td {
+  padding: .5rem .75rem; border-bottom: 1px solid #eee; text-align: left;
+}
+.unlock-table th { background: #f8f9fa; font-weight: 600; }
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th, .data-table td {
+  padding: .6rem .75rem; border-bottom: 1px solid #eee; text-align: left;
+}
+.data-table th { background: #f8f9fa; font-weight: 600; }
+/* Tabellen im Buch: klares Raster statt nur feiner Zeilenlinien (kompakte 0/1-Tabellen und grosse Tabellen bleiben lesbar),
+   so breit wie der Inhalt, weisser Grund auch im Merkkasten; Zebrastreifen fuer lange Tabellen. Lehrerlisten bleiben wie oben. */
+.content-block .data-table { width: auto; max-width: 100%; border: 1px solid #8a99a8; background: #fff; margin: .5rem 0; }
+.content-block .data-table th, .content-block .data-table td { border: 1px solid #c2ccd6; padding: .35rem .75rem; }
+.content-block .data-table thead th { background: #e6edf3; color: #1e293b; border-bottom: 2px solid #64748b; }
+.content-block .data-table tbody tr:nth-child(even) > td { background: #f5f8fa; }
+.content-block .data-table.lg-belegung th, .content-block .data-table.lg-belegung td,
+.content-block .lg-tabelle .data-table th, .content-block .lg-tabelle .data-table td { text-align: center; min-width: 2.6em; }
+.content-block .data-table .lg-trenn { border-left: 3px double #64748b; }
+
+/* ===================== Student Topics ===================== */
+/* Verschachtelte Klappbereiche bleiben ungefasst und auf kleinen Displays bedienbar. */
+.grade-list { margin: 1rem 0 2rem; }
+.grade-group { border-bottom: 1px solid #d8dee6; }
+.grade-group > summary, .topic-group > summary {
+  padding: .9rem .5rem; cursor: pointer; font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.grade-group > summary { font-size: 1.1rem; }
+.grade-group > summary:hover, .topic-group > summary:hover { background: #edf2f7; }
+.grade-group > summary:focus-visible, .topic-group > summary:focus-visible {
+  outline: 2px solid #3578c7; outline-offset: -2px;
+}
+.grade-group[open] > summary { color: #2466a8; }
+.topic-count { font-size: .85rem; color: #666; font-weight: 400; margin-left: .6rem; white-space: nowrap; }
+.grade-content { padding: 0 .5rem .75rem 1.25rem; min-width: 0; }
+.topic-group { border-top: 1px solid #e2e6ea; }
+.topic-content { padding: .25rem .5rem 1rem; overflow-wrap: anywhere; }
+.topic-content p { margin-bottom: 1rem; color: #555; }
+.grade-empty { padding: .5rem; color: #666; }
+.grade-settings { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-bottom: 1.5rem; }
+.grade-settings .form-group { margin: 0; flex: 0 1 260px; min-width: 0; }
+.grade-settings .venture-settings { border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .2rem 1rem; }
+.venture-settings legend { font-weight: 600; margin-bottom: .3rem; padding: 0; width: 100%; }
+.venture-settings label { display: inline-flex; align-items: center; gap: .35rem; margin: 0; font-weight: normal; font-size: 1rem; white-space: nowrap; }
+.venture-settings input[type=checkbox] { width: auto; padding: 0; }
+.group-kind { border: 0; padding: 0; display: flex; flex-direction: column; gap: .2rem; }
+.grade-settings .group-kind { flex: 0 1 340px; }
+.group-kind legend { font-weight: 600; margin-bottom: .3rem; padding: 0; }
+.group-kind label { display: inline-flex; align-items: center; gap: .35rem; margin: 0; font-weight: normal; }
+.group-kind input[type=radio] { width: auto; padding: 0; }
+.topic-solutions { display: flex; align-items: center; gap: .4rem; margin: .5rem 0 .6rem; font-weight: normal; font-size: .95rem; }
+.topic-solutions input { width: auto; padding: 0; }
+.venture-settings-hint { margin: -.75rem 0 1.5rem; color: #6c757d; font-size: .9rem; }
+.lesson-slots { margin-bottom: 1.5rem; }
+.lesson-slots .venture-settings-hint { margin: .5rem 0 0; }
+.lesson-slot-list { list-style: none; padding: 0; margin: 0 0 .6rem; display: grid; gap: .3rem; }
+.lesson-slot-list li { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.lesson-slot-list .inline-form, .lesson-slot-form { display: inline-flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin: .3rem 0; }
+.lesson-slot-form select { width: auto; }
+.table-scroll { max-width: 100%; overflow-x: auto; margin-bottom: 1rem; }
+.table-scroll .unlock-table { min-width: 440px; }
+@media (max-width: 600px) {
+  .grade-content { padding-left: .5rem; }
+}
+
+.topics-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.topic-card {
+  background: linear-gradient(135deg, #fff 0%, #f0f7ff 100%);
+  border-radius: 12px; padding: 2rem; box-shadow: 0 4px 15px rgba(74,144,217,.12);
+  border: 1px solid #d0e8f8;
+}
+.topic-card h2 { margin-bottom: .75rem; color: #1a1a2e; font-size: 1.3rem; }
+.topic-card p { color: #555; margin-bottom: 1.2rem; font-size: .95rem; }
+
+/* ===================== Learning Layout ===================== */
+.learning-layout {
+  display: grid; grid-template-columns: 260px 1fr;
+  gap: 2rem; align-items: start;
+}
+@media (max-width: 768px) {
+  .learning-layout { grid-template-columns: 1fr; }
+}
+
+/* Sidebar Nav */
+.section-nav {
+  background: #fff; border-radius: 10px; padding: 1.2rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,.07); position: sticky; top: 80px;
+  /* Hoeher als das Fenster? Dann eigener Scrollbalken statt Mitscrollen mit dem Inhalt. */
+  max-height: calc(100vh - 96px); overflow-y: auto; overscroll-behavior: contain;
+}
+.section-nav-header { display: flex; gap: .5rem; align-items: flex-start; }
+.section-nav-header h3 { font-size: 1rem; margin-bottom: .75rem; color: #666; }
+/* Einklappen: Leiste schrumpft zu einem schmalen Streifen (Handy: nur die Kopfzeile) */
+.nav-klappe { flex: 0 0 auto; min-width: 40px; min-height: 40px; margin: -.4rem 0 0 -.4rem; border: 1px solid #d0d7de;
+  border-radius: 8px; background: #f6f8fa; color: #444; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.nav-klappe:hover { background: #eaeef2; }
+.nav-klappe-auf { display: none; }
+.learning-layout.nav-zu { grid-template-columns: 56px 1fr; gap: 1rem; }
+.nav-zu .section-nav { padding: .7rem .5rem; overflow: visible; }
+.nav-zu .section-nav > :not(.section-nav-header), .nav-zu .section-nav-header h3 { display: none; }
+.nav-zu .nav-klappe { margin: 0; }
+.nav-zu .nav-klappe-zu { display: none; }
+.nav-zu .nav-klappe-auf { display: inline; }
+@media (max-width: 768px) {
+  .learning-layout.nav-zu { grid-template-columns: 1fr; }
+  .nav-zu .section-nav { position: static; }
+  .nav-zu .section-nav-header h3 { display: block; margin: .55rem 0 0; }
+  .nav-klappe-zu { display: inline-block; transform: rotate(90deg); }
+}
+.section-nav ul { list-style: none; }
+.section-nav li a {
+  display: block; padding: .5rem .75rem; border-radius: 6px;
+  color: #333; font-size: .9rem; margin-bottom: .2rem;
+}
+.section-nav li.active a { background: #4a90d9; color: #fff; font-weight: 600; }
+.section-nav li a:hover:not(.active a) { background: #f0f0f0; text-decoration: none; }
+.back-link { display: block; margin-top: 1rem; font-size: .85rem; color: #666; }
+.section-nav li.kapitel-gesperrt span { display: block; padding: .5rem .75rem; color: #9aa3ad; font-size: .9rem; }
+.kapitel-ok { color: #28a745; font-weight: 700; }
+.section-nav li.active .kapitel-ok { color: #fff; }
+
+/* Schrittweise Kapitel (wie die Hefte der Lernwelten) */
+.schritt-band { display: flex; gap: 3px; margin-bottom: .3rem; }
+.schritt-band span { flex: 1; height: 6px; border-radius: 2px; background: #e3e8ef; }
+.schritt-band span.ist-ok { background: #28a745; }
+.schritt-band span.ist-uebersprungen { background: #f0ad4e; }
+.schritt-band span.ist-jetzt { background: #4a90d9; }
+.schritt-zaehler { font-size: .85rem; color: #666; margin-bottom: 1rem; }
+.zusatz-zaehler { color: #999; }
+.content-block.ist-jetzt { box-shadow: 0 0 0 2px #4a90d9, 0 2px 8px rgba(0,0,0,.06); position: relative; }
+.jetzt-marke {
+  position: absolute; top: -.7rem; right: 1rem; background: #4a90d9; color: #fff;
+  font-size: .75rem; font-weight: 700; padding: .1rem .6rem; border-radius: 10px;
+}
+#jetzt { scroll-margin-top: 90px; }
+.schritt-leiste { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .75rem; }
+.status-badge.uebersprungen { background: #fff3cd; color: #664d03; }
+.schritt-verdeckt { text-align: center; color: #777; font-style: italic; margin: 1rem 0 2rem; }
+.kapitel-fertig { border-left: 4px solid #28a745; }
+.kapitel-fertig h3 { margin-bottom: .5rem; }
+.kapitel-fertig-knoepfe { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .75rem; }
+@media (max-width: 600px) { .kapitel-fertig-knoepfe .btn { flex: 1 1 100%; text-align: center; } }
+
+/* Kapitel und Uebungen auf getrennten Seiten (buch_teile.py) */
+.section-nav .kapitel-teile { margin: .1rem 0 .4rem 1rem; padding-left: .5rem; border-left: 2px solid #d6e4f5; }
+.section-nav li.active .kapitel-teile a { background: none; color: #333; font-weight: 400; padding: .4rem .6rem; }
+.section-nav li.active .kapitel-teile li.active a { background: #e8f1fb; color: #1f4f86; font-weight: 600; }
+.section-nav .kapitel-teile span { display: block; padding: .4rem .6rem; color: #9aa3ad; font-size: .9rem; }
+.kapitel-teil-stand { float: right; color: #718096; font-size: .8rem; }
+.section-nav .nav-zwischentitel { margin: .9rem 0 .3rem; padding: .3rem .75rem 0; border-top: 1px solid #e2e8f0;
+  font-size: .8rem; font-weight: 700; color: #92400e; }
+.zurueck-zum-kapitel { display: inline-block; margin-bottom: .3rem; font-size: .9rem; color: #4a5568; }
+.uebung-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem;
+  color: #4a5568; margin-bottom: .5rem; }
+.uebung-kopf p { margin: 0; }
+.uebung-stand { font-weight: 600; color: #276749; }
+.uebung-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1.5rem; }
+.uebung-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
+  padding: 0 .7rem; border: 1px solid #cbd5e0; border-radius: 22px; background: #fff; color: #2d3748; font-weight: 600; }
+.uebung-chip:hover { background: #f0f4f8; text-decoration: none; }
+.uebung-chip.ist-fertig { border-color: #9ae6b4; background: #f0fff4; color: #276749; }
+.uebungen-angebot { border-left: 4px solid #fcd34d; background: #fffbeb; }
+.uebungen-angebot h3 { margin-bottom: .3rem; }
+.btn.disabled { opacity: .6; pointer-events: none; }
+/* Konfetti aus ventures_kern/oop-konfetti.js (dort steht die Regel in ventures.css) */
+.ov-konfetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+
+/* Section Content */
+.section-content { background: transparent; }
+.section-title { font-size: 1.7rem; margin-bottom: 1.5rem; color: #1a1a2e; }
+
+/* Content Blocks */
+.content-block {
+  background: #fff; border-radius: 10px; padding: 1.5rem;
+  margin-bottom: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.block-info { border-left: 4px solid #4a90d9; }
+.block-multiple_choice { border-left: 4px solid #28a745; }
+.block-free_text { border-left: 4px solid #fd7e14; }
+.block-fill_blank { border-left: 4px solid #6f42c1; }
+.block-drag_words { border-left: 4px solid #e05c5c; }
+.block-python_editor { border-left: 4px solid #334155; }
+.block-section-feedback { border-left: 4px solid #64748b; }
+.feedback-anonym { display: flex; align-items: center; gap: .45rem; font-size: .9rem; margin: .4rem 0 0; }
+
+.info-content h3, .info-content h4 { margin: .75rem 0 .4rem; }
+.info-content p, .info-content li { margin-bottom: .5rem; }
+.info-content ul, .info-content ol { padding-left: 1.5rem; margin-bottom: .75rem; }
+.info-content pre { white-space: pre-wrap; }
+.info-content code { background: #f4f4f4; padding: .1em .3em; border-radius: 3px; }
+.info-content figure { margin: 1rem 0; }
+.info-content figcaption { font-size: .85rem; color: #666; margin-top: .3rem; }
+/* Tabellen in Infotexten: Linien immer, nicht erst wenn sql.css/turing.css geladen sind (Schrittmodus liefert spaetere Bloecke nicht aus) */
+.info-content .material-table { border-collapse: collapse; margin: .8rem 0; font-size: .92rem; }
+.info-content .material-table th, .info-content .material-table td { border: 1px solid #cbd5dd; padding: .25rem .6rem; text-align: left; }
+.info-content .material-table th { background: #f4f7f8; }
+
+/* Exercise */
+.exercise-header { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; flex-wrap: wrap; }
+.exercise-badge {
+  background: #f0f0f0; padding: .2rem .6rem; border-radius: 12px;
+  font-size: .8rem; font-weight: 600; color: #555;
+}
+.status-badge {
+  padding: .2rem .6rem; border-radius: 12px; font-size: .8rem; font-weight: 600;
+}
+.status-badge.correct  { background: #d4edda; color: #155724; }
+.status-badge.incorrect { background: #f8d7da; color: #721c24; }
+.status-badge.saved    { background: #d1ecf1; color: #0c5460; }
+
+.exercise-question { font-weight: 600; margin-bottom: 1rem; font-size: 1rem; }
+
+/* Multiple Choice */
+.mc-options { display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1rem; }
+.mc-option {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .65rem 1rem; border-radius: 6px; border: 1.5px solid #dee2e6;
+  cursor: pointer; transition: background .15s;
+}
+.mc-option:hover { background: #f0f7ff; border-color: #4a90d9; }
+.mc-option input { cursor: pointer; }
+.selected-correct  { background: #d4edda !important; border-color: #28a745 !important; }
+.selected-incorrect { background: #f8d7da !important; border-color: #dc3545 !important; }
+
+/* Block Actions */
+.block-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; }
+
+/* Hint */
+.hint-box { margin-top: .75rem; }
+.hint-item {
+  background: #fffde7; border: 1px solid #ffe082; border-radius: 6px;
+  padding: .6rem .9rem; margin-bottom: .4rem; font-size: .9rem;
+}
+
+/* Feedback */
+.feedback {
+  padding: .6rem .9rem; border-radius: 6px; margin-top: .5rem; font-size: .9rem;
+}
+.feedback.correct   { background: #d4edda; color: #155724; }
+.feedback.incorrect { background: #f8d7da; color: #721c24; }
+.feedback.saved     { background: #d1ecf1; color: #0c5460; }
+.feedback.raten     { background: #fff3cd; color: #664d03; }
+.feedback-dashboard-header { margin-top: 2rem; }
+.feedback-dashboard-list { display: grid; gap: 1rem; }
+.feedback-dashboard-card { margin-bottom: 0; }
+.feedback-card-head { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: .75rem; }
+.feedback-card-head p { color: #666; font-size: .9rem; }
+.feedback-card-aktionen { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.feedback-card-aktionen form, .feedback-eintrag-aktionen { display: inline-flex; gap: .4rem; margin: 0; }
+.feedback-filter { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: flex-end; margin: 0 0 .9rem; }
+.feedback-filter label { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; color: #555; }
+.feedback-filter select, .feedback-filter input { padding: .35rem .5rem; border: 1.5px solid #d8dee6; border-radius: 6px; font: inherit; font-size: .9rem; max-width: 16rem; }
+.feedback-status { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
+.feedback-status a { padding: .3rem .8rem; border-radius: 999px; border: 1.5px solid #d8dee6; text-decoration: none; color: #334155; font-size: .9rem; }
+.feedback-status a.aktiv { background: #1e40af; border-color: #1e40af; color: #fff; }
+.feedback-eintraege { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.feedback-eintraege li { border: 1.5px solid #e2e8f0; border-radius: 6px; padding: .6rem .8rem; background: #fff; }
+.feedback-eintraege li.archiviert { background: #f8fafc; color: #64748b; }
+.feedback-eintrag-kopf { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; font-size: .9rem; }
+.feedback-eintrag-kopf span { color: #64748b; }
+.feedback-eintrag-aktionen { margin-left: auto; }
+.feedback-archiv-badge { background: #e2e8f0; border-radius: 999px; padding: .05rem .5rem; font-size: .8rem; }
+.feedback-text { margin: .4rem 0 0; white-space: pre-wrap; }
+.feedback-copy-field {
+  width: 100%; min-height: 150px; padding: .75rem; border: 1.5px solid #d8dee6;
+  border-radius: 6px; resize: vertical; font: 14px/1.5 Consolas, 'Cascadia Code', 'Courier New', monospace;
+  background: #f8fafc; color: #1a1a2e;
+}
+
+/* Free Text */
+.free-text-area {
+  width: 100%; padding: .6rem .85rem; border: 1.5px solid #dee2e6;
+  border-radius: 6px; font-size: .95rem; resize: vertical;
+  font-family: inherit; margin-bottom: .5rem;
+}
+.free-text-area:focus { border-color: #4a90d9; outline: none; }
+
+/* Python Editor: ventures_kern/static/css/editor.css (base.html bindet sie ein) */
+
+/* Spielwelt neben dem Editor */
+.python-world-intro { margin: -.2rem 0 .8rem; color: #334155; }
+.python-world-intro pre, .info-content pre.code-example { background: #0f172a; color: #e2e8f0; padding: .7rem .9rem;
+  border-radius: 8px; overflow-x: auto; font: 14px/1.5 Consolas, 'Cascadia Code', 'Courier New', monospace; }
+.python-world-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.python-world-layout .python-code-shell, .python-world-layout .python-code-input { min-height: 300px; }
+/* minmax(0, …): Sonst drückt die Pixelbreite des Canvas die Spalte auf. */
+.python-world { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; position: sticky; top: .5rem; min-width: 0; }
+.python-world-canvas { display: block; width: 100%; max-width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; }
+.python-world-controls { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.python-world-counter { font-size: .85rem; color: #64748b; }
+.python-world-status { margin: 0; padding: .55rem .75rem; border-radius: 6px; background: #f1f5f9; color: #334155;
+  min-height: 2.6rem; font-size: .95rem; }
+.python-world-status.is-success { background: #eaf6ee; color: #1c6b33; font-weight: 600; }
+.python-world-status.is-success::before { content: "✅ "; }
+.python-world-status.is-problem { background: #fff6e0; color: #7a4d0b; }
+.python-world-notes { margin: 0; padding: .4rem .75rem .4rem 1.8rem; background: #fff6e0; border-radius: 6px;
+  color: #7a4d0b; font-size: .9rem; }
+.python-world-legend { display: flex; gap: 1rem; flex-wrap: wrap; margin: 0; font-size: .85rem; color: #475569; }
+.python-world-legend i { display: inline-block; width: .8rem; height: .8rem; border-radius: 50%; margin-right: .35rem;
+  vertical-align: -1px; }
+@media (max-width: 900px) {
+  .python-world-layout { grid-template-columns: 1fr; }
+  .python-world { position: static; }
+}
+
+/* Fill Blank */
+.fill-blank-container { margin-bottom: 1rem; line-height: 2.2; }
+.blank-input {
+  display: inline-block; border: none; border-bottom: 2px solid #4a90d9;
+  background: #f0f7ff; padding: .2rem .5rem; width: 120px;
+  text-align: center; font-size: .95rem; border-radius: 4px 4px 0 0;
+}
+.blank-input:focus { outline: none; background: #e0eeff; }
+
+/* Drag Words */
+.drag-container { margin-bottom: 1rem; }
+.drag-text { line-height: 2.5; margin-bottom: 1rem; }
+.drag-slot {
+  display: inline-block; min-width: 100px; padding: .25rem .5rem;
+  border: 2px dashed #4a90d9; border-radius: 6px; background: #f0f7ff;
+  text-align: center; cursor: pointer; margin: 0 .3rem;
+}
+.drag-slot[data-current] { background: #d0e8f8; border-style: solid; }
+.drag-words-bank { display: flex; flex-wrap: wrap; gap: .5rem; }
+.drag-word {
+  background: #4a90d9; color: #fff; padding: .3rem .8rem;
+  border-radius: 20px; cursor: grab; font-size: .9rem; user-select: none;
+}
+.drag-word:hover { background: #3578c7; }
+.drag-word.angetippt { box-shadow: 0 0 0 3px #1a1a2e; }
+
+/* Tablets (iPad): Eingaben ab 16 px, sonst zoomt Safari beim Antippen; kein Doppeltipp-Zoom auf Knoepfen */
+@media (pointer: coarse) {
+  input, select, textarea, .blank-input { font-size: max(16px, 1em); }
+  button, .btn, .drag-word, .drag-slot, [role="button"] { touch-action: manipulation; }
+}
+
+/* Section Nav Footer */
+.section-nav-footer {
+  display: flex; justify-content: space-between; margin-top: 2rem;
+  flex-wrap: wrap; gap: .75rem;
+}
+
+/* Student Progress */
+.section-progress { margin-bottom: 1.2rem; }
+.section-progress h4 { color: #555; font-size: .95rem; margin: .5rem 0 .4rem; border-left: 3px solid #4a90d9; padding-left: .5rem; }
+.block-progress {
+  display: flex; align-items: flex-start; gap: .75rem; flex-wrap: wrap;
+  padding: .4rem; border-bottom: 1px solid #f0f0f0; font-size: .85rem;
+}
+.block-type-badge {
+  background: #e9ecef; padding: .1rem .4rem; border-radius: 4px;
+  font-size: .75rem; white-space: nowrap;
+}
+.block-content-short { color: #555; flex: 1; }
+.answer-status { font-weight: 600; }
+.answer-status.correct   { color: #28a745; }
+.answer-status.incorrect { color: #dc3545; }
+.answer-status.neutral   { color: #6c757d; }
+.answer-status.unanswered { color: #aaa; }
+.attempt-info { color: #6c757d; font-size: .85rem; white-space: nowrap; }
+.guess-badge { background: #fff3cd; color: #664d03; border-radius: 4px; padding: .05rem .4rem; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+
+/* ===================== Footer ===================== */
+.footer { text-align: center; padding: 2rem; color: #999; font-size: .85rem; margin-top: 2rem; }
+.footer a { color: inherit; }
+
+/* Impressum und Datenschutz */
+.rechtstext { max-width: 760px; margin: 0 auto; line-height: 1.6; }
+.rechtstext h1 { margin-bottom: 1rem; }
+.rechtstext h2 { font-size: 1.15rem; margin: 1.6rem 0 .4rem; }
+.rechtstext p, .rechtstext ul { margin-bottom: .7rem; }
+.rechtstext ul { padding-left: 1.4rem; }
+.rechtstext-stand { color: #777; font-size: .9rem; margin-top: 1.5rem; }
+
+/* ---------- Einladungen fuer Lehrkraefte ---------- */
+.form-inline { display: flex; align-items: flex-end; gap: .8rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.form-inline .form-group { flex: 1; min-width: 260px; margin: 0; }
+.einladungs-link { width: 100%; min-width: 280px; font: .85rem/1.4 Consolas, 'Cascadia Code', monospace; }
+.data-table tr.ist-neu { background: #e8f5e9; }
+.data-table form { margin: 0; }
+.log-ausgabe {
+  margin: 0 0 1rem; padding: .7rem .9rem; background: #0f172a; color: #dbeafe; border-radius: 8px;
+  max-height: 260px; overflow: auto; white-space: pre-wrap;
+  font: .82rem/1.5 Consolas, 'Cascadia Code', 'Courier New', monospace;
+}
+
+/* Lehreransicht: Fortschritt im Buch (schrittweise Kapitel) */
+.buchstand-tabelle td, .buchstand-tabelle th { text-align: center; white-space: nowrap; }
+.buchstand-tabelle td:first-child, .buchstand-tabelle th:first-child { text-align: left; }
+.buchstand-tabelle td.buch-fertig { background: #e7f6ea; color: #155724; font-weight: 600; }
+.buchstand-tabelle td.buch-begonnen { background: #eef5fc; }
+.buch-skip { margin-left: .25rem; font-size: .8rem; color: #8a6d00; }
+/* .btn setzt display und wuerde das hidden-Attribut sonst aufheben */
+.schritt-leiste [hidden] { display: none !important; }
+
+/* Pflicht/Zusatz, Ansichtswahl und Musterloesungen (Fortbildungsgruppen, freigegebene Themen) */
+.zusatz-badge { display: inline-block; font-size: .7em; font-weight: 600; vertical-align: middle; padding: .1em .5em;
+  border-radius: 999px; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.zusatz-trenner { margin: 2.5rem 0 1rem; padding: 1rem 1.25rem; border-top: 3px dashed #fcd34d; background: #fffbeb; border-radius: 8px; }
+.zusatz-trenner h2 { margin: 0 0 .25rem; font-size: 1.25rem; color: #92400e; }
+.zusatz-trenner p { margin: 0; color: #78350f; }
+.ansicht-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 0 0 1.25rem; }
+.arbeitsblatt-download, .meine-antworten-download { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; }
+.ansicht-hinweis { color: #475569; font-size: .9rem; margin-left: .25rem; }
+/* Fassung Gymnasium/GemS (fassung.py): Umschalter fuer Fortbildung/Vorschau, Marke an der Klasse */
+.fassung-label { font-weight: 600; color: #475569; }
+.schulform-marke { display: inline-block; font-size: .75rem; font-weight: 600; vertical-align: middle; padding: .1em .5em;
+  border-radius: 999px; background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+.content-block.ist-zusatz { border-left: 4px solid #fcd34d; }
+.solution-bar { margin-top: .75rem; }
+.solution-bar .aufgabe-link { margin-left: .25rem; }
+.solution-bar .aufgabe-link:first-child { margin-left: 0; }
+.content-block[id^="block-"] { scroll-margin-top: 90px; }
+.content-block.link-ziel { box-shadow: 0 0 0 3px #f59e0b, 0 2px 8px rgba(0,0,0,.06); transition: box-shadow .4s; }
+.link-hinweis { background: #fff3cd; color: #664d03; border-radius: 8px; padding: .6rem 1rem; margin: 0 0 1rem; scroll-margin-top: 90px; }
+.btn-solution { background: #f1f5f9; border: 1px solid #94a3b8; color: #1e293b; }
+.btn-solution:hover { background: #e2e8f0; }
+.solution-box { margin-top: .5rem; padding: .75rem 1rem; border: 1px solid #86efac; background: #f0fdf4; border-radius: 8px; }
+.solution-title { font-weight: 700; color: #166534; margin-bottom: .4rem; }
+.solution-figure svg { width: 100%; max-width: 560px; height: auto; }
+.solution-words { margin: 0; padding-left: 1.5rem; }
+.solution-code { background: #0f172a; color: #e2e8f0; padding: .6rem .8rem; border-radius: 6px; overflow-x: auto; }
+.solution-fields { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: 0; }
+.solution-fields dt { font-weight: 600; }
+.solution-fields dd { margin: 0; }
+.solution-text { margin: .4rem 0 0; white-space: pre-line; }
+
+/* Graphen als SVG (graph_svg.py) */
+.gsvg { width: 100%; height: auto; max-height: 420px; }
+.gsvg .gsvg-kante { transition: stroke .15s, stroke-width .15s; }
+.gsvg .gsvg-kreis { transition: fill .15s, stroke .15s; }
+.gsvg .gsvg-kante.hervor { stroke: #dc2626; stroke-width: 5; }
+.gsvg .gsvg-knoten-g.hervor .gsvg-kreis { fill: #fecaca; stroke: #dc2626; stroke-width: 3; }
+.solution-seen { display: inline-block; font-size: .8rem; padding: .1em .5em; border-radius: 999px; background: #eef2ff; color: #3730a3; margin-left: .4rem; }
+
+/* Abbildungen der Graphentheorie (graph_kapitel.py) */
+.graph-figures { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: flex-end; margin: .75rem 0; }
+.graph-figure { margin: .5rem 0; flex: 1 1 220px; min-width: 0; }
+.graph-figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.graph-figure figcaption { font-size: .9rem; color: #475569; text-align: center; margin-top: .25rem; }
+.graph-figure.suchbaum svg { max-height: 520px; }
+/* Suchbaum mit dem Ausgangsgraphen daneben, damit beides ohne Scrollen zu sehen ist */
+.graph-figures.vergleich { align-items: center; }
+.graph-figures.vergleich .graph-figure { flex: 1 1 320px; }
+
+/* Eingeloggte Startseite: je Klassenstufe ein Banner, darunter die Themenfeld-Kacheln (lehrplan.ansicht) */
+.stufen-banner-liste { display: grid; gap: 1rem; margin: 1rem 0 2.5rem; }
+.stufen-gruppe > .feld-kacheln { margin: 1rem 0 .5rem; }
+.stufen-banner {
+  position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 1rem;
+  min-height: 120px; padding: 1.2rem 1.5rem; border-radius: 14px; color: #fff; cursor: pointer; list-style: none;
+  background: linear-gradient(135deg, #1b1f24 0%, #1e3348 60%, #135e66 100%);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .18); transition: transform .15s ease, box-shadow .15s ease;
+}
+.stufen-banner::-webkit-details-marker { display: none; }
+.stufen-banner::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--motive); opacity: .2; }
+.stufen-banner:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(15, 23, 42, .28); }
+.stufen-banner:focus-visible { outline: 3px solid #4fe0dc; outline-offset: 3px; }
+.stufen-banner-text { display: flex; flex-direction: column; gap: .2rem; flex: 1 1 auto; min-width: 0; }
+.stufen-banner .stufen-kachel-zahl { margin-top: 0; align-self: center; }
+.stufen-banner-marke { align-self: flex-start; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  background: #4fe0dc; color: #1b1f24; border-radius: 999px; padding: .1rem .6rem; }
+.stufen-banner-pfeil { font-size: 1.6rem; transition: transform .15s ease; }
+.stufen-gruppe[open] .stufen-banner-pfeil { transform: rotate(180deg); }
+@media (max-width: 600px) {
+  .stufen-banner { flex-wrap: wrap; }
+  .stufen-banner .stufen-kachel-zahl { align-self: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) { .stufen-banner { transition: none; } .stufen-banner:hover { transform: none; } }
+.form-group[hidden] { display: none !important; }
+
+/* Videos mit Zustimmung (YouTube erst nach Klick, youtube-nocookie.com) */
+.video-zustimmung { position: relative; aspect-ratio: 16 / 9; max-width: 720px; margin: 1rem 0; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(135deg, #1b1f24, #1e3348); color: #fff; }
+.video-zustimmung iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-hinweis { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: .6rem; padding: 1.5rem; }
+.video-hinweis strong { font-size: 1.2rem; }
+.video-hinweis p { margin: 0; color: #d6dee6; font-size: .95rem; }
+.video-merken { font-size: .9rem; color: #d6dee6; display: flex; gap: .4rem; align-items: center; font-weight: normal; }
+.video-merken input { width: auto; }
+.video-hinweis .btn { align-self: flex-start; }
+.video-unten { font-size: .85rem; color: #64748b; margin-top: -.5rem; }
+.video-unten button { background: none; border: 0; color: #2563eb; cursor: pointer; padding: 0; font-size: inherit; text-decoration: underline; }
+
+/* Lehrkraft sieht das Buch eines Schuelers (teacher.student_book): nur lesend */
+.schueler-ansicht-band { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; background: #fff7e0; border: 1px solid #e6c36a; border-radius: 8px; padding: .5rem .8rem; margin: 0 0 1rem; font-size: .92rem; }
+.schueler-ansicht-feld { border: 0; margin: 0; padding: 0; min-width: 0; }
+.schueler-ansicht-info { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .5rem; font-size: .85rem; }
+
+/* Geplante Unterrichtsstunde im Buch (buch_stunden.py) */
+.stunde-banner { margin: .8rem 0 1rem; padding: .8rem 1rem; border-radius: 10px; border: 3px solid #2b6cb0; background: #ebf4ff; }
+.stunde-banner.ist-laufend { box-shadow: 0 0 0 4px rgba(43,108,176,.2); }
+.stunde-banner b { display: block; font-size: 1.1rem; color: #1a4e85; }
+.stunde-banner ul { margin: .4rem 0 0; padding-left: 0; list-style: none; display: grid; gap: .2rem; }
+.stunde-banner li.ist-fertig, .stunde-banner li.ist-fertig a { color: #2f855a; text-decoration: line-through; }
+.stunde-planen select, .stunde-planen input[type=date] { margin: .2rem .3rem .2rem 0; }
+.stunde-planen .stunde-liste li.ist-laufend { font-weight: 600; }
+
+/* ===================== Einstellungen der Lehrkraft ===================== */
+.einstellungen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 1.25rem;
+  align-items: start; }
+.einstellungen-karte { background: #fff; border: 1px solid #dee2e6; border-radius: 10px; padding: 1.25rem 1.4rem; min-width: 0; }
+.einstellungen-karte h2 { font-size: 1.2rem; margin-bottom: .75rem; }
+.einstellungen-karte p { margin-bottom: .75rem; overflow-wrap: anywhere; }
+.einstellungen-nebenform { margin-top: .75rem; }
+.einstellungen-gefahr { border: 2px solid #c62828; background: #fff6f6; }
+.einstellungen-gefahr h2 { color: #b42318; }
+.einstellungen-sperre { color: #721c24; background: #f8d7da; border-radius: 6px; padding: .6rem .8rem; }
+
+/* ===================== Klassenseite: Reiter ===================== */
+.klassen-tabs { display: flex; gap: .25rem; flex-wrap: wrap; border-bottom: 2px solid #dee2e6; margin: 0 0 1.5rem; }
+.klassen-tabs a { padding: .6rem 1rem; border-radius: 8px 8px 0 0; color: #444; font-weight: 600; margin-bottom: -2px;
+  border: 2px solid transparent; text-decoration: none; }
+.klassen-tabs a:hover { background: #eef3fa; text-decoration: none; }
+.klassen-tabs a.active { background: #fff; color: #1a1a2e; border-color: #dee2e6 #dee2e6 #fff; }
+.klassen-tab[hidden] { display: none; }
+@media (max-width: 600px) { .klassen-tabs a { flex: 1 1 45%; text-align: center; padding: .55rem .5rem; } }
+
+/* ===================== Stundenplan der Lehrkraft ===================== */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.stundenplan { border-collapse: collapse; width: 100%; min-width: 520px; background: #fff; table-layout: fixed; }
+.stundenplan th, .stundenplan td { border: 1px solid #e3e7eb; padding: .3rem .4rem; vertical-align: top; }
+.stundenplan thead th { background: #f1f4f7; font-size: .9rem; }
+.stundenplan tbody th { width: 6.5rem; text-align: left; font-size: .9rem; background: #f8f9fa; }
+.stundenplan tbody th small { display: block; font-weight: 400; color: #777; font-size: .75rem; }
+.stundenplan td { height: 2.4rem; }
+.stundenplan-klasse { display: block; background: var(--klasse); color: #fff; border-radius: 5px; padding: .2rem .45rem;
+  font-size: .85rem; font-weight: 600; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stundenplan-klasse:hover { color: #fff; filter: brightness(.92); text-decoration: none; }
+.stundenplan-folge { opacity: .75; }
+.mini-stundenplan { display: flex; gap: 2px; margin: .5rem 0 .75rem; }
+.mini-stundenplan-tag { display: flex; flex-direction: column; gap: 2px; width: 26px; }
+.mini-stundenplan-name { font-size: .6rem; color: #666; text-align: center; line-height: 1; margin-bottom: 1px; }
+.mini-stundenplan-zelle { display: block; height: 7px; background: #eef0f2; border-radius: 1px; }
+.mini-andere { background: #c3c9d0; }
+.mini-eigen { background: var(--klasse, #4a90d9); }
+.db-lerngruppe-wahl { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: .5rem 0 .75rem; }
+.db-lerngruppe-wahl select { font-size: 1rem; padding: .35rem .5rem; max-width: 100%; }
+
+/* ===================== Klassenseite: Noten (nur Admins) ===================== */
+.noten-kopf { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.noten-tabs { display: flex; gap: .4rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.noten-tabs a { padding: .35rem .8rem; border-radius: 999px; background: #e9edf1; color: #333; font-weight: 600; font-size: .9rem; }
+.noten-tabs a.active { background: #1a1a2e; color: #fff; }
+.noten-tabs a:hover { text-decoration: none; }
+[data-tab-panel][hidden] { display: none; }
+.noten-tabelle th small, .noten-tabelle td small { display: block; font-weight: 400; color: #777; font-size: .75rem; }
+.noten-zahl { text-align: center; white-space: nowrap; }
+.noten-6 { font-weight: 400; color: #555; font-size: .8rem; }
+/* kompakt: moeglichst ohne Scrollen auf Full-HD und iPad */
+.noten-tabelle th, .noten-tabelle td { padding: .2rem .5rem; font-size: .85rem; line-height: 1.25; }
+.noten-tabelle th small, .noten-tabelle td small { display: inline; margin-left: .35rem; }
+.noten-kopf { margin-bottom: .4rem; }
+.noten-kopf h2 { margin: 0; }
+.noten-tabs { margin-bottom: .5rem; }
+.noten-tabs a { padding: .2rem .65rem; font-size: .85rem; }
+.notenspiegel-paar { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: flex-start; }
+.notenspiegel-paar .table-scroll { max-width: 100%; }
+#noten h3, #noten h4 { margin: .4rem 0 .3rem; }
+.noten-tabelle tfoot th, .noten-tabelle tfoot td { background: #eef3fa; font-weight: 600; border-top: 2px solid #cdd3da; }
+.notenspiegel { width: auto; }
+.notenspiegel th, .notenspiegel td { text-align: center; min-width: 2.4rem; }
+
+/* ===================== Einstellungen: Stundenraster ===================== */
+.raster-tabelle { border-collapse: collapse; margin-bottom: .5rem; width: 100%; max-width: 22rem; table-layout: fixed; }
+.raster-tabelle th:first-child { width: 4rem; }
+.raster-tabelle th { text-align: left; font-size: .85rem; color: #555; padding: .2rem .4rem; }
+.raster-tabelle td { padding: .2rem .4rem; }
+.raster-tabelle input[type=time] { width: 100%; min-width: 0; box-sizing: border-box; font-size: 1rem; padding: .3rem .4rem; border: 1.5px solid #dee2e6; border-radius: 6px; }
+.raster-falsch input[type=time] { border-color: #c62828; background: #fff6f6; }
+.raster-meldung { color: #721c24; background: #f8d7da; border-radius: 6px; padding: .5rem .7rem; }
+.raster-knoepfe { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .9rem; }
+
+/* ===================== Login-Code verdeckt (Auge) ===================== */
+.login-code-verdeckt { display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap; }
+.login-code-verdeckt code { min-width: 4.5em; display: inline-block; }
+.login-code-verdeckt code[hidden] { display: none; }
+.code-auge {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; min-height: 2rem;
+  padding: .2rem; border: 1px solid #dee2e6; border-radius: 6px; background: #f8f9fa; color: #444; cursor: pointer;
+}
+.code-auge:hover, .code-auge:focus-visible { background: #e8f4fd; color: #1a73e8; }
+.code-auge .auge-zu, .code-auge[aria-pressed="true"] .auge-offen { display: none; }
+.code-auge[aria-pressed="true"] .auge-zu { display: inline; }
+.code-eingabe { position: relative; }
+.form-group .code-eingabe input { padding-right: 3rem; }
+.code-eingabe .code-auge { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); border: none; background: transparent; }
+.login-code-zelle { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.inline-form { display: inline; margin: 0; }
+
+/* ===================== Weihnachtsthema (Dezember oder Lehrkraft-Vorschau, body[data-weihnacht]) =====================
+   Nur Farben und Schmuck: tannengruene Kopfzeile mit Schneekante und Lichterkette, Zuckerstangen-Streifen an Karten.
+   Mockup: docs/mockups/buch-weihnachten.html. Der Jubel steht in ventures_kern/static/js/oop-konfetti.js. */
+body[data-weihnacht] .navbar { background: linear-gradient(#14532d, #166534); padding-bottom: 1.35rem; }
+body[data-weihnacht] .brand-dot { color: #fbbf24; }
+body[data-weihnacht] .navbar::after {   /* Schneekante */
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 10px; pointer-events: none;
+  background: radial-gradient(circle at 10px 0, #f7f8fa 7px, transparent 8px) 0 0 / 20px 10px repeat-x;
+}
+body[data-weihnacht] .navbar::before {  /* Lichterkette */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 7px; height: 8px; pointer-events: none;
+  background:
+    radial-gradient(circle at 10px 4px, #ef4444 3.5px, transparent 4px),
+    radial-gradient(circle at 30px 4px, #fbbf24 3.5px, transparent 4px),
+    radial-gradient(circle at 50px 4px, #60a5fa 3.5px, transparent 4px),
+    radial-gradient(circle at 70px 4px, #34d399 3.5px, transparent 4px);
+  background-size: 80px 8px; background-repeat: repeat-x;
+  animation: weihnacht-blinken 2.4s ease-in-out infinite;
+}
+@keyframes weihnacht-blinken { 50% { opacity: .4; } }
+body[data-weihnacht] .card, body[data-weihnacht] .topic-card, body[data-weihnacht] .buch-karte { position: relative; overflow: hidden; }
+body[data-weihnacht] .card::before, body[data-weihnacht] .topic-card::before, body[data-weihnacht] .buch-karte::before {   /* Zuckerstangen-Streifen */
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 5px;
+  background: repeating-linear-gradient(135deg, #b91c1c 0 10px, #fff 10px 20px);
+}
+/* Aufgaben-/Infoblöcke im Buch: der farbige Randstreifen links wird zur Zuckerstange (rot-weiss diagonal) */
+body[data-weihnacht] .content-block[class*="block-"] { position: relative; border-left-color: transparent; }
+body[data-weihnacht] .content-block[class*="block-"]::before {
+  content: ""; position: absolute; left: -4px; top: 0; bottom: 0; width: 4px; border-radius: 10px 0 0 10px; pointer-events: none;
+  background: repeating-linear-gradient(135deg, var(--str-a, #b91c1c) 0 8px, var(--str-b, #fff) 8px 16px);
+}
+/* Variante B (Mockup buch-weihnachten-streifen.html): zweifarbig aus Tanne, Rot, Gold – Typ erkennt man an der Kombination */
+body[data-weihnacht] .block-info { --str-a: #166534; --str-b: #fff; }
+body[data-weihnacht] .block-multiple_choice { --str-a: #166534; --str-b: #b91c1c; }
+body[data-weihnacht] .block-free_text { --str-a: #d97706; --str-b: #fff; }
+body[data-weihnacht] .block-fill_blank { --str-a: #b91c1c; --str-b: #fff; }
+body[data-weihnacht] .block-drag_words { --str-a: #b91c1c; --str-b: #d97706; }
+body[data-weihnacht] .block-python_editor { --str-a: #166534; --str-b: #d97706; }
+body[data-weihnacht] .block-section-feedback { --str-a: #64748b; --str-b: #fff; }
+@media (prefers-reduced-motion: reduce) { body[data-weihnacht] .navbar::before { animation: none; } }
+
+/* Nur auf dem Arbeitsblatt (arbeitsblatt.py): z. B. Verweise auf DSimWeb/LogicTraffic statt der Werkzeuge im Buch */
+.nur-auf-papier { display: none !important; }
+
+/* Lehrervorschau: Durchtesten / Loesungen eingeblendet, Schritt fuer Schritt nur im Browser (vorschau-schritte.js) */
+.vorschau-wahl .btn-link { background: none; border: none; color: #4a5568; text-decoration: underline; padding: .25rem .4rem; }
+.vorschau-band { margin: -.5rem 0 1rem; }
+.content-block.vorschau-verdeckt, .zusatz-trenner.vorschau-verdeckt { display: none; }
+.vorschau-notiz { color: #64748b; font-size: .9rem; }
+
+/* Klassenseite: Kopf mit Stammdaten links und Stundenplan-Karte rechts */
+.klassen-kopf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem 1.5rem; margin-bottom: 1.5rem; }
+@media (min-width: 900px) { .klassen-kopf { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
+.stundenplan-karte { background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; padding: .9rem 1rem; margin: 0; }
+.stundenplan-karte h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
+.stundenplan-kurz { margin: 0 0 .4rem; font-weight: 600; }
+.stunden-bearbeiten > summary { cursor: pointer; color: #2563eb; padding: .25rem 0; }
+.stunden-bearbeiten[open] > summary { margin-bottom: .5rem; }
+
+/* Inhaltswaehler (teacher/_inhalte_waehler.html): eine Hauptaktion je Zeile, Status als Balken */
+.inhalte-waehler { margin: 1rem 0; }
+.waehler-kopf { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
+.waehler-kopf select { font-size: 16px; width: auto; margin-left: .4rem; }
+.waehler-spalten { display: flex; gap: 1rem; color: #4a5568; font-size: .9rem; }
+.inhalte-waehler.mit-filter .waehler-stufe-titel { display: none; }
+.waehler-stufe-titel { font-size: 1rem; margin: 1rem 0 .4rem; color: #4a5568; }
+.waehler-thema { border: 1px solid #e3e8ef; border-radius: 8px; background: #fff; margin-bottom: .5rem; }
+.waehler-thema > summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding: .6rem .9rem; cursor: pointer; font-weight: 600; }
+.waehler-zahlen { font-weight: 400; color: #64748b; font-size: .9rem; }
+.waehler-kapitel { list-style: none; margin: 0; padding: 0 .5rem .5rem; }
+.waehler-zeile { display: grid; grid-template-columns: 2rem minmax(0, 1fr) auto auto; gap: .3rem .75rem; align-items: center; padding: .45rem .4rem; border-top: 1px solid #f1f3f6; }
+.waehler-zeile.ist-gesperrt .waehler-titel, .waehler-zeile.ist-gesperrt .waehler-nr { color: #94a3b8; }
+.waehler-nr { font-weight: 600; text-align: right; color: #4a5568; }
+.waehler-zwischentitel { padding: .6rem .4rem .2rem; border-top: 1px solid #e2e8f0; font-weight: 600; color: #4a5568; }
+.waehler-zwischentitel small { font-weight: 400; color: #718096; margin-left: .3rem; }
+.waehler-stand { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; color: #64748b; white-space: nowrap; }
+.mini-balken { display: inline-block; width: 56px; height: 6px; border-radius: 3px; background: #e3e8ef; overflow: hidden; }
+.mini-balken > span { display: block; height: 100%; background: #28a745; }
+.waehler-aktionen { display: inline-flex; gap: .4rem; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+@media (max-width: 640px) {
+  .waehler-zeile { grid-template-columns: 1.6rem minmax(0, 1fr); }
+  .waehler-stand, .waehler-aktionen { grid-column: 2; justify-content: flex-start; }
+}
+/* Umschalt-Chips: Checkbox im Label, per Antippen */
+.chip { display: inline-flex; align-items: center; cursor: pointer; margin: 0; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip span { display: inline-block; padding: .3rem .75rem; border: 1px solid #cbd5e1; border-radius: 999px; font-size: .9rem; background: #fff; color: #334155; min-height: 32px; line-height: 1.5; }
+.chip input:checked + span { background: #4a90d9; border-color: #4a90d9; color: #fff; }
+.chip input:checked + span::before { content: '✓ '; }
+.chip input:focus-visible + span { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+.chip-zusatz input:checked + span { background: #f0ad4e; border-color: #f0ad4e; color: #1f2937; }
+/* ⓘ-Erklaerungen zum Antippen (Popover-API, sonst aufklappend) */
+.info-tipp { border: none; background: none; color: #2563eb; cursor: pointer; font-size: 1rem; padding: 0 .2rem; line-height: 1; }
+.info-popover { max-width: 22rem; padding: .8rem 1rem; border: 1px solid #cbd5e1; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.15); font-size: .95rem; color: #1f2937; background: #fff; }
+.info-popover:popover-open { position: fixed; inset: 0; margin: auto; height: fit-content; }
+.info-popover p { margin: .35rem 0 0; }
+.info-ohne-popover { margin: .4rem 0; }
+@media (max-width: 640px) {
+  .info-popover:popover-open { position: fixed; inset: auto 0 0 0; margin: 0; max-width: none; border-radius: 14px 14px 0 0; }
+}
+/* Klebende Leiste unten (Stunde planen) */
+.plan-leiste { position: sticky; bottom: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; margin-top: 1rem; padding: .7rem 1rem; background: #fff; border: 1px solid #cbd5e1; border-radius: 10px 10px 0 0; box-shadow: 0 -4px 12px rgba(0,0,0,.06); }
+.plan-leiste-text { flex: 1 1 16rem; }
+.plan-leiste-frei { color: #92400e; font-size: .9rem; }
+.plan-leiste button { margin-left: auto; }
+.stunde-rest label { display: block; margin: .2rem 0; }
+.stunde-planungen { margin-top: 1rem; }
+.stunde-planungen > summary { cursor: pointer; font-weight: 600; }
+
+/* Besprechungsmodus (besprechung/*.html) */
+.bsp-kopf { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding: .6rem 1rem; margin: -.5rem 0 1rem; background: #fff; border: 1px solid #cbd5e1; border-radius: 0 0 10px 10px; box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+.bsp-titel { font-weight: 700; flex: 1 1 18rem; }
+.bsp-dabei { color: #334155; white-space: nowrap; }
+.bsp-offen-knopf { border: 1px solid #cbd5e1; background: #fff; border-radius: 999px; padding: .25rem .7rem; cursor: pointer; font-size: .95rem; }
+.bsp-offen-ul { list-style: none; padding: 0; margin: .4rem 0 0; }
+.bsp-offen-ul li { padding: .2rem 0; }
+.bsp-inhalt { max-width: none; }
+.bsp-aufgabe { scroll-margin-top: 5rem; }
+.bsp-aufgabe.ist-vorne { box-shadow: 0 0 0 3px #4a90d9, 0 2px 8px rgba(0,0,0,.06); }
+.bsp-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: -.25rem 0 .75rem; padding-bottom: .5rem; border-bottom: 1px solid #eef1f5; }
+.bsp-nr { font-weight: 700; margin-right: .4rem; }
+.bsp-klein { padding: .2rem .5rem; }
+.bsp-rueck { display: inline-flex; align-items: center; gap: .4rem; margin-left: auto; }
+.bsp-rueck[hidden] { display: none; }
+.bsp-badge { display: inline-block; background: #fef3c7; color: #92400e; border-radius: 999px; padding: .1rem .55rem; font-weight: 700; }
+.bsp-badge.pulsiert { animation: bsp-puls 1s ease-in-out 3; }
+@keyframes bsp-puls { 50% { transform: scale(1.25); background: #fde68a; } }
+.bsp-leer .block-actions, .bsp-leer .hint-box, .bsp-leer .feedback-box, .bsp-leer .raten-box { display: none !important; }
+.bsp-leer, .schueler-ansicht-feld { border: 0; padding: 0; margin: 0; min-width: 0; }
+.bsp-vorne { margin: 0 0 .75rem; }
+.bsp-vorne-kopf { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem; margin-bottom: .4rem; }
+.bsp-vorne-titel { font-weight: 700; }
+.bsp-vorne-knoepfe { display: inline-flex; gap: .3rem; }
+.bsp-frame { width: 100%; min-height: 120px; border: 1px solid #dbe1ea; border-radius: 8px; background: #fff; }
+.bsp-wahl { width: min(22rem, 92vw); }
+.bsp-suche { width: 100%; font-size: 16px; padding: .45rem .6rem; border: 1px solid #cbd5e1; border-radius: 6px; }
+.bsp-wahl-liste { list-style: none; padding: 0; margin: .5rem 0 0; max-height: 50vh; overflow-y: auto; }
+.bsp-schueler { display: block; width: 100%; text-align: left; border: 0; background: none; padding: .45rem .4rem; border-radius: 6px; font-size: 1rem; cursor: pointer; }
+.bsp-schueler:hover, .bsp-schueler:focus-visible { background: #eef4fb; }
+.bsp-schueler.ist-leer { color: #94a3b8; }
+.bsp-schueler.ist-richtig .bsp-punkt { color: #16a34a; }
+.bsp-schueler.ist-bearbeitet .bsp-punkt { color: #2563eb; }
+.bsp-keiner { color: #64748b; padding: .4rem; }
+.bsp-legende { color: #64748b; font-size: .85rem; margin: .4rem 0 0; }
+.bsp-toast, .besprechung-notiz { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; display: flex; align-items: center; gap: .6rem; max-width: min(28rem, calc(100vw - 2rem)); padding: .7rem 1rem; background: #1f2937; color: #fff; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+.bsp-toast[hidden] { display: none; }
+.besprechung-notiz-zu { background: none; border: 0; color: #fff; font-size: 1.3rem; cursor: pointer; padding: 0 .2rem; }
+.bsp-laeuft-karte { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .7rem 1rem; margin-bottom: 1rem; background: #eef4fb; border: 1px solid #bcd3ee; border-radius: 10px; }
+.bsp-laeuft-karte.ist-beendet { background: #f8fafc; border-color: #e3e8ef; }
+.bsp-laeuft-karte span { flex: 1 1 14rem; }
+.waehler-zuletzt { color: #64748b; font-size: .85rem; white-space: nowrap; }
+.inline-form { display: inline; }
+/* Schueleransicht: eigene Loesung | vorne gezeigt */
+.bsp-ende { position: sticky; top: 3.6rem; z-index: 29; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .6rem 1rem; margin-bottom: 1rem; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 8px; }
+.bsp-ende[hidden] { display: none; }
+.bsp-pille { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 40; border: 0; border-radius: 999px; padding: .55rem 1.1rem; background: #4a90d9; color: #fff; font-size: 1rem; box-shadow: 0 6px 18px rgba(0,0,0,.2); cursor: pointer; }
+.bsp-pille[hidden] { display: none; }
+.bsp-frage > span { display: none; align-items: center; gap: .4rem; }
+.bsp-frage[data-zustand=""] .bsp-frage-neu, .bsp-frage[data-zustand="offen"] .bsp-frage-offen, .bsp-frage[data-zustand="geklaert"] .bsp-frage-geklaert { display: inline-flex; }
+.bsp-frage-geklaert { color: #16a34a; font-weight: 600; }
+.bsp-frage .btn-link { background: none; border: 0; color: #2563eb; text-decoration: underline; cursor: pointer; padding: 0; font: inherit; }
+.bsp-spalte-titel { margin: 0 0 .4rem; font-size: .95rem; color: #475569; }
+.bsp-meine .bsp-spalte-titel { display: none; }
+.bsp-unbearbeitet { color: #64748b; font-style: italic; }
+.bsp-umschalter { display: none; margin-left: auto; gap: .3rem; }
+.bsp-aufgabe.ist-vorne .bsp-meine .bsp-spalte-titel { display: block; }
+@media (min-width: 801px) {
+  .bsp-aufgabe.ist-vorne .bsp-spalten { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+}
+@media (max-width: 800px) {
+  .bsp-aufgabe.ist-vorne .bsp-umschalter { display: inline-flex; }
+  .bsp-aufgabe.ist-vorne[data-zeige="vorne"] .bsp-meine { display: none; }
+  .bsp-aufgabe.ist-vorne[data-zeige="meine"] .bsp-vorne { display: none; }
+}
+/* Einzelblock-Seite im iframe */
+.besprechung-block-seite { background: #fff; margin: 0; padding: .5rem; }
+.besprechung-block-seite .content-block { margin: 0; box-shadow: none; border: 0; padding: .25rem; }
+.klassenbild-kopf { font-weight: 600; margin: 0 0 .6rem; }
+.klassenbild-balken, .klassenbild-luecken { list-style: none; padding: 0; margin: 0; }
+.klassenbild-balken li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(4rem, 40%) 2.5rem; gap: .6rem; align-items: center; padding: .3rem 0; }
+.kb-balken { display: block; height: 14px; background: #eef0f2; border-radius: 4px; overflow: hidden; }
+.kb-balken > span { display: block; height: 100%; background: #4a90d9; }
+.kb-zahl { text-align: right; font-weight: 600; }
+.klassenbild-luecken li { padding: .3rem 0; }
+.kb-haeufig { color: #475569; }
+/* Bericht */
+.bericht-karte { background: #fff; border: 1px solid #e3e8ef; border-radius: 10px; padding: .8rem 1rem; margin-bottom: .75rem; }
+.bericht-karte h2 { font-size: 1.1rem; margin: 0 0 .3rem; }
+.bericht-karte p { margin: .25rem 0; }
+.bericht-frage { color: #475569; }
+.bericht-ohne { color: #166534; }
+.bericht-aktionen { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+/* Dashboard: Klasse gerade im Unterricht */
+.card.ist-im-unterricht { box-shadow: 0 0 0 2px #4a90d9, 0 2px 8px rgba(0,0,0,.06); }
+.jetzt-unterricht { display: inline-block; font-size: .75rem; font-weight: 600; color: #1d4ed8; background: #e0ecfb; border-radius: 999px; padding: .1rem .5rem; vertical-align: middle; }
+.stundenplan td.ist-jetzt { background: #e0ecfb; }
+.schnellstart-liste { list-style: none; padding: 0; margin: .4rem 0 0; }
+.schnellstart-liste li { padding: .3rem 0; }
+.schnellstart-liste .btn-link { background: none; border: 0; color: #2563eb; cursor: pointer; padding: 0; font: inherit; text-align: left; }
+.bsp-meine, .bsp-vorne { min-width: 0; overflow-x: auto; }
+.bsp-meine .block-actions, .bsp-meine .hint-box, .besprechung-block-seite .block-actions, .besprechung-block-seite .hint-box { display: none !important; }
+/* Besprechung: die eigene Kopfleiste klebt oben statt der Navigation */
+body.besprechung-seite .navbar { position: static; }
+.bsp-vorne-knoepfe [hidden], .bsp-leiste [hidden] { display: none !important; }
+/* Themenvorschau: Reihenfolge der Kacheln anpassen (kachel-reihenfolge.js) */
+.kacheln-anpassen-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.kacheln-anpassen-hilfe { font-size: .9rem; color: #475569; }
+.kacheln-status { margin-left: .5rem; font-weight: 600; }
+.kachel-pfeile { display: none; }
+.kacheln-anpassen .feld-kacheln[data-stufe] .feld-kachel { cursor: grab; touch-action: none; user-select: none; outline: 2px dashed rgba(255, 255, 255, .7); outline-offset: -6px; }
+.kacheln-anpassen .feld-kacheln[data-stufe] .feld-kachel.ist-gezogen { cursor: grabbing; opacity: .75; transform: scale(1.03); box-shadow: 0 12px 28px rgba(15, 23, 42, .35); }
+.kacheln-anpassen .kachel-pfeile { display: flex; gap: .4rem; margin-top: auto; }
+.kachel-pfeile button { min-width: 44px; min-height: 40px; font-size: 1.1rem; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .9); color: #1e293b; cursor: pointer; }
+
+/* Themenuebersicht (buch_uebersicht.py, student/thema.html) */
+.buch-fokus { margin: 1rem 0 1.5rem; padding: 1rem 1.25rem; border: 2px solid #4a90d9; border-radius: 10px; background: #f0f6fd; }
+.buch-fokus.ist-fertig { border-color: #9ae6b4; background: #f0fff4; }
+.buch-fokus-titel { display: block; font-size: .85rem; font-weight: 700; color: #2b6cb0; margin-bottom: .4rem; }
+.buch-fokus.ist-fertig .buch-fokus-titel { color: #276749; }
+.buch-fokus-inhalt { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1.25rem; }
+.buch-quicktest { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem;
+  margin: 0 0 1.5rem; padding: .75rem 1.25rem; border: 1px solid #f6c453; border-radius: 10px; background: #fffaf0; }
+.buch-quicktest p { margin: .2rem 0 0; color: #555; }
+.buch-quicktest .btn { min-height: 44px; display: inline-flex; align-items: center; }
+.buch-quicktest-knoepfe { display: inline-flex; align-items: center; gap: 1rem; }
+.qt-dialog { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(26rem, calc(100vw - 32px));
+  border: 0; border-radius: 14px; padding: 1.25rem; box-shadow: 0 10px 40px rgba(0,0,0,.25); z-index: 1000; }
+.qt-dialog button { font-family: inherit; }
+.qt-dialog::backdrop { background: rgba(0,0,0,.35); }
+.qt-dialog h2 { margin: 0 0 .5rem; font-size: 1.3rem; }
+.qt-dialog-knoepfe { display: flex; gap: .5rem; margin-top: 1rem; }
+.qt-dialog-knoepfe > * { flex: 1; }
+.qt-dialog-knoepfe .btn { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: center; }
+.qt-guthaben-zahl { font-size: 2.2rem; font-weight: 700; margin: .25rem 0; }
+.qt-tausch { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin: .5rem 0 1rem; padding: .75rem 1rem;
+  background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.qt-tausch strong { flex-basis: 100%; }
+.qt-tausch .text-muted { flex-basis: 100%; font-size: .9rem; }
+.qt-tausch select { font-size: 16px; min-height: 44px; font-family: inherit; }
+.qt-tausch button { font-family: inherit; }
+.qt-tausch .btn { min-height: 44px; }
+/* Serienleiste (Runde von 7 Serientagen, buch_quicktest.serienleiste; Jinja student/_serienleiste.html, JS training-ui.js) */
+.qt-serie { --anteil: 0; list-style: none; display: grid; grid-template-columns: repeat(7, 1fr); position: relative;
+  padding: 0; margin: .75rem 0 1rem; max-width: 34rem; }
+.qt-serie::before, .qt-serie::after { content: ''; position: absolute; top: 23px; left: calc(100% / 14); height: 6px;
+  border-radius: 3px; }
+.qt-serie::before { right: calc(100% / 14); background: #e5e1d8; }
+.qt-serie::after { width: calc((100% - 100% / 7) * var(--anteil)); background: linear-gradient(90deg, #f6ad55, #ed8936); }
+.qt-tag { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: .2rem; }
+.qt-tag-punkt { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; margin: 10px 0;
+  border-radius: 50%; background: #fff; border: 3px solid #e5e1d8; color: #8a8478; font-weight: 700; font-size: .85rem; }
+.qt-tag.bonus .qt-tag-punkt { width: 42px; height: 42px; margin: 5px 0; font-size: 1.1rem; border-color: #fbd38d; }
+.qt-tag.ziel .qt-tag-punkt { width: 52px; height: 52px; margin: 0; font-size: 1.4rem; border-color: #f6ad55; }
+.qt-tag.erledigt .qt-tag-punkt { background: #ed8936; border-color: #ed8936; color: #fff; }
+.qt-tag.heute .qt-tag-punkt { border-color: #ed8936; box-shadow: 0 0 0 4px rgba(237,137,54,.25); }
+.qt-tag-text { font-size: .8rem; color: #6b6558; white-space: nowrap; }
+.qt-tag.bonus .qt-tag-text { color: #c05621; font-weight: 700; }
+.qt-tag.heute .qt-tag-text { color: #c05621; font-weight: 700; }
+.qt-regeln { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: 0 0 1.5rem; list-style: none; font-size: .85rem; }
+.qt-regeln li { padding: .2rem .6rem; border-radius: 999px; background: #edf2f7; color: #4a5568; }
+@media (max-width: 420px) { .qt-tag-text { font-size: .7rem; } .qt-tag.ziel .qt-tag-punkt { width: 44px; height: 44px; margin: 4px 0; } }
+.buch-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.buch-karte { display: flex; flex-direction: column; gap: .5rem; padding: 1rem 1.1rem; background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+.buch-karte.ist-aktuell { border-color: #4a90d9; }
+.buch-karte.ist-erledigt { border-color: #9ae6b4; }
+.buch-karte.ist-gesperrt { background: #f7f8fa; color: #94a3b8; }
+.buch-karte h3 { margin: 0; font-size: 1.05rem; }
+.buch-karte-kopf { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; }
+.buch-karte-nr { font-weight: 700; color: #4a5568; }
+.buch-karte-status { color: #2b6cb0; font-weight: 600; }
+.buch-karte-status.ist-fertig { color: #276749; }
+.buch-karte-sperre { margin: 0; font-size: .9rem; }
+.buch-karte-fortschritt { display: flex; align-items: center; gap: .6rem; font-size: .85rem; color: #4a5568; }
+.buch-leiste { flex: 0 0 8rem; height: 8px; border-radius: 4px; background: #e3e8ef; overflow: hidden; }
+.buch-leiste i { display: block; height: 100%; background: #28a745; }
+.buch-karte-aktionen { display: flex; flex-direction: column; gap: .5rem; margin-top: auto; }
+.buch-kapitel-knopf { text-align: center; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+.buch-modul-knopf { position: relative; display: flex; justify-content: space-between; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .9rem;
+  border: 1px solid #fcd34d; border-radius: 6px; color: #744210; font-weight: 600;
+  background: linear-gradient(90deg, #fef3c7 var(--stand, 0%), #fffbeb var(--stand, 0%)); }
+.buch-modul-knopf:hover { text-decoration: none; border-color: #f6ad55; }
+.buch-modul-knopf.ist-fertig { border-color: #9ae6b4; background: #f0fff4; color: #276749; }
+.buch-modul-knopf.ist-gesperrt { border-color: #e2e8f0; background: #f7f8fa; color: #94a3b8; font-weight: 400; }
+.buch-zusatz-titel { margin: 1.5rem 0 .1rem; color: #92400e; }
+.nav-uebersicht { display: block; margin: 0 0 .6rem; padding: .4rem .75rem; font-size: .85rem; color: #4a5568; }
+.kapitel-fertig-uebersicht { margin: .6rem 0 0; font-size: .9rem; }
+
+/* Merkkasten-Verweise (merke.py, merke-verweis.js) */
+.merke-verweis { display: inline-flex; align-items: center; min-height: 32px; margin: 0 .15rem; padding: .1rem .6rem; border: 1px solid #90cdf4;
+  border-radius: 16px; background: #ebf8ff; color: #2c5282; font: inherit; font-size: .9em; font-weight: 600; cursor: pointer; }
+.merke-verweis:hover { background: #bee3f8; }
+.merke-dialog { position: fixed; inset: 0; margin: auto; width: min(36rem, calc(100vw - 2rem)); max-height: 80vh; padding: 0; border: none; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.3); overflow: hidden; }
+.merke-dialog[open] { display: flex; flex-direction: column; }
+.merke-dialog::backdrop { background: rgba(0,0,0,.4); }
+.merke-kopf { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: .7rem 1rem; background: #ebf8ff; border-bottom: 1px solid #bee3f8; }
+.merke-zu { min-width: 44px; min-height: 44px; border: none; background: none; font-size: 1.2rem; cursor: pointer; }
+.merke-inhalt { padding: 1rem; overflow-y: auto; }
+.merke-inhalt .callout { margin: 0; }
+.merke-fuss { margin: 0; padding: .6rem 1rem; text-align: right; border-top: 1px solid #e2e8f0; }
+
+/* Push-Erinnerungen an die Serie (guthaben.html, erinnerung.js) */
+.erinnerung { margin: 1rem 0; padding: .6rem .8rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; }
+.erinnerung-kopf, .erinnerung-knoepfe { display: flex; flex-wrap: wrap; gap: .5rem; }
+.erinnerung .btn, .erinnerung select { min-height: 44px; font-size: 16px; }
+.erinnerung-menue label { display: block; margin: .4rem 0; font-size: 16px; }
+.erinnerung-menue fieldset { border: 0; padding: 0; margin: .4rem 0; }
+.erinnerung-meldung { min-height: 1.2em; margin: .4rem 0 0; color: #92400e; }
+
+/* Uebungsmodus im Buch (buch_uebung.py): Leiste im Kapitelkopf */
+.uebungsmodus-leiste { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin: .4rem 0 .8rem; }
+.uebungsmodus-leiste form { margin: 0; }
+.uebungsmodus-an { padding: .5rem .8rem; border: 2px dashed #7c3aed; border-radius: 8px; background: #f5f3ff; }
+.uebungsmodus-marke { font-weight: 700; color: #6d28d9; }
+
+/* Buch-Shop (buch_shop.py, student/shop.html) */
+.shop-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .8rem; margin-top: 1rem; }
+.shop-kachel { border: 1px solid #cbd5e1; border-radius: 10px; padding: .8rem; background: #fff; display: flex; flex-direction: column; gap: .3rem; }
+.shop-kachel h2 { margin: 0; font-size: 1.05rem; }
+.shop-kachel p { margin: 0; font-size: .9rem; color: #475569; flex: 1; }
+.shop-an { border-color: #16a34a; background: #f0fdf4; }
+.shop-symbol { font-size: 2rem; }
+.shop-knoepfe { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .4rem; }
+.shop-knoepfe form { margin: 0; }
+.shop-marke { color: #166534; font-weight: 600; }
+.shop-kachel .btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+</style>
+  <style>
+/* Editorabmessungen bleiben beim Werkzeugwechsel stabil, breite Baeume sind zoombar. */
+.learning-layout > *, .section-content, .content-block { min-width: 0; }
+.material-source { color: #667078; font-size: .85rem; overflow-wrap: anywhere; }
+.material-images { display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0; align-items: start; }
+.material-images a { flex: 1 1 220px; min-width: 0; max-width: 100%; }
+.material-images figure { flex: 1 1 220px; min-width: 0; max-width: 100%; margin: 0; }
+.material-images figure a { flex: none; display: block; }
+.material-images img { display: block; max-width: 100%; max-height: 500px; width: auto; height: auto; object-fit: contain; }
+.material-note, .graph-legende { color: #54636c; font-size: .9rem; border-left: 3px solid #cbd5dd; padding-left: .7rem; margin: .8rem 0; }
+.nur-fortbildung { display: none; }
+.sicht-fortbildung .nur-fortbildung { display: block; }
+.bild-hilfe { margin: .8rem 0; }
+.bild-hilfe > summary { cursor: pointer; padding: .4rem 0; font-weight: 600; }
+.formula { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.callout { background: #eef5f4; border-left: 4px solid #167c75; border-radius: 0 6px 6px 0; padding: .8rem 1rem; margin: 1rem 0; }
+.callout h3 { margin-top: 0; }
+.chapter-stub { background: #f6f7f9; border: 1px dashed #b7c1cb; border-radius: 6px; padding: 1rem 1.2rem; color: #54636c; }
+.chapter-stub h3 { margin-top: 0; }
+/* Die Word-Zeichnungsgruppe wird als SVG nachgebaut; die Kanten sind dort keine Bilder. */
+.material-figure { margin: 1rem 0; }
+.group-graph { display: block; width: 100%; max-width: 640px; height: auto; }
+.group-edges line { stroke: #54636c; stroke-width: 4; }
+.group-graph .group-node { fill: none; stroke: #293a44; stroke-width: 4; }
+.drawing-editor { --editor-border: #cbd5dd; --editor-accent: #167c75; min-width: 0; }
+.drawing-heading, .drawing-footer { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.drawing-status { font-size: .85rem; color: #54636c; }
+.drawing-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem; padding: .5rem; background: #eef2f5; border: 1px solid var(--editor-border); }
+.drawing-toolbar button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #293a44; cursor: pointer; flex: 0 0 36px; }
+.drawing-toolbar button:hover { background: #dce7ea; }
+.drawing-toolbar button[aria-pressed="true"] { background: var(--editor-accent); color: white; }
+.drawing-toolbar button:disabled { opacity: .35; cursor: default; }
+.drawing-toolbar svg, .drawing-footer svg { width: 19px; height: 19px; flex: 0 0 19px; }
+.drawing-modes { display: flex; border-right: 1px solid #bdc9d0; padding-right: .4rem; margin-right: .25rem; }
+.drawing-toggle { display: inline-flex; gap: .35rem; align-items: center; font-size: .85rem; padding: .3rem; }
+.drawing-toggle input { accent-color: var(--editor-accent); }
+.drawing-frame { position: relative; border: 1px solid var(--editor-border); border-top: 0; overflow: hidden; }
+.drawing-canvas { height: 420px; width: 100%; background-color: #fff; background-image: radial-gradient(#dce3e8 .8px, transparent .8px); background-size: 20px 20px; touch-action: none; }
+.drawing-editor[data-kind="tree_editor"] .drawing-canvas { height: 520px; }
+.drawing-editor[data-tool="node"] .drawing-canvas { cursor: crosshair; }
+.drawing-editor[data-tool="edge"] .drawing-canvas { cursor: crosshair; }
+.drawing-editor button:focus-visible, .drawing-canvas:focus-visible { outline: 2px solid var(--editor-accent); outline-offset: 2px; }
+.edge-draft { position: absolute; height: 2px; background: var(--editor-accent); transform-origin: left center; pointer-events: none; top: 0; left: 0; }
+.tree-bank { display: flex; gap: .6rem; flex-wrap: wrap; padding: .75rem; border: 1px solid var(--editor-border); border-top: 0; }
+.tree-bank button { width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--editor-accent); background: #fff; color: #155c57; font-weight: 700; cursor: grab; touch-action: none; }
+.tree-bank button:active { cursor: grabbing; }
+.tree-drag-token { position: fixed; width: 42px; height: 42px; border-radius: 50%; background: #167c75; color: white; display: grid; place-items: center; z-index: 1000; pointer-events: none; font-weight: 700; }
+.drawing-inspector { display: flex; gap: 1rem; flex-wrap: wrap; padding: .75rem 0; min-height: 78px; }
+.drawing-inspector label { display: flex; flex: 1 1 150px; flex-direction: column; gap: .25rem; font-size: .85rem; color: #465761; min-width: 0; }
+.drawing-inspector input { width: 100%; border: 1px solid var(--editor-border); border-radius: 4px; padding: .5rem; font: inherit; }
+.drawing-inspector input:disabled { background: #f1f3f5; }
+.drawing-notes-label { display: block; margin-top: .75rem; font-size: .9rem; color: #465761; }
+.drawing-notes { display: block; margin-top: .3rem; }
+.drawing-count { font-size: .85rem; color: #54636c; }
+.drawing-footer .btn { display: inline-flex; align-items: center; gap: .4rem; }
+.drawing-feedback { font-size: .9rem; overflow-wrap: anywhere; }
+.drawing-feedback:not(:empty) { padding: .65rem .8rem; background: #edf4f6; border-left: 3px solid #167c75; }
+.drawing-feedback[data-error="true"] { background: #fff2ee; border-color: #be492e; }
+.block-graph_editor, .block-tree_editor { border-left: 4px solid #167c75; }
+.archived-answer { opacity: .75; }
+/* Auf breiten Displays teilen Referenz und Baum denselben Arbeitsbereich. */
+.tree-workspace { display: grid; grid-template-columns: minmax(250px, .7fr) minmax(0, 1.3fr); gap: 1rem; align-items: start; }
+.tree-workspace:has(.tree-reference:not([open])) { grid-template-columns: auto minmax(0, 1fr); }
+.tree-reference { padding: .5rem; border: 1px solid #cbd5dd; background: #fff; }
+.tree-reference summary { cursor: pointer; font-weight: 600; padding: .4rem; }
+.tree-reference img { width: 100%; max-height: 480px; object-fit: contain; display: block; }
+.path-answer fieldset { border: 1px solid #cbd5dd; padding: .75rem; display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.path-answer legend { padding: 0 .3rem; font-weight: 600; }
+.path-answer label { display: flex; flex-direction: column; flex: 1 1 180px; min-width: 0; }
+.path-answer input { min-width: 0; width: 100%; padding: .5rem; border: 1px solid #aebcc5; border-radius: 4px; font: inherit; }
+.path-feedback { margin-top: .75rem; }
+@media (max-width: 1000px) {
+  .tree-workspace, .tree-workspace:has(.tree-reference:not([open])) { grid-template-columns: minmax(0, 1fr); }
+  .tree-reference img { max-height: 260px; }
+}
+/* Im einspaltigen Layout darf die Kapitelnavigation keine Aufgabenwerkzeuge verdecken. */
+@media (max-width: 768px) {
+  .learning-layout .section-nav { position: static; max-height: none; overflow-y: visible; }
+}
+@media (max-width: 600px) {
+  .block-graph_editor, .block-tree_editor { padding: .75rem; }
+  .drawing-canvas { height: 360px; }
+  .drawing-editor[data-kind="tree_editor"] .drawing-canvas { height: 440px; }
+  .drawing-toolbar { gap: .2rem; }
+}
+
+/* Hintergrundvorlage, einblendbare Aufgabe und Vollbild */
+.drawing-frame.has-background { background: #fff; }
+.drawing-frame.has-background .drawing-canvas { background-color: transparent; background-image: none; position: relative; z-index: 1; }
+.drawing-background { position: absolute; top: 0; left: 0; transform-origin: 0 0; pointer-events: none; user-select: none; max-width: none; z-index: 0; }
+.drawing-background[hidden] { display: none; }
+.drawing-opacity { width: 90px; accent-color: var(--editor-accent); }
+.drawing-task { position: absolute; z-index: 3; top: .5rem; left: .5rem; max-width: min(460px, 70%); max-height: calc(100% - 1rem);
+  overflow: auto; background: rgba(255, 255, 255, .97); border: 1px solid var(--editor-border); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, .18); padding: .75rem 2rem .75rem 1rem; font-size: .95rem; }
+.drawing-task[hidden] { display: none; }
+.drawing-task img, .drawing-task svg { max-width: 100%; height: auto; }
+.drawing-task-close { position: absolute; top: .25rem; right: .35rem; border: 0; background: none; font-size: 1.4rem; line-height: 1; cursor: pointer; color: #475569; }
+.drawing-editor:fullscreen, .drawing-editor.is-fullscreen { background: #fff; padding: .75rem; display: flex; flex-direction: column; overflow: auto; }
+.drawing-editor.is-fullscreen { position: fixed; inset: 0; z-index: 1000; }
+.drawing-editor:fullscreen .drawing-frame, .drawing-editor.is-fullscreen .drawing-frame { flex: 1 1 auto; min-height: 300px; }
+.drawing-editor:fullscreen .drawing-canvas, .drawing-editor.is-fullscreen .drawing-canvas { height: 100%; min-height: 300px; }
+/* Hilfe-Rundgang (graph-editor.js: rundgang) */
+.drawing-toolbar button.drawing-hilfe { width: auto; flex: 0 0 auto; margin-left: auto; padding: 0 .6rem; gap: .3rem; font-weight: 600;
+  border: 1px solid var(--editor-accent); color: var(--editor-accent); background: #fff; }
+.drawing-toolbar button.drawing-hilfe:hover { background: #e6f4f2; }
+.tour-hervor { outline: 3px solid #f97316 !important; outline-offset: 2px; position: relative; z-index: 5;
+  animation: tour-puls 1.4s ease-in-out infinite; }
+@keyframes tour-puls { 0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, .55); } 50% { box-shadow: 0 0 0 8px rgba(249, 115, 22, 0); } }
+.editor-tour { position: fixed; z-index: 1100; width: min(340px, calc(100vw - 16px)); background: #fff; color: #0f172a;
+  border: 2px solid #f97316; border-radius: 10px; box-shadow: 0 10px 30px rgba(15, 23, 42, .25); padding: .6rem .8rem .7rem; }
+.editor-tour p { margin: .3rem 0 .6rem; font-size: 1rem; line-height: 1.4; }
+.editor-tour-kopf { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; color: #c2410c; font-weight: 700; }
+.editor-tour-zu { border: 0; background: transparent; font-size: 1.5rem; line-height: 1; width: 36px; height: 36px; cursor: pointer; color: #475569; }
+.editor-tour-knoepfe { display: flex; justify-content: flex-end; gap: .5rem; }
+@media (prefers-reduced-motion: reduce) { .tour-hervor { animation: none; } }
+.drawing-canvas.tour-hervor, .tree-reference.tour-hervor { outline-offset: -4px; }
+.drawing-vollbild-ende { display: none; }
+.drawing-editor:fullscreen .drawing-vollbild-ende, .drawing-editor.is-fullscreen .drawing-vollbild-ende { display: block;
+  position: absolute; top: .6rem; right: .6rem; z-index: 1200; min-height: 44px; padding: .4rem .9rem; border: 2px solid #334155;
+  border-radius: 8px; background: #fff; color: #0f172a; font-size: 1rem; font-weight: 700; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .25); }
+.drawing-editor:fullscreen { position: relative; }
+
+</style>
+<style>
+    .offline-kopf { background: #0f3d4a; color: #fff; padding: .7rem 1rem; display: flex; flex-wrap: wrap; gap: .4rem 1rem;
+                    align-items: baseline; justify-content: space-between; }
+    .offline-kopf strong { font-size: 1.05rem; }
+    .offline-kopf span { opacity: .85; font-size: .9rem; }
+    .offline-hinweis { background: #fff8e6; border: 1px solid #f0d58c; border-radius: 8px; padding: .6rem .9rem;
+                       margin: 0 0 1rem; font-size: .92rem; }
+    .offline-fuss { text-align: center; padding: 1.2rem 1rem 2rem; color: #5b6b74; font-size: .85rem; }
+    .offline-fuss button { margin-left: .5rem; }
+    .offline-geloest { margin-left: .5rem; }
+    /* Ohne Kapitelliste (offline gibt es nur dieses Kapitel) */
+    .learning-layout { grid-template-columns: 1fr; }
+  </style>
+  <script type="application/json" id="offline-daten">{}</script>
+  <script>window.OFFLINE_BUCH = {schluessel: "tafelbild:sql-der-primaerschluessel"};</script>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="SQL – Der Primärschl">
+  <meta name="generator" content="tafelbild (schule/tafelbild_via_claude)">
+  <style>
+/* ===== Interaktives Tafelbild: Folienmodus fuers Plenum (tafelbild.py) =====
+   Liegt ueber dem Stylesheet des Lehrbuchs (Vorlage). Alles skaliert mit der Fenstergroesse. */
+html, body.folien-modus { height: 100%; overflow: hidden; }
+body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; }
+
+/* --- Kopfzeile: Reiter links (scrollen bei vielen Folien), Werkzeuge immer oben rechts --- */
+.folien-kopf { flex: none; display: flex; align-items: stretch; background: #0f3d4a; padding: .4rem .6rem 0; gap: .5rem; }
+.folien-reiter { flex: 1 1 auto; min-width: 0; display: flex; gap: .25rem; overflow-x: auto; scrollbar-width: thin; }
+.folien-reiter button[role=tab] { flex: 0 1 auto; min-width: 3.2em; border: 0; cursor: pointer; font: inherit; font-weight: 600;
+  font-size: clamp(.8rem, 1.1vw, 1.05rem); padding: .55em 1.1em; border-radius: 8px 8px 0 0; background: rgba(255,255,255,.12);
+  color: #d7e6ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.folien-reiter button[role=tab]:hover { background: rgba(255,255,255,.22); color: #fff; }
+.folien-reiter button[role=tab][aria-selected=true] { background: #f7f8fa; color: #0f3d4a; }
+.folien-kopf button:focus-visible { outline: 3px solid #4fe0dc; outline-offset: -3px; }
+.folien-werkzeuge { flex: none; display: flex; align-items: center; gap: .2rem; padding-bottom: .4rem; }
+.folien-werkzeuge button { border: 0; background: transparent; color: #d7e6ea; cursor: pointer; font-size: 1.4rem;
+  line-height: 1; padding: .3rem .55rem; border-radius: 8px; display: inline-flex; align-items: center; }
+.folien-werkzeuge button:hover { color: #fff; background: rgba(255,255,255,.12); }
+.folien-werkzeuge button[hidden] { display: none; }
+
+/* --- Folien fuellen den restlichen Bildschirm, keine Kaesten --- */
+.folien { flex: 1 1 auto; min-height: 0; position: relative; }
+.folie { position: absolute; inset: 0; padding: 1.2vh 1.5vw 1.5vh; display: none; }
+.folie.aktiv { display: flex; }
+.folie > .content-block { flex: 1 1 auto; min-width: 0; margin: 0; display: flex; flex-direction: column;
+  background: transparent; box-shadow: none; border: 0; border-radius: 0; }
+.offline-geloest { display: none !important; }
+
+/* --- Textfolie: gross und mittig; folien.js verkleinert --skala, bis alles passt --- */
+.folie-text > .content-block { justify-content: center; padding: 4vh 6vw; overflow: hidden; }
+.folie-text h2 { font-size: calc(clamp(2rem, 4.6vw, 5rem) * var(--skala, 1)); line-height: 1.15; margin-bottom: 4vh; color: #0f3d4a; }
+.folie-text p, .folie-text li { font-size: calc(clamp(1.3rem, 2.4vw, 2.7rem) * var(--skala, 1)); line-height: 1.45; max-width: 60ch; }
+.folie-text p + p { margin-top: 2vh; }
+.folie-text ul, .folie-text ol { padding-left: 1.4em; }
+.folie-text li + li { margin-top: 1vh; }
+
+/* --- Bildfolie --- */
+.folie-bild > .content-block { align-items: center; justify-content: center; gap: 1.5vh; }
+.folie-bild h2 { font-size: clamp(1.6rem, 3.2vw, 3.4rem); color: #0f3d4a; flex: none; }
+.folie-bild .bild-rahmen { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.folie-bild img { width: 100%; height: 100%; object-fit: contain; }
+.folie-bild figcaption { flex: none; font-size: clamp(1rem, 1.6vw, 1.7rem); color: #4a5a63; }
+
+/* --- Simulation: Graph so gross wie moeglich, Leiste darunter --- */
+.folie-sim > .content-block { padding: 1vh 1.5vw; }
+.folie-sim .sim-titel { flex: none; font-size: clamp(1.3rem, 2.4vw, 2.6rem); color: #0f3d4a; margin-bottom: .5vh; }
+.folie-sim .optimierung { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.folie-sim .opt-werkzeug:empty, .folie-sim .opt-feld:empty { display: none; }
+.folie-sim .opt-werkzeug { flex: none; }
+.folie-zeile { flex: 1 1 0; min-height: 0; display: flex; gap: 2vw; }
+.folie-sim .opt-figur { flex: 1 1 0; min-width: 0; min-height: 0; position: relative; }
+.folie-sim .opt-figur .gsvg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; margin: 0; }
+/* Ohne Graph (Rucksack, Damen, Affen): das Spielfeld bekommt den Platz. Das Buch zeichnet es in festen Groessen;
+   folien.js legt es in .zoom-inhalt (feste Entwurfsbreite) und vergroessert es per zoom, bis es die Flaeche fuellt. */
+.folie-sim .ohne-graph .opt-feld { flex: 1 1 0; min-width: 0; min-height: 0; overflow: hidden; display: flex;
+  align-items: center; justify-content: center; }
+.zoom-inhalt { flex: none; }
+.zoom-inhalt > .opt-brett, .zoom-inhalt > .opt-affen-brett { margin-left: auto; margin-right: auto; }
+/* Mit Graph: Palette, Anleitung, Eingabefelder wachsen mit der Fensterbreite (--ui-zoom aus folien.js) */
+.folie-sim .mit-graph .opt-feld { flex: none; }
+.folie-sim .mit-graph .opt-feld, .folie-sim .opt-werkzeug { zoom: var(--ui-zoom, 1); }
+.folie-leiste { flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: .5rem 1.5rem; padding-top: .6vh; }
+.folie-leiste .opt-stand { margin: 0; font-size: clamp(1.1rem, 1.9vw, 2rem); }
+.folie-leiste .block-actions { margin: 0; }
+.folie-leiste .btn { font-size: clamp(1rem, 1.5vw, 1.5rem); padding: .5em 1.2em; }
+.folie-sim .graph-task-feedback { flex: none; font-size: clamp(1rem, 1.6vw, 1.7rem); }
+.folie-sim .graph-task-feedback .feedback { margin: .5vh 0 0; }
+
+/* --- Beschreibung rechts neben der Simulation, ausblendbar --- */
+.sim-beschreibung { flex: 0 0 28%; align-self: center; padding: 2vh 1.5vw; border-left: 4px solid #f59e0b;
+  font-size: clamp(1.1rem, 1.9vw, 2.1rem); line-height: 1.45; max-height: 100%; overflow: auto; }
+.sim-beschreibung h2 { font-size: 1.25em; line-height: 1.2; margin-bottom: 1.5vh; color: #0f3d4a; }
+.sim-beschreibung p + p { margin-top: 1.2vh; }
+.sim-beschreibung[hidden] { display: none; }
+
+/* --- Algorithmus Schritt fuer Schritt (z. B. Kruskal) --- */
+.btn-schritt { background: #f59e0b; color: #1b1f24; }
+.btn-schritt:hover { background: #d97706; color: #1b1f24; }
+.btn-schritt:disabled { background: #fde7b0; color: #7a6a45; cursor: default; transform: none; }
+.schritt-meldung { flex: none; margin: .6vh 0 0; min-height: 1.5em; font-size: clamp(1.1rem, 1.9vw, 2rem); font-weight: 600; }
+.schritt-meldung:empty { display: none; }
+.schritt-meldung.ja { color: #15803d; }
+.schritt-meldung.nein { color: #b91c1c; }
+.schritt-meldung.fertig { color: #0f3d4a; }
+.gsvg-kante.schritt-verworfen { stroke: #dc2626 !important; stroke-dasharray: 10 8; opacity: .55; }
+.gsvg-gewicht.schritt-verworfen { fill: #b91c1c; opacity: .6; text-decoration: line-through; }
+.gsvg-kante.schritt-aktuell { stroke-width: 9 !important; filter: drop-shadow(0 0 5px #f59e0b) drop-shadow(0 0 5px #f59e0b); }
+.gsvg-gewicht.schritt-aktuell { font-weight: 800; font-size: 20px; fill: #c2410c; opacity: 1; }
+
+/* --- Laserpointer: Flaeche ueber allem faengt Klicks ab, nur der Laser-Knopf liegt darueber --- */
+.folien-werkzeuge .folien-laser[aria-pressed=true] { background: #ef4444; color: #fff; position: relative; z-index: 3001;
+  box-shadow: 0 0 0 2px #fecaca; }
+.laser-flaeche { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3000; cursor: none;
+  touch-action: none; -webkit-user-select: none; user-select: none; }
+.laser-flaeche[hidden] { display: none; }
+
+/* --- Videofolie --- */
+.folie-video > .content-block { align-items: center; justify-content: center; gap: 1.5vh; }
+.folie-video h2 { font-size: clamp(1.6rem, 3.2vw, 3.4rem); color: #0f3d4a; flex: none; }
+.folie-video .video-rahmen { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.folie-video video { width: 100%; height: 100%; object-fit: contain; background: #000; border-radius: 6px; }
+.folie-video figcaption { flex: none; font-size: clamp(1rem, 1.6vw, 1.7rem); color: #4a5a63; }
+
+/* --- Stift: Knopf zwischen Laser und Vollbild; an = Knopf waechst nach unten zu einer Leiste mit Farben --- */
+.stift-gruppe { position: relative; display: flex; align-self: center; }
+.folien-werkzeuge .folien-stift { position: relative; }
+.folien-werkzeuge .folien-stift::after { content: ""; position: absolute; right: .3rem; bottom: .3rem; width: .5rem; height: .5rem;
+  border-radius: 50%; background: var(--farbe, #1b1f24); box-shadow: 0 0 0 1.5px #0f3d4a, 0 0 0 2.5px #d7e6ea; }
+.stift-gruppe.offen .folien-stift { background: #f7f8fa; color: #0f3d4a; border-radius: 8px 8px 0 0; z-index: 61; }
+.stift-gruppe.offen .folien-stift:hover { background: #f7f8fa; color: #0f3d4a; }
+.stift-palette { position: absolute; top: 100%; left: 0; right: 0; z-index: 60; display: flex; flex-direction: column;
+  align-items: center; gap: .35rem; padding: .45rem 0 .55rem; background: #f7f8fa; border-radius: 0 0 10px 10px;
+  box-shadow: 0 10px 22px rgba(15, 61, 74, .28); }
+.stift-palette[hidden] { display: none; }
+.stift-palette hr { width: 70%; border: 0; border-top: 1px solid #c9d4d8; margin: .15rem 0; }
+.folien-werkzeuge .stift-farbe { width: 1.7rem; height: 1.7rem; padding: 0; border-radius: 50%; background: var(--farbe);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+.folien-werkzeuge .stift-farbe:hover { background: var(--farbe); transform: scale(1.12); }
+.folien-werkzeuge .stift-farbe[aria-pressed=true] { box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 0 0 3px #f7f8fa, 0 0 0 5px #0f3d4a; }
+.folien-werkzeuge .stift-werkzeug { color: #0f3d4a; padding: .25rem; }
+.folien-werkzeuge .stift-werkzeug:hover { color: #0f3d4a; background: #e3ebee; }
+.folien-werkzeuge .stift-werkzeug[aria-pressed=true] { background: #0f3d4a; color: #fff; }
+.folien-werkzeuge .stift-werkzeug:disabled { opacity: .3; cursor: default; background: none; }
+.stift-flaeche { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
+.stift-flaeche.aktiv { pointer-events: auto; cursor: crosshair; touch-action: none; -webkit-user-select: none; user-select: none; }
+.stift-flaeche.aktiv.radiert { cursor: cell; }
+.folien-werkzeuge .stift-dicke { width: 1.9rem; height: 1.6rem; padding: 0; justify-content: center; border-radius: 6px; }
+.folien-werkzeuge .stift-dicke:hover { background: #e3ebee; }
+.stift-dicke span { width: var(--d); height: var(--d); border-radius: 50%; background: var(--farbe, #1b1f24);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
+.stift-dicke.radierer span { border: 1.5px dashed #0f3d4a; box-shadow: none; box-sizing: border-box; }
+.folien-werkzeuge .stift-dicke[aria-pressed=true] { background: #d3e0e5; box-shadow: inset 0 0 0 2px #0f3d4a; }
+
+/* --- Eigene Folie (art "eigen"): Block fuellt die Folie, Inhalt baut das Skript der Stunde --- */
+.block-eigen { padding: 1vh 1.5vw; }
+.block-eigen > .sim-titel { flex: none; font-size: clamp(1.3rem, 2.4vw, 2.6rem); color: #0f3d4a; margin-bottom: .5vh; }
+
+/* --- Blatt (art "blatt"): weisses Papier wie in Goodnotes zum Beschreiben mit dem Stift.
+       Kaestchengroesse waechst mit der Fensterbreite (an der Tafel etwa 40 Kaestchen ueber die Breite). --- */
+.folie-blatt { padding: 1vh 1vw 1.2vh; }
+.folie-blatt > .blatt { --kaestchen: max(22px, 2.4vw); background-color: #fff; border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(15, 61, 74, .18), 0 6px 18px rgba(15, 61, 74, .08); background-position: -1px -1px; }
+.folie-blatt > .blatt-kariert { background-image:
+  linear-gradient(to right, #c5d6e3 1px, transparent 1px), linear-gradient(to bottom, #c5d6e3 1px, transparent 1px);
+  background-size: var(--kaestchen) var(--kaestchen); }
+.folie-blatt > .blatt-liniert { background-image: linear-gradient(to bottom, #c5d6e3 1px, transparent 1px);
+  background-size: 100% calc(var(--kaestchen) * 1.4); }
+.folie-blatt .blatt h2 { font-size: clamp(1.3rem, 2.4vw, 2.6rem); color: #0f3d4a; margin: calc(var(--kaestchen) * .4) 0 0
+  calc(var(--kaestchen) * 1); line-height: calc(var(--kaestchen) * 2 - 2px); }
+
+  </style>
+  <script type="application/json" id="tafelbild-quelle">{"titel": "SQL – Der Primärschlüssel", "folien": [{"art": "sql", "reiter": "SQL", "datenbank": "schule", "tabellen": {"schueler": {"spalten": ["SNR", "Vorname", "Nachname", "Klasse"], "zeilen": [[1, "Mia", "Wagner", "9a"], [2, "Jonas", "Becker", "9b"], [3, "Lea", "Schmidt", "9b"], [4, "Paul", "Fischer", "9a"], [5, "Jan", "Lorenz", "9a"], [6, "Emma", "Hoffmann", "9c"], [7, "Ben", "Schulz", "9b"], [8, "Hanna", "Koch", "9c"], [9, "Elias", "Wolf", "9a"], [10, "Lina", "Braun", "9c"], [11, "Noah", "Zimmermann", "9b"], [12, "Lea", "Schmidt", "9b"], [13, "Finn", "Krüger", "9c"], [14, "Sophie", "Hartmann", "9a"], [15, "Jan", "Lorenz", "9c"], [16, "Ella", "Neumann", "9b"], [17, "Luca", "Werner", "9c"], [18, "Marie", "Schwarz", "9a"]], "typen": {"SNR": "integer", "Vorname": "varchar(30)", "Nachname": "varchar(30)", "Klasse": "varchar(5)"}}, "note": {"spalten": ["SNR", "Fach", "Note"], "zeilen": [[1, "Mathe", 2], [1, "Informatik", 1], [2, "Mathe", 3], [2, "Informatik", 2], [3, "Mathe", 2]], "typen": {"SNR": "integer", "Fach": "varchar(30)", "Note": "integer"}}}, "schluessel": {"schueler": ["SNR"], "note": ["SNR", "Fach"]}, "start": "SELECT *\nFROM schueler", "schritte": [{"teil": "schueler:"}, {"kurz": "Alle", "impuls": "Die Tabelle schueler.", "sql": "SELECT *\nFROM schueler"}, {"kurz": "Sortiert", "impuls": "Alle Namen alphabetisch sortiert. Fällt euch etwas auf?", "sql": "SELECT Vorname, Nachname\nFROM schueler\nORDER BY Nachname, Vorname"}, {"kurz": "DISTINCT", "impuls": "Jeder Name soll nur einmal vorkommen. Was geht dabei verloren?", "sql": "SELECT DISTINCT Vorname, Nachname\nFROM schueler\nORDER BY Nachname, Vorname"}, {"kurz": "Wer ist wer?", "impuls": "Frau Klein trägt eine Note für „Lea Schmidt“ ein. Woran erkennt die Datenbank, welche Lea gemeint ist?", "sql": "SELECT *\nFROM schueler\nORDER BY Nachname, Vorname", "schluessel": ["schueler"]}, {"teil": "note:"}, {"kurz": "Noten", "impuls": "Die Tabelle note. Ist SNR hier auch eindeutig?", "sql": "SELECT *\nFROM note"}]}]}</script>
+  <style>
+/* ===== SQL-Folie (art "sql"): links Schema/Schritte/Eingabe, rechts das Ergebnis. Schrift waechst mit dem Fenster. ===== */
+.block-sql { --sql-blau: #1f5fa8; --sql-blau-hell: #e9f0fa; --sql-rot: #c0392b; --sql-rot-hell: #fbedeb;
+  --sql-gelb: #b88a00; --sql-gelb-hell: #fff4cc; --sql-gruen: #1e7a4c; --sql-gruen-hell: #e6f4ec;
+  --sql-linie: #d8d0c2; --sql-leise: #5e6a70; --sql-zebra: #f6f8f9; --sql-mono: Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  padding: 1vh 1.2vw; font-size: clamp(14px, 1.12vw, 30px); color: #1b1f24; }
+.block-sql > .sim-titel { flex: none; font-size: clamp(1.3rem, 2.4vw, 2.6rem); color: #0f3d4a; margin-bottom: .5vh; }
+.sql-wrap { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 38%) minmax(0, 1fr); gap: 1.2vw; }
+.sql-links { display: flex; flex-direction: column; gap: .7em; min-height: 0; overflow: auto; }
+.sql-tafel { background: #fff; border: 1px solid var(--sql-linie); border-radius: 10px; padding: .75em .85em; }
+.sql-kopf { display: flex; align-items: center; justify-content: space-between; gap: .6em; flex-wrap: wrap; }
+.sql-db { font-size: .95em; color: var(--sql-leise); }
+.sql-db b { color: #0f3d4a; }
+.sql-kopf-knoepfe { display: flex; gap: .45em; flex-wrap: wrap; }
+.block-sql button { font: inherit; cursor: pointer; touch-action: manipulation; }
+.sql-zweit { font-size: .9em; font-weight: bold; padding: .3em .85em; border-radius: 8px; border: 1px solid var(--sql-blau);
+  background: #fff; color: var(--sql-blau); }
+.sql-zweit[aria-pressed="true"], .sql-zweit[aria-expanded="true"] { background: var(--sql-blau-hell); }
+.sql-zweit[hidden] { display: none; }
+.sql-los { font-size: 1.05em; font-weight: bold; padding: .45em 1.2em; border-radius: 8px; border: 1px solid var(--sql-blau);
+  background: var(--sql-blau); color: #fff; }
+.block-sql button:active { filter: brightness(.92); }
+.sql-leiste { display: flex; align-items: center; gap: .6em; margin-top: .6em; flex-wrap: wrap; }
+.sql-luecke { flex: 1 1 auto; }
+.sql-tipp { color: var(--sql-leise); font-size: .85em; }
+.sql-tipp kbd { font-family: inherit; border: 1px solid var(--sql-linie); border-bottom-width: 2px; border-radius: 4px; padding: 0 .3em; background: var(--sql-zebra); }
+
+/* Schritte und Impuls */
+.sql-schritte { display: flex; align-items: center; gap: .4em; flex-wrap: wrap; margin-bottom: .6em; }
+.sql-schritte[hidden] { display: none; }
+.sql-teil { color: var(--sql-leise); font-size: .85em; margin: 0 .1em 0 .5em; }
+.sql-teil:first-child { margin-left: 0; }
+.sql-schritt { min-width: 2.4em; font-size: .92em; padding: .25em .75em; border-radius: 999px; border: 1px solid var(--sql-blau);
+  background: #fff; color: var(--sql-blau); }
+.sql-schritt.aktiv { background: var(--sql-blau); color: #fff; }
+.sql-impuls { display: none; font-size: 1.1em; margin-bottom: .6em; padding: .45em .75em; border-left: 4px solid var(--sql-gelb);
+  background: var(--sql-gelb-hell); border-radius: 0 8px 8px 0; }
+
+/* Eingabe */
+.sql-eingabe { display: block; width: 100%; box-sizing: border-box; resize: vertical; min-height: 4.4em;
+  font: 1.25em/1.4 var(--sql-mono); color: #1b1f24; border: 1px solid var(--sql-linie); border-radius: 8px;
+  padding: .5em .7em; background: #fffdf8; }
+.sql-eingabe:focus { outline: 2px solid var(--sql-blau); outline-offset: 1px; }
+.sql-fehler { display: none; background: var(--sql-rot-hell); border: 2px solid var(--sql-rot); border-radius: 10px;
+  padding: .7em .9em; font-size: 1.1em; line-height: 1.4; }
+.sql-fehler b { color: var(--sql-rot); }
+.sql-hilfe { color: var(--sql-leise); font-size: .9em; margin-top: .3em; }
+
+/* Schema */
+.sql-schema { display: flex; gap: 1.5em; flex-wrap: wrap; }
+.sql-schema[hidden] { display: none; }
+.sql-schema-titel { margin-bottom: .25em; }
+.sql-schema-titel span { color: var(--sql-leise); font-size: .88em; }
+.sql-tabname { font-weight: bold; font-size: 1em; color: var(--sql-blau); background: var(--sql-blau-hell);
+  border: 1px solid var(--sql-blau); border-radius: 6px; padding: .05em .5em; }
+.sql-tabname:hover { background: var(--sql-blau); color: #fff; }
+.sql-schema-tab { border-collapse: collapse; font-size: .95em; }
+.sql-schema-tab td { padding: .12em .7em .12em 0; }
+.sql-schema-tab td:last-child { color: var(--sql-leise); font-family: var(--sql-mono); font-size: .9em; }
+.sql-pk { margin-right: .25em; }
+
+/* Ergebnis */
+.sql-ausgabe { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.sql-anzahl { flex: none; font-size: 1.05em; color: var(--sql-leise); margin-bottom: .4em; font-variant-numeric: tabular-nums; }
+.sql-anzahl b { color: #1b1f24; font-size: 1.25em; }
+.sql-anzahl .neu { color: var(--sql-blau); }
+.sql-anzahl .alt { text-decoration: line-through; text-decoration-color: var(--sql-rot); }
+.sql-anzahl code { font-family: inherit; color: var(--sql-blau); }
+.sql-ergebnis { flex: 1 1 0; min-height: 0; overflow: auto; }
+.sql-ergebnis table { border-collapse: collapse; font-size: 24px; }
+.sql-ergebnis th, .sql-ergebnis td { padding: .18em .65em; text-align: left; white-space: nowrap; line-height: 1.3; }
+.sql-ergebnis th { border-bottom: 2px solid #1b1f24; font-size: .8em; color: var(--sql-leise); }
+.sql-ergebnis td { border-bottom: 1px solid var(--sql-linie); }
+.sql-ergebnis tbody tr:nth-child(even) td { background: var(--sql-zebra); }
+.sql-ergebnis td.zahl, .sql-ergebnis th.zahl { text-align: right; font-variant-numeric: tabular-nums; }
+.sql-ergebnis th.sort { color: var(--sql-gelb); background: var(--sql-gelb-hell); }
+.sql-ergebnis td.sort, .sql-ergebnis tbody tr:nth-child(even) td.sort { background: var(--sql-gelb-hell); font-weight: bold; }
+.sql-ergebnis th.ber { color: var(--sql-gruen); background: var(--sql-gruen-hell); font-family: var(--sql-mono); }
+.sql-ergebnis td.ber, .sql-ergebnis tbody tr:nth-child(even) td.ber { background: var(--sql-gruen-hell); font-weight: bold; }
+.sql-ergebnis td.ber .weg { font-weight: normal; color: var(--sql-leise); margin-right: .35em; }
+.sql-ergebnis .pfeil { font-size: .9em; margin-left: .25em; }
+.sql-ergebnis .pfeil sub { font-size: .65em; }
+.sql-ergebnis tbody tr.raus td, .sql-ergebnis tbody tr.raus:nth-child(even) td {
+  background: var(--sql-rot-hell); color: var(--sql-rot); text-decoration: line-through; transition: background .3s, color .3s; }
+.sql-ergebnis .leer td { color: var(--sql-leise); font-style: italic; text-align: center; }
+@media (max-width: 800px) { .sql-wrap { grid-template-columns: 1fr; } }
+
+  </style>
+</head>
+<body class="offline-buch folien-modus">
+<header class="folien-kopf">
+  <nav class="folien-reiter" role="tablist" aria-label="Folien">
+    <button type="button" role="tab" aria-controls="folie-1" data-folie="0" title="SQL">SQL</button>
+  </nav>
+  <div class="folien-werkzeuge">
+    <button type="button" class="folien-laser" title="Laserpointer (L)" aria-label="Laserpointer" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 9.5 4 20"/><path d="M16.8 11.8 6.3 22.3"/><path d="M14.5 9.5l2.3 2.3"/><path d="M4 20l2.3 2.3"/><path d="M19 2.5v2M21.5 5h-2M16.3 2.8l1.2 1.2M21.2 7.7 20 6.5"/></g><circle cx="18.3" cy="6.2" r="2.1" fill="#ef4444"/></svg></button>
+    <div class="stift-gruppe">
+      <button type="button" class="folien-stift" title="Stift (S)" aria-label="Stift" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M16.5 3.5l4 4L8 20l-5 1 1-5z"/><path d="M14 6l4 4"/></g></svg></button>
+      <div class="stift-palette" role="toolbar" aria-label="Stiftfarbe" hidden></div>
+    </div>
+    <button type="button" class="folien-vollbild" title="Vollbild (F)" aria-label="Vollbild">⛶</button>
+  </div>
+</header>
+<canvas class="laser-flaeche" hidden></canvas>
+<main class="folien">
+<section class="folie folie-sql" role="tabpanel" id="folie-1">
+  <div class="content-block block-eigen block-sql" data-eigen="sql">
+    <script type="application/json" class="eigen-konfig">{"daten": {"datenbank": "schule", "schluessel": {"schueler": ["SNR"], "note": ["SNR", "Fach"]}, "schritte": [{"teil": "schueler:"}, {"kurz": "Alle", "impuls": "Die Tabelle schueler.", "sql": "SELECT *\nFROM schueler"}, {"kurz": "Sortiert", "impuls": "Alle Namen alphabetisch sortiert. Fällt euch etwas auf?", "sql": "SELECT Vorname, Nachname\nFROM schueler\nORDER BY Nachname, Vorname"}, {"kurz": "DISTINCT", "impuls": "Jeder Name soll nur einmal vorkommen. Was geht dabei verloren?", "sql": "SELECT DISTINCT Vorname, Nachname\nFROM schueler\nORDER BY Nachname, Vorname"}, {"kurz": "Wer ist wer?", "impuls": "Frau Klein trägt eine Note für „Lea Schmidt“ ein. Woran erkennt die Datenbank, welche Lea gemeint ist?", "sql": "SELECT *\nFROM schueler\nORDER BY Nachname, Vorname", "schluessel": ["schueler"]}, {"teil": "note:"}, {"kurz": "Noten", "impuls": "Die Tabelle note. Ist SNR hier auch eindeutig?", "sql": "SELECT *\nFROM note"}], "start": "SELECT *\nFROM schueler", "tabellen": {"schueler": {"spalten": ["SNR", "Vorname", "Nachname", "Klasse"], "zeilen": [[1, "Mia", "Wagner", "9a"], [2, "Jonas", "Becker", "9b"], [3, "Lea", "Schmidt", "9b"], [4, "Paul", "Fischer", "9a"], [5, "Jan", "Lorenz", "9a"], [6, "Emma", "Hoffmann", "9c"], [7, "Ben", "Schulz", "9b"], [8, "Hanna", "Koch", "9c"], [9, "Elias", "Wolf", "9a"], [10, "Lina", "Braun", "9c"], [11, "Noah", "Zimmermann", "9b"], [12, "Lea", "Schmidt", "9b"], [13, "Finn", "Krüger", "9c"], [14, "Sophie", "Hartmann", "9a"], [15, "Jan", "Lorenz", "9c"], [16, "Ella", "Neumann", "9b"], [17, "Luca", "Werner", "9c"], [18, "Marie", "Schwarz", "9a"]], "typen": {"SNR": "integer", "Vorname": "varchar(30)", "Nachname": "varchar(30)", "Klasse": "varchar(5)"}}, "note": {"spalten": ["SNR", "Fach", "Note"], "zeilen": [[1, "Mathe", 2], [1, "Informatik", 1], [2, "Mathe", 3], [2, "Informatik", 2], [3, "Mathe", 2]], "typen": {"SNR": "integer", "Fach": "varchar(30)", "Note": "integer"}}}}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der SQL-Folie (tafelbild bau/test). Fuehrt jeden Schritt ueber die Engine aus und meldet die
+   Zeilenzahl (die Lehrkraft sieht so, was herauskommt), klickt die Oberflaeche durch. -> [[Text, ok, Info], ...] */
+async (block, konfig) => {
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+  const erg = [];
+  const d = konfig.daten, sql = block.sql;
+  if (!sql) return [['SQL-Folie ist aufgebaut', false, 'block.sql fehlt']];
+  const zeile = s => s.replace(/\s+/g, ' ').trim();
+  const lauf = s => { try { return [sql.fuehreAus(s), null]; } catch (e) { return [null, e.message]; } };
+  // Startabfrage und jeder Schritt laufen ohne Fehler
+  const start = d.start || `SELECT * FROM ${Object.keys(d.tabellen)[0]}`;
+  let [e, f] = lauf(start);
+  erg.push([`Start: ${zeile(start)} → ${e ? e.zeilen.length + ' Zeilen' : 'Fehler'}`, !!e, f || '']);
+  let nr = 0;
+  for (const s of d.schritte || []) {
+    if (s.teil) continue;
+    nr++;
+    [e, f] = lauf(s.sql);
+    const kopf = e ? e.spalten.map(x => x.name).join(' | ') : '';
+    const name = `Schritt ${nr}${s.kurz ? ' (' + s.kurz + ')' : ''}: ${zeile(s.sql)}`;
+    if (s.fehler) erg.push([`${name} → Fehler (gewollt)`, !e, f || 'kein Fehler, obwohl "fehler": true']);
+    else erg.push([`${name} → ${e ? e.zeilen.length + ' Zeilen [' + kopf + ']' : 'Fehler'}`,
+                   !!e && e.zeilen.length > 0, f || (e && !e.zeilen.length ? 'leeres Ergebnis' : '')]);
+  }
+  // Oberflaeche: Schritt-Knopf laedt die Abfrage, Ausfuehren zeigt die Tabelle
+  const knoepfe = [...block.querySelectorAll('.sql-schritt')];
+  if (knoepfe.length) {
+    const s1 = (d.schritte || []).find(s => !s.teil);
+    knoepfe[0].click();
+    const geladen = block.querySelector('.sql-eingabe').value === s1.sql;
+    block.querySelector('[data-sql="los"]').click();
+    await warte(100);
+    const n = block.querySelectorAll('.sql-ergebnis tbody tr[data-id]').length;
+    erg.push(['Schritt 1 per Knopf laden und ausführen', geladen && n === sql.fuehreAus(s1.sql).zeilen.length, `${geladen} ${n}`]);
+    block.querySelector('[data-sql="szenario"]').click();
+    const impuls = getComputedStyle(block.querySelector('.sql-impuls')).display !== 'none';
+    block.querySelector('[data-sql="szenario"]').click();
+    erg.push(['Szenario zeigen blendet den Impuls ein', !s1.impuls || impuls, '']);
+  }
+  // 🔑 im Ergebnis erst ab dem Schritt mit "schluessel": true
+  const sk = (d.schritte || []).filter(s => !s.teil).findIndex(s => s.schluessel);
+  if (sk >= 0) {
+    const pkVorher = !!(sql.neu(), block.querySelector('.sql-ergebnis thead .sql-pk'));
+    const ss = (d.schritte || []).filter(s => !s.teil)[sk];
+    knoepfe[sk].click(); block.querySelector('[data-sql="los"]').click(); await warte(100);
+    const tabDa = sql.fuehreAus(ss.sql).tabelle;
+    if (ss.schluessel !== true && !ss.schluessel.includes(tabDa))
+      return [...erg, [`Schritt ${sk + 1} mit "schluessel" fragt eine der genannten Tabellen ab`, false, tabDa]];
+    const pkDanach = !!block.querySelector('.sql-ergebnis thead .sql-pk');
+    erg.push([`🔑 im Ergebnis erst ab Schritt ${sk + 1}`, !pkVorher && pkDanach, `${pkVorher} ${pkDanach}`]);
+    sql.neu(); await warte(50);
+    erg.push(['Neu beginnen nimmt das 🔑 im Ergebnis wieder weg', !block.querySelector('.sql-ergebnis thead .sql-pk'), '']);
+  }
+  // Schema: Klick auf jeden Tabellennamen gibt die ganze Tabelle aus
+  block.querySelector('[data-sql="schema"]').click();
+  for (const [name, t] of Object.entries(d.tabellen)) {
+    block.querySelector(`.sql-tabname[data-tabelle="${name}"]`).click();
+    await warte(80);
+    const n = block.querySelectorAll('.sql-ergebnis tbody tr[data-id]').length;
+    erg.push([`Schema: Klick auf ${name} → SELECT * (${t.zeilen.length} Zeilen)`, n === t.zeilen.length && block.querySelector('.sql-eingabe').value.includes(name), String(n)]);
+  }
+  block.querySelector('[data-sql="schema"]').click();
+  // Fehlermeldung
+  sql.setze('SELEC * FROM x'); block.querySelector('[data-sql="los"]').click();
+  const fb = block.querySelector('.sql-fehler');
+  erg.push(['Fehlerhafte Abfrage zeigt eine Meldung', getComputedStyle(fb).display !== 'none' && fb.textContent.includes('SELECT'), fb.textContent.slice(0, 60)]);
+  // Ergebnis passt ins Fenster (groesste Tabelle)
+  const gross = Object.entries(d.tabellen).sort((a, b) => b[1].zeilen.length - a[1].zeilen.length)[0][0];
+  sql.setze(`SELECT * FROM ${gross}`); sql.ausfuehren(); await warte(80);
+  const box = block.querySelector('.sql-ergebnis'), tab = box.querySelector('table');
+  const fs = parseFloat(tab.style.fontSize);
+  const passt = tab.offsetHeight <= box.clientHeight + 2;
+  if (passt || fs > 16.5)
+    erg.push([`Ganze Tabelle ${gross} passt ohne Scrollen ins Ergebnisfeld`, passt && tab.scrollWidth <= box.clientWidth + 2,
+              `${tab.offsetHeight}/${box.clientHeight} ${tab.scrollWidth}/${box.clientWidth}`]);
+  else
+    erg.push([`Tabelle ${gross} ist zu groß für 16 px: Ergebnisfeld scrollt, Breite passt`, tab.scrollWidth <= box.clientWidth + 2
+              && getComputedStyle(box).overflowY === 'auto', `${tab.offsetHeight}/${box.clientHeight} ${tab.scrollWidth}/${box.clientWidth}`]);
+  erg.push([`Ergebnisschrift lesbar (${Math.round(fs)} px)`, fs >= 16, '']);
+  sql.neu();
+  return erg;
+}
+</script>
+  </div>
+</section>
+</main>
+<script>
+/* ===== Interaktives Tafelbild: Folien, Vollbild, Laserpointer, Schritt fuer Schritt (tafelbild.py) =====
+   Laeuft vor den Widget-Skripten des Lehrbuchs; die Simulationen selbst baut optimierung.js aus der Vorlage. */
+
+/* --- Folien und Reiter --- */
+(function () {
+  'use strict';
+  const reiter = [...document.querySelectorAll('.folien-reiter [role=tab]')];
+  const folien = [...document.querySelectorAll('.folie')];
+  let aktuell = 0;
+
+  // Textfolien: Schrift verkleinern, bis der Text ganz auf die Folie passt (nie groesser als die Grundgroesse)
+  function einpassen(folie) {
+    if (!folie || !folie.classList.contains('folie-text')) return;
+    const block = folie.querySelector(':scope > .content-block');
+    if (!block) return;
+    let s = 1;
+    block.style.setProperty('--skala', s);
+    while (s > 0.4 && (block.scrollHeight > block.clientHeight + 1 || block.scrollWidth > block.clientWidth + 1)) {
+      s -= 0.04;
+      block.style.setProperty('--skala', s.toFixed(2));
+    }
+  }
+
+  // Simulationen ohne Graph (Rucksack, Damen, Affen) auf die freie Flaeche vergroessern; sonst nur die Bedienteile
+  const ENTWURF = {rucksack: 820, damen: 440, affen: 700};
+  function zoomen(folie) {
+    document.documentElement.style.setProperty('--ui-zoom', Math.min(2, Math.max(1, innerWidth / 1200)).toFixed(2));
+    const root = folie && folie.querySelector('.optimierung.ohne-graph');
+    if (!root) return;
+    const feld = root.querySelector('.opt-feld');
+    let inhalt = feld.querySelector(':scope > .zoom-inhalt');
+    if (!inhalt) {
+      if (!feld.childNodes.length) return;            // Widget noch nicht aufgebaut
+      inhalt = document.createElement('div');
+      inhalt.className = 'zoom-inhalt';
+      inhalt.append(...feld.childNodes);
+      feld.appendChild(inhalt);
+    }
+    inhalt.style.width = (ENTWURF[root.dataset.art] || 800) + 'px';
+    inhalt.style.zoom = 1;
+    const z = Math.min(feld.clientWidth / inhalt.offsetWidth, feld.clientHeight / inhalt.offsetHeight, 4);
+    inhalt.style.zoom = Math.max(0.5, z * 0.96).toFixed(3);
+  }
+
+  function zeige(n) {
+    aktuell = Math.max(0, Math.min(folien.length - 1, n));
+    folien.forEach((f, i) => f.classList.toggle('aktiv', i === aktuell));
+    reiter.forEach((r, i) => {
+      r.setAttribute('aria-selected', String(i === aktuell));
+      r.tabIndex = i === aktuell ? 0 : -1;
+    });
+    if (reiter[aktuell]) reiter[aktuell].scrollIntoView({block: 'nearest', inline: 'nearest'});
+    history.replaceState(null, '', '#folie-' + (aktuell + 1));
+    einpassen(folien[aktuell]);
+    zoomen(folien[aktuell]);
+    document.dispatchEvent(new CustomEvent('tafel-folie', {detail: aktuell}));
+  }
+  window.TafelFolien = {zeige, aktuell: () => aktuell};
+
+  reiter.forEach((r, i) => r.addEventListener('click', () => zeige(i)));
+  addEventListener('resize', () => { einpassen(folien[aktuell]); zoomen(folien[aktuell]); });
+  addEventListener('load', () => zoomen(folien[aktuell]));   // erst dann haben die Widgets ihr Spielfeld gebaut
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => einpassen(folien[aktuell]));
+
+  function vollbild() {
+    const el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      const f = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (f) f.call(el);
+    }
+  }
+  const vollbildKnopf = document.querySelector('.folien-vollbild');
+  vollbildKnopf.addEventListener('click', vollbild);
+  // Vom Home-Bildschirm des iPads gestartet: schon randlos, der Vollbild-Knopf wird nicht gebraucht.
+  // (Safari beendet das echte Vollbild bei schnellem Wischen selbst - das kann keine Seite verhindern.)
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) vollbildKnopf.hidden = true;
+
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); zeige(aktuell + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); zeige(aktuell - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); zeige(0); }
+    else if (e.key === 'End') { e.preventDefault(); zeige(folien.length - 1); }
+    else if (e.key === 'f' || e.key === 'F') { vollbild(); }
+    else if (/^[1-9]$/.test(e.key)) { zeige(Number(e.key) - 1); }
+  });
+
+  const m = location.hash.match(/folie-(\d+)/);
+  zeige(m ? Number(m[1]) - 1 : 0);
+}());
+
+/* --- Beschreibung neben der Simulation ein- und ausblenden --- */
+document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
+  'use strict';
+  const text = document.getElementById(knopf.getAttribute('aria-controls'));
+  const setzen = sichtbar => {
+    text.hidden = !sichtbar;
+    knopf.setAttribute('aria-expanded', String(sichtbar));
+    knopf.textContent = sichtbar ? 'Beschreibung ausblenden' : 'Beschreibung einblenden';
+  };
+  setzen(!text.hidden);
+  knopf.addEventListener('click', () => setzen(text.hidden));
+});
+
+/* --- Algorithmus Schritt fuer Schritt. Nimmt Kanten ueber dieselben Klicks auf wie die Klasse, damit Anzeige
+       ("Gesamtlaenge") und Pruefen stimmen. Bisher: Kruskal (Spannbaum). --- */
+(function () {
+  'use strict';
+  const ALGORITHMEN = {
+    kruskal(graph) {
+      // Kanten nach Laenge, bei gleicher Laenge in der Reihenfolge der Liste (wie optimierung.musterloesung)
+      const reihe = graph.kanten.map((k, i) => ({a: k[0], b: k[1], w: k[2], i}))
+        .sort((x, y) => x.w - y.w || x.i - y.i);
+      const eltern = {};
+      graph.knoten.forEach(k => { eltern[k.id] = k.id; });
+      const wurzel = x => { while (eltern[x] !== x) x = eltern[x]; return x; };
+      let n = 0, genommen = 0, summe = 0;
+      return () => {
+        const k = reihe[n++];
+        const name = `${k.a}–${k.b} (${k.w})`;
+        const ra = wurzel(k.a), rb = wurzel(k.b);
+        if (ra === rb) {
+          return {kante: k.i, nehmen: false, text: `Schritt ${n}: ${name} würde einen Kreis schließen → weglassen.`};
+        }
+        eltern[ra] = rb; genommen++; summe += k.w;
+        const fertig = genommen === graph.knoten.length - 1;
+        return {kante: k.i, nehmen: true, fertig, text: `Schritt ${n}: ${name} schließt keinen Kreis → nehmen.`
+          + (fertig ? ` Alle Knoten sind verbunden – fertig! Gesamtlänge ${summe}.` : '')};
+      };
+    },
+  };
+
+  document.querySelectorAll('[data-action="schritt"]').forEach(knopf => {
+    const root = knopf.closest('.optimierung');
+    const svg = root.querySelector('.opt-figur svg');
+    const meldung = root.querySelector('.schritt-meldung');
+    const graph = JSON.parse(root.querySelector('.opt-konfig').textContent).graph;
+    const algo = ALGORITHMEN[knopf.dataset.algorithmus];
+    const beschriftung = knopf.textContent;
+    let naechster = null;
+
+    const els = i => svg.querySelectorAll(`.gsvg-kante[data-kante="${i}"], .gsvg-gewicht[data-kante="${i}"]`);
+
+    function anfang() {
+      naechster = null;
+      svg.querySelectorAll('.schritt-aktuell, .schritt-verworfen')
+        .forEach(e => e.classList.remove('schritt-aktuell', 'schritt-verworfen'));
+      meldung.textContent = ''; meldung.className = 'schritt-meldung';
+      knopf.disabled = false; knopf.textContent = beschriftung;
+    }
+
+    knopf.addEventListener('click', () => {
+      if (!naechster) {                                   // erster Schritt: leeres Netz
+        root.querySelector('[data-action="neu"]').click();
+        naechster = algo(graph);
+      }
+      svg.querySelectorAll('.schritt-aktuell').forEach(e => e.classList.remove('schritt-aktuell'));
+      const s = naechster();
+      els(s.kante).forEach(e => e.classList.add('schritt-aktuell'));
+      if (s.nehmen) {
+        const kante = svg.querySelector(`.gsvg-kante[data-kante="${s.kante}"]`);
+        if (!kante.classList.contains('opt-gewaehlt')) {
+          svg.querySelector(`.gsvg-treffer[data-kante="${s.kante}"]`).dispatchEvent(new MouseEvent('click', {bubbles: true}));
+        }
+      } else {
+        els(s.kante).forEach(e => e.classList.add('schritt-verworfen'));
+      }
+      meldung.textContent = s.text;
+      meldung.className = 'schritt-meldung ' + (s.fertig ? 'fertig' : s.nehmen ? 'ja' : 'nein');
+      if (s.fertig) { knopf.disabled = true; knopf.textContent = '✓ fertig'; }
+    });
+
+    // "Neu beginnen" von Hand setzt auch den Ablauf zurueck (der Klick aus dem ersten Schritt nicht)
+    root.querySelector('[data-action="neu"]').addEventListener('click', e => { if (e.isTrusted) anfang(); });
+    anfang();
+  });
+}());
+
+/* --- Laserpointer wie in Goodnotes: roter Punkt folgt Maus/Stift, beim Ziehen eine leuchtende Spur. Mehrere
+       Striche kurz nacheinander bleiben zusammen stehen und verblassen erst gemeinsam. Eine durchsichtige Flaeche
+       ueber der Seite faengt alle Klicks ab; nur der Laser-Knopf liegt darueber. --- */
+(function () {
+  'use strict';
+  const knopf = document.querySelector('.folien-laser');
+  const flaeche = document.querySelector('.laser-flaeche');
+  const ctx = flaeche.getContext('2d');
+  const HALTEN = 500, VERBLASSEN = 700;          // ms nach dem letzten Absetzen: erst stehen lassen, dann ausblenden
+  let an = false, punkt = null, striche = [], strich = null, laeuft = false, letztesEnde = 0;
+
+  function groesse() {
+    const r = window.devicePixelRatio || 1;
+    flaeche.width = Math.round(innerWidth * r); flaeche.height = Math.round(innerHeight * r);
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+  }
+
+  // iPad (iPadOS meldet sich als Mac, verraet sich aber durch den Touchscreen): Safari beendet das Vollbild bei
+  // schnellen Wischgesten selbst. Darum den Vollbildmodus beim Einschalten des Lasers vorher verlassen und beim
+  // Ausschalten wiederherstellen - der Knopfdruck ist die Nutzergeste, die requestFullscreen braucht.
+  const IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let vollbildVorher = false;
+
+  function schalten(neu) {
+    if (IPAD && neu !== an) {
+      if (neu) {
+        vollbildVorher = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        if (vollbildVorher) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else if (vollbildVorher) {
+        vollbildVorher = false;
+        const el = document.documentElement, rf = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (rf) { const p = rf.call(el); if (p && p.catch) p.catch(() => {}); }
+      }
+    }
+    if (neu && window.TafelStift) window.TafelStift.schalten(false);   // Laser und Stift nie gleichzeitig
+    an = neu;
+    flaeche.hidden = !an;
+    knopf.setAttribute('aria-pressed', String(an));
+    punkt = null; striche = []; strich = null;
+    if (an) { groesse(); starten(); }
+  }
+  window.TafelLaser = {schalten, an: () => an};
+
+  function starten() { if (!laeuft) { laeuft = true; requestAnimationFrame(malen); } }
+
+  function linie(pkte, alpha) {
+    if (pkte.length < 2 || alpha <= 0) return;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(pkte[0].x, pkte[0].y);
+    for (let i = 1; i < pkte.length - 1; i++) {
+      const mx = (pkte[i].x + pkte[i + 1].x) / 2, my = (pkte[i].y + pkte[i + 1].y) / 2;
+      ctx.quadraticCurveTo(pkte[i].x, pkte[i].y, mx, my);
+    }
+    const l = pkte[pkte.length - 1]; ctx.lineTo(l.x, l.y);
+    ctx.globalAlpha = alpha;
+    ctx.shadowColor = 'rgba(255, 40, 40, .9)'; ctx.shadowBlur = 18;
+    ctx.strokeStyle = 'rgba(255, 60, 60, .55)'; ctx.lineWidth = 12; ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#ffe4e4'; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.restore();
+  }
+
+  function malen(jetzt) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    const alpha = strich ? 1 : Math.min(1, 1 - (jetzt - letztesEnde - HALTEN) / VERBLASSEN);
+    if (alpha <= 0) striche = [];
+    striche.forEach(s => linie(s.pkte, alpha));
+    if (punkt) {
+      ctx.save();
+      ctx.shadowColor = 'rgba(255, 30, 30, 1)'; ctx.shadowBlur = 22;
+      ctx.fillStyle = 'rgba(255, 50, 50, .85)';
+      ctx.beginPath(); ctx.arc(punkt.x, punkt.y, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0; ctx.fillStyle = '#fff5f5';
+      ctx.beginPath(); ctx.arc(punkt.x, punkt.y, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    if (an && (punkt || striche.length)) requestAnimationFrame(malen); else laeuft = false;
+  }
+
+  const pos = e => ({x: e.clientX, y: e.clientY});
+  flaeche.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    flaeche.setPointerCapture(e.pointerId);
+    punkt = pos(e); strich = {pkte: [punkt]}; striche.push(strich); starten();
+  });
+  flaeche.addEventListener('pointermove', e => {
+    const liste = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    if (strich) (liste.length ? liste : [e]).forEach(c => strich.pkte.push(pos(c)));
+    punkt = pos(e); starten();
+  });
+  function absetzen(e) {
+    if (strich) { letztesEnde = performance.now(); strich = null; }
+    if (e.pointerType !== 'mouse') punkt = null;   // Stift/Finger: Punkt verschwindet beim Absetzen
+    starten();
+  }
+  flaeche.addEventListener('pointerup', absetzen);
+  flaeche.addEventListener('pointercancel', absetzen);
+  flaeche.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !strich) punkt = null; });
+  flaeche.addEventListener('contextmenu', e => e.preventDefault());
+  // iPad/Safari: Touch-Gesten selbst abfangen (kein Scrollen, Zoomen, Zurueck-Wischen). Pointer-Events kommen trotzdem.
+  ['touchstart', 'touchmove', 'touchend', 'gesturestart', 'gesturechange'].forEach(t =>
+    flaeche.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, {passive: false}));
+
+  knopf.addEventListener('click', () => schalten(!an));
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;   // Tippen in Feldern (SQL!)
+    if (e.key === 'l' || e.key === 'L') schalten(!an);
+    else if (e.key === 'Escape' && an) schalten(false);
+  });
+  addEventListener('resize', () => { if (an) groesse(); });
+}());
+
+/* --- Stift wie in Goodnotes: auf die Folien schreiben. Eine Zeichenflaeche liegt ueber dem Folienbereich (Reiter
+       und Werkzeuge bleiben bedienbar); solange der Stift an ist, faengt sie alle Klicks ab. Was geschrieben wurde,
+       bleibt je Folie stehen (auch beim Folienwechsel und mit Stift aus), bis es geloescht wird. Koordinaten relativ
+       zur Folienflaeche, damit die Schrift beim Vollbild/Groessenwechsel mitwandert. Nichts wird gespeichert. --- */
+(function () {
+  'use strict';
+  const FARBEN = [['Schwarz', '#1b1f24'], ['Weiß', '#ffffff'], ['Blau', '#2563eb'], ['Rot', '#dc2626'],
+    ['Grün', '#16a34a'], ['Orange', '#f97316'], ['Lila', '#9333ea'], ['Braun', '#8b4513'], ['Gelb', '#facc15']];
+  const knopf = document.querySelector('.folien-stift');
+  const palette = document.querySelector('.stift-palette');
+  const bereich = document.querySelector('main.folien');
+  if (!knopf || !palette || !bereich) return;
+  const flaeche = document.createElement('canvas');
+  flaeche.className = 'stift-flaeche';
+  bereich.appendChild(flaeche);
+  const ctx = flaeche.getContext('2d');
+  // Dicken: Stift = Linienbreite, Radierer = Radius, jeweils in px bei 1600 px Folienbreite (wachsen mit dem Fenster)
+  const DICKEN = {stift: [3, 5, 9], radierer: [8, 18, 36]};
+  const dicke = {stift: 1, radierer: 1};     // gewaehlte Stufe je Werkzeug (0 duenn, 1 mittel, 2 dick)
+  let an = false, farbe = FARBEN[0][1], werkzeug = 'stift', strich = null, W = 1, H = 1, zeiger = null;
+  const seiten = {};                         // Folie -> Liste von Strichen {farbe, breite, pkte: [[x, y] relativ]}
+  const striche = () => (seiten[window.TafelFolien.aktuell()] ||= []);
+  // Rueckgaengig/Wiederholen je Folie: Stapel von Zustaenden (Listen von Strichen). Ein Zustand im Stapel ist nie die
+  // gerade bemalte Liste, darum reicht eine flache Kopie (Striche selbst werden nach dem Absetzen nicht mehr veraendert).
+  const verlaeufe = {};
+  const verlauf = () => (verlaeufe[window.TafelFolien.aktuell()] ||= {zurueck: [], vor: []});
+  function merken(vorher) { const v = verlauf(); v.zurueck.push(vorher); v.vor = []; verlaufKnoepfe(); }
+  function blaettern(von, nach) {             // rueckgaengig: von = zurueck, nach = vor; wiederholen umgekehrt
+    const v = verlauf();
+    if (!v[von].length) return false;
+    v[nach].push(striche());
+    seiten[window.TafelFolien.aktuell()] = v[von].pop();
+    strich = null; malen(); verlaufKnoepfe();
+    return true;
+  }
+  const rueckgaengig = () => blaettern('zurueck', 'vor'), wiederholen = () => blaettern('vor', 'zurueck');
+  function verlaufKnoepfe() {
+    const v = verlauf();
+    palette.querySelector('[data-werkzeug="zurueck"]').disabled = !v.zurueck.length;
+    palette.querySelector('[data-werkzeug="vor"]').disabled = !v.vor.length;
+  }
+
+  FARBEN.forEach(([name, wert]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'stift-farbe'; b.title = name; b.setAttribute('aria-label', name);
+    b.style.setProperty('--farbe', wert); b.dataset.farbe = wert;
+    palette.appendChild(b);
+  });
+  palette.insertAdjacentHTML('beforeend', '<hr>' + ['dünn', 'mittel', 'dick'].map((name, i) =>
+    `<button type="button" class="stift-dicke" data-dicke="${i}" title="${name}" aria-label="${name}">` +
+    `<span style="--d:${[5, 9, 15][i]}px"></span></button>`).join(''));
+  palette.insertAdjacentHTML('beforeend',
+    '<hr><button type="button" class="stift-werkzeug" data-werkzeug="radierer" title="Radierer: Striche wegwischen" aria-label="Radierer">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">' +
+    '<path d="M3.5 15.5 13 6l6 6-8 8H8z"/><path d="M8.5 10.5l6 6"/><path d="M11 20h9"/></g></svg></button>' +
+    '<button type="button" class="stift-werkzeug" data-werkzeug="loeschen" title="Alles auf dieser Folie löschen" aria-label="Folie leeren">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
+    '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></g></svg></button>' +
+    '<hr><button type="button" class="stift-werkzeug" data-werkzeug="zurueck" title="Rückgängig (Strg+Z)" aria-label="Rückgängig">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></g></svg></button>' +
+    '<button type="button" class="stift-werkzeug" data-werkzeug="vor" title="Wiederholen (Strg+Umschalt+Z)" aria-label="Wiederholen">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></g></svg></button>');
+
+  function markieren() {
+    palette.querySelectorAll('.stift-farbe').forEach(b =>
+      b.setAttribute('aria-pressed', String(werkzeug === 'stift' && b.dataset.farbe === farbe)));
+    palette.querySelector('[data-werkzeug="radierer"]').setAttribute('aria-pressed', String(werkzeug === 'radierer'));
+    palette.querySelectorAll('.stift-dicke').forEach(b => {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.dicke) === dicke[werkzeug]));
+      b.classList.toggle('radierer', werkzeug === 'radierer');
+      b.style.setProperty('--farbe', werkzeug === 'radierer' ? 'transparent' : farbe);
+      b.title = ['dünn', 'mittel', 'dick'][b.dataset.dicke] + (werkzeug === 'radierer' ? ' (Radierer)' : ' (Stift)');
+    });
+    knopf.style.setProperty('--farbe', farbe);
+    flaeche.classList.toggle('radiert', werkzeug === 'radierer');
+  }
+  palette.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.farbe) { farbe = b.dataset.farbe; werkzeug = 'stift'; }
+    else if (b.dataset.dicke) dicke[werkzeug] = Number(b.dataset.dicke);   // gilt fuer das gerade gewaehlte Werkzeug
+    else if (b.dataset.werkzeug === 'radierer') werkzeug = werkzeug === 'radierer' ? 'stift' : 'radierer';
+    else if (b.dataset.werkzeug === 'loeschen') {
+      if (striche().length) { merken(striche()); seiten[window.TafelFolien.aktuell()] = []; malen(); }
+    }
+    else if (b.dataset.werkzeug === 'zurueck') rueckgaengig();
+    else if (b.dataset.werkzeug === 'vor') wiederholen();
+    markieren();
+  });
+
+  function groesse() {
+    const r = window.devicePixelRatio || 1;
+    W = bereich.clientWidth || 1; H = bereich.clientHeight || 1;
+    flaeche.width = Math.round(W * r); flaeche.height = Math.round(H * r);
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+    malen();
+  }
+  function zeichne(s) {
+    const p = s.pkte;
+    if (!p.length) return;
+    ctx.strokeStyle = ctx.fillStyle = s.farbe;
+    ctx.lineWidth = s.breite * W;
+    if (s.farbe === '#ffffff') { ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 2; } else ctx.shadowBlur = 0;
+    if (p.length === 1) {                    // Punkt
+      ctx.beginPath(); ctx.arc(p[0][0] * W, p[0][1] * H, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); return;
+    }
+    ctx.beginPath(); ctx.moveTo(p[0][0] * W, p[0][1] * H);
+    for (let i = 1; i < p.length - 1; i++) {
+      const mx = (p[i][0] + p[i + 1][0]) / 2 * W, my = (p[i][1] + p[i + 1][1]) / 2 * H;
+      ctx.quadraticCurveTo(p[i][0] * W, p[i][1] * H, mx, my);
+    }
+    const l = p[p.length - 1]; ctx.lineTo(l[0] * W, l[1] * H);
+    ctx.stroke();
+  }
+  function malen() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    striche().forEach(zeichne);
+    if (an && werkzeug === 'radierer' && zeiger) {          // Radierer-Kreis zeigt, wie viel er erwischt
+      ctx.shadowBlur = 0; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = '#0f3d4a'; ctx.fillStyle = 'rgba(255,255,255,.35)';
+      ctx.beginPath(); ctx.arc(zeiger[0] * W, zeiger[1] * H, radius(), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // iPad: Vollbild waehrend des Schreibens verlassen und danach wiederherstellen (wie beim Laser, siehe dort)
+  const IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let vollbildVorher = false;
+  function schalten(neu) {
+    if (neu === an) return;
+    if (IPAD) {
+      if (neu) {
+        vollbildVorher = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        if (vollbildVorher) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else if (vollbildVorher) {
+        vollbildVorher = false;
+        const el = document.documentElement, rf = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (rf) { const pr = rf.call(el); if (pr && pr.catch) pr.catch(() => {}); }
+      }
+    }
+    if (neu && window.TafelLaser && window.TafelLaser.an()) window.TafelLaser.schalten(false);
+    an = neu; strich = null; zeiger = null;
+    flaeche.classList.toggle('aktiv', an);
+    palette.hidden = !an;
+    knopf.setAttribute('aria-pressed', String(an));
+    knopf.closest('.stift-gruppe').classList.toggle('offen', an);
+    if (an) groesse(); else malen();
+  }
+  window.TafelStift = {schalten, an: () => an, striche: () => striche().length, rueckgaengig, wiederholen,
+    breite: () => striche().length ? striche()[striche().length - 1].breite * 1600 : null};
+
+  const pos = e => { const r = flaeche.getBoundingClientRect(); return [(e.clientX - r.left) / W, (e.clientY - r.top) / H]; };
+  const radius = () => DICKEN.radierer[dicke.radierer] * W / 1600;
+  function radieren(e) {
+    const [x, y] = pos(e), r = radius();
+    const liste = striche(), vorher = liste.length;
+    seiten[window.TafelFolien.aktuell()] = liste.filter(s =>
+      !s.pkte.some(([px, py]) => Math.hypot((px - x) * W, (py - y) * H) < r + s.breite * W / 2));
+    if (seiten[window.TafelFolien.aktuell()].length !== vorher) malen();
+  }
+  flaeche.addEventListener('pointerdown', e => {
+    if (!an || e.button > 0) return;
+    e.preventDefault();
+    flaeche.setPointerCapture(e.pointerId);
+    if (werkzeug === 'radierer') {          // ein Wischen = ein Schritt fuers Rueckgaengigmachen (siehe absetzen)
+      strich = {radierer: true, vorher: striche().slice()}; zeiger = pos(e); radieren(e); malen(); return;
+    }
+    strich = {farbe, breite: DICKEN.stift[dicke.stift] / 1600, pkte: [pos(e)]};
+    merken(striche().slice());
+    striche().push(strich);
+    malen();
+  });
+  flaeche.addEventListener('pointermove', e => {
+    if (an && werkzeug === 'radierer') { zeiger = pos(e); if (!strich) { malen(); return; } }
+    if (!strich) return;
+    const liste = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    if (strich.radierer) { (liste.length ? liste : [e]).forEach(radieren); malen(); return; }
+    (liste.length ? liste : [e]).forEach(c => strich.pkte.push(pos(c)));
+    malen();
+  });
+  const absetzen = e => {
+    if (strich && strich.radierer && strich.vorher.length !== striche().length) merken(strich.vorher);
+    strich = null; if (e.pointerType !== 'mouse') { zeiger = null; malen(); } };
+  flaeche.addEventListener('pointerup', absetzen);
+  flaeche.addEventListener('pointerleave', () => { if (!strich) { zeiger = null; malen(); } });
+  flaeche.addEventListener('pointercancel', absetzen);
+  flaeche.addEventListener('contextmenu', e => { if (an) e.preventDefault(); });
+  ['touchstart', 'touchmove', 'touchend', 'gesturestart', 'gesturechange'].forEach(t =>
+    flaeche.addEventListener(t, e => { if (an && e.cancelable) e.preventDefault(); }, {passive: false}));
+
+  knopf.addEventListener('click', () => schalten(!an));
+  document.addEventListener('keydown', e => {
+    if (an && (e.ctrlKey || e.metaKey) && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
+      const k = e.key.toLowerCase();       // Strg/Cmd+Z, Strg/Cmd+Umschalt+Z, Strg+Y
+      if (k === 'z' || k === 'y') { e.preventDefault(); (k === 'y' || e.shiftKey ? wiederholen : rueckgaengig)(); return; }
+    }
+    if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 's' || e.key === 'S') schalten(!an);
+    else if (e.key === 'Escape' && an) schalten(false);
+  });
+  document.addEventListener('tafel-folie', () => { strich = null; malen(); verlaufKnoepfe(); });
+  new ResizeObserver(groesse).observe(bereich);
+  markieren();
+  verlaufKnoepfe();
+  groesse();
+}());
+
+/* --- Eigene Folien (art "eigen"): Skripte aus dem Stundenordner melden sich mit
+       TafelEigen.registrieren(name, (block, konfig) => { ... }) an; name = Dateiname des Skripts ohne .js.
+       konfig = {daten, bilder} aus der .tafel.json (Bilder als data:-URLs). Nach allen Skripten ruft das Tafelbild
+       TafelEigen.starten() auf. Fehler landen in der Konsole und damit im Browser-Test. --- */
+window.TafelEigen = (function () {
+  'use strict';
+  const bauer = {};
+  return {
+    registrieren(name, fn) { bauer[name] = fn; },
+    starten() {
+      document.querySelectorAll('.block-eigen').forEach(block => {
+        const fn = bauer[block.dataset.eigen];
+        if (!fn) { console.error(`Eigene Folie "${block.dataset.eigen}": kein Skript registriert.`); return; }
+        try { fn(block, JSON.parse(block.querySelector('.eigen-konfig').textContent)); }
+        catch (err) { console.error(`Eigene Folie "${block.dataset.eigen}":`, err); }
+      });
+    },
+  };
+}());
+
+</script>
+<script>
+/* ===== SQL-Folie (art "sql", tafelbild.py): kleine SQL-Simulation fuers Plenum =====
+   Links: Datenbank/Schema, Schritt-Knoepfe (laden eine Abfrage ins Feld, erst vermuten, dann "Ausfuehren"),
+   gelbe Impulse ("Szenario zeigen"), SQL-Feld, Fehlermeldungen. Rechts: Ergebnis, Schrift passt sich so an, dass
+   alle Datensaetze der Tabelle ins Fenster passen.
+   Effekte: ORDER BY -> Sortierspalten gelb mit ▲/▼ (Nummer bei mehreren), Zeilen wandern an ihren neuen Platz;
+   DISTINCT kommt dazu -> doppelte Zeilen werden rot durchgestrichen und verschwinden; berechnete Spalten gruen,
+   "Rechenweg zeigen" schreibt die Rechnung in jede Zelle; Klick auf einen Tabellennamen im Schema -> SELECT *.
+   Engine: SELECT [DISTINCT] * | Ausdruck [AS Name], ... FROM tabelle [WHERE ...] [ORDER BY ... [ASC|DESC], ...]
+   [LIMIT n]; Rechnen + - * / mit Klammern (ganze Zahl / ganze Zahl schneidet ab wie in SQL, Kommazahl-Spalten
+   ("dezimal") rechnen mit .0); SQL-Woerter hinter AS -> Fehler; eine Tabelle pro Abfrage (kein JOIN).
+   konfig.daten = {datenbank, tabellen: {name: {spalten, zeilen, dezimal, typen}}, schluessel: {tabelle: [spalten]},
+   schritte: [{teil} | {kurz, impuls, sql, fehler, schluessel}], start}. fehler: true = Schritt zeigt absichtlich eine
+   Fehlermeldung; schluessel: true (oder Liste von Tabellen) = ab diesem Schritt (bis "Neu beginnen") tragen
+   die Schluesselspalten dieser Tabellen im Ergebnis ein 🔑. Fuer den Test: block.sql = {fuehreAus, setze, ausfuehren}. */
+(function () {
+  'use strict';
+
+function SqlEngine(TABELLEN) {
+  class SqlFehler extends Error {
+    constructor(text, hilfe) { super(text); this.hilfe = hilfe || ''; }
+  }
+
+  const SCHLUESSEL = new Set(['SELECT', 'DISTINCT', 'FROM', 'WHERE', 'ORDER', 'BY', 'ASC', 'DESC', 'AS',
+    'AND', 'OR', 'NOT', 'LIKE', 'BETWEEN', 'IN', 'LIMIT', 'GROUP', 'HAVING', 'JOIN']);
+  // Woerter, die als Name hinter AS nicht erlaubt sind
+  const RESERVIERT = new Set([...SCHLUESSEL, 'ALTER', 'TABLE', 'CREATE', 'DROP', 'INSERT', 'UPDATE', 'DELETE',
+    'INTO', 'VALUES', 'SET', 'INDEX', 'KEY', 'PRIMARY', 'NULL', 'IS', 'ON', 'UNION', 'ALL', 'CASE', 'WHEN',
+    'THEN', 'ELSE', 'END', 'DEFAULT', 'CHECK', 'REFERENCES', 'COLUMN', 'ADD', 'RENAME']);
+  const REIHENFOLGE = 'Reihenfolge: SELECT … FROM … WHERE … ORDER BY …';
+
+  function normalisiere(text) {
+    return text.replace(/[‘’‚‛′`´]/g, "'").replace(/[“”„‟″]/g, '"').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/');
+  }
+
+  function zerlege(text) {
+    const t = []; let i = 0;
+    while (i < text.length) {
+      const c = text[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (c === "'" || c === '"') {
+        let j = i + 1, s = '';
+        for (;;) {
+          if (j >= text.length) throw new SqlFehler('Ein Text ist nicht abgeschlossen.', 'Am Ende des Textes fehlt das Hochkomma \'.');
+          if (text[j] === c) { if (text[j + 1] === c) { s += c; j += 2; continue; } break; }
+          s += text[j++];
+        }
+        t.push({ art: 'text', wert: s, roh: text.slice(i, j + 1), von: i, bis: j + 1 }); i = j + 1; continue;
+      }
+      const zahl = /^\d+(?:\.\d+)?/.exec(text.slice(i));
+      if (zahl && !/[A-Za-zÄÖÜäöüß_]/.test(text[i + zahl[0].length] || '')) {
+        t.push({ art: 'zahl', wert: Number(zahl[0]), roh: zahl[0], von: i, bis: i + zahl[0].length });
+        i += zahl[0].length; continue;
+      }
+      const wort = /^[A-Za-zÄÖÜäöüß_][A-Za-zÄÖÜäöüß_0-9]*/.exec(text.slice(i));
+      if (wort) {
+        const g = wort[0].toUpperCase();
+        const tok = SCHLUESSEL.has(g) ? { art: 'kw', wert: g } : { art: 'name', wert: wort[0] };
+        tok.roh = wort[0]; tok.von = i; tok.bis = i + wort[0].length;
+        t.push(tok); i += wort[0].length; continue;
+      }
+      const op = /^(<=|>=|<>|!=|=|<|>|,|\(|\)|\*|\+|-|\/|;)/.exec(text.slice(i));
+      if (op) { t.push({ art: 'sym', wert: op[0], roh: op[0], von: i, bis: i + op[0].length }); i += op[0].length; continue; }
+      if (c === '%') throw new SqlFehler('Das Zeichen „%“ rechnet SQL hier nicht.', 'Prozent als Kommazahl schreiben: 20 % weniger → Spalte * 0.8');
+      throw new SqlFehler(`Das Zeichen „${c}“ versteht SQL hier nicht.`);
+    }
+    t.push({ art: 'ende', wert: '', roh: 'Ende der Abfrage', von: text.length, bis: text.length });
+    return t;
+  }
+
+  function parse(text) {
+    const t = zerlege(text); let p = 0;
+    const sieh = () => t[p];
+    const ist = (art, wert) => t[p].art === art && (wert === undefined || t[p].wert === wert);
+    const kw = w => ist('kw', w);
+    const nimm = () => t[p++];
+    const zeige = tok => tok.art === 'ende' ? 'dem Ende' : `„${tok.roh}“`;
+    function erwarte(art, wert, text, hilfe) {
+      if (!ist(art, wert)) throw new SqlFehler(`${text} – gefunden wurde ${zeige(sieh())}.`, hilfe);
+      return nimm();
+    }
+
+    if (!kw('SELECT')) throw new SqlFehler(`Eine Abfrage beginnt mit SELECT – gefunden wurde ${zeige(sieh())}.`, REIHENFOLGE);
+    nimm();
+    const q = { distinct: false, spalten: [], tabelle: null, where: null, order: [], limit: null };
+    if (kw('DISTINCT')) { nimm(); q.distinct = true; }
+    if (ist('sym', '*')) { nimm(); q.spalten = '*'; }
+    else {
+      for (;;) {
+        if (kw('FROM')) throw new SqlFehler('Nach SELECT fehlen die Spalten.', 'Beispiel: SELECT Spalte1, Spalte2   oder   SELECT *');
+        if (ist('kw', 'AS')) throw new SqlFehler('Vor AS fehlt die Spalte oder Rechnung.', 'Beispiel: SELECT Spalte, Spalte * 2 AS Doppelt');
+        const von = sieh().von;
+        const x = summe();
+        const roh = text.slice(von, t[p - 1].bis).replace(/\s+/g, ' ');
+        let alias = null;
+        if (kw('AS')) {
+          nimm();
+          const a = sieh();
+          if (a.art === 'kw' || (a.art === 'name' && RESERVIERT.has(a.wert.toUpperCase())))
+            throw new SqlFehler(`„${a.roh}“ kann hier nicht als Name dienen – ${a.roh.toUpperCase()} ist ein Wort der Sprache SQL.`,
+              a.roh.toUpperCase() === 'ALTER' ? 'Nimm einen anderen Namen, z. B. Jahre.' : 'Nimm einen anderen Namen.');
+          if (a.art === 'name' || a.art === 'text') alias = nimm().wert;
+          else throw new SqlFehler(`Nach AS wird ein Name für die Spalte erwartet – gefunden wurde ${zeige(a)}.`, 'Beispiel: Spalte * 2 AS Doppelt');
+        }
+        q.spalten.push({ x, alias, roh });
+        if (ist('sym', ',')) { nimm(); continue; }
+        if (ist('name') || ist('zahl')) throw new SqlFehler(`Vor „${sieh().roh}“ fehlt ein Komma – oder AS?`,
+          'Spalten mit Komma trennen. Einen Namen mit AS vergeben: Spalte * 2 AS Doppelt');
+        break;
+      }
+    }
+    erwarte('kw', 'FROM', 'Nach den Spalten wird FROM erwartet', REIHENFOLGE);
+    q.tabelle = erwarte('name', undefined, 'Nach FROM wird der Tabellenname erwartet');
+
+    if (kw('WHERE')) { nimm(); q.where = ausdruck(); }
+    if (kw('ORDER')) {
+      nimm(); erwarte('kw', 'BY', 'Nach ORDER fehlt BY', 'Richtig: ORDER BY Spalte');
+      for (;;) {
+        if (ist('ende') || ist('kw')) throw new SqlFehler(`Nach ORDER BY wird eine Spalte erwartet – gefunden wurde ${zeige(sieh())}.`);
+        const x = summe();
+        let absteigend = false;
+        if (kw('ASC')) nimm(); else if (kw('DESC')) { nimm(); absteigend = true; }
+        q.order.push({ x, absteigend });
+        if (ist('sym', ',')) { nimm(); continue; }
+        break;
+      }
+    }
+    if (kw('LIMIT')) { nimm(); q.limit = erwarte('zahl', undefined, 'Nach LIMIT wird eine Zahl erwartet').wert; }
+    if (ist('sym', ';')) nimm();
+    if (!ist('ende')) {
+      const tok = sieh();
+      if (tok.art === 'kw' && ['WHERE', 'ORDER', 'FROM', 'SELECT', 'LIMIT'].includes(tok.wert))
+        throw new SqlFehler(`${tok.wert} steht an der falschen Stelle.`, REIHENFOLGE);
+      if (tok.art === 'kw' && tok.wert === 'AS')
+        throw new SqlFehler('AS gehört direkt hinter die Spalte oder Rechnung im SELECT-Teil.', 'Beispiel: SELECT Spalte * 2 AS Doppelt FROM tabelle');
+      if (tok.art === 'kw' && ['ASC', 'DESC'].includes(tok.wert))
+        throw new SqlFehler(`${tok.wert} gehört direkt hinter ORDER BY Spalte.`, 'Beispiel: ORDER BY Spalte DESC');
+      if (q.where && tok.art !== 'sym')
+        throw new SqlFehler(`Unerwartet: ${zeige(tok)}. Fehlt AND oder OR zwischen zwei Bedingungen?`);
+      throw new SqlFehler(`Unerwartet: ${zeige(tok)}.`, REIHENFOLGE);
+    }
+    return q;
+
+    // --- Bedingungen ---
+    function ausdruck() { return oder(); }
+    function oder() {
+      let l = und();
+      while (kw('OR')) { nimm(); l = { op: 'OR', l, r: und() }; }
+      return l;
+    }
+    function und() {
+      let l = nicht();
+      while (kw('AND')) { nimm(); l = { op: 'AND', l, r: nicht() }; }
+      return l;
+    }
+    function nicht() {
+      if (kw('NOT')) { nimm(); return { op: 'NOT', x: nicht() }; }
+      return vergleich();
+    }
+    function vergleich() {
+      const l = summe();
+      let neg = false;
+      if (kw('NOT')) { nimm(); neg = true; }
+      if (kw('LIKE')) { nimm(); const r = summe(); return { op: 'LIKE', l, r, neg }; }
+      if (kw('BETWEEN')) {
+        nimm(); const a = summe(); erwarte('kw', 'AND', 'Bei BETWEEN fehlt AND', 'Beispiel: Spalte BETWEEN 1 AND 10');
+        return { op: 'BETWEEN', l, a, b: summe(), neg };
+      }
+      if (kw('IN')) {
+        nimm(); erwarte('sym', '(', 'Nach IN wird ( erwartet', "Beispiel: Spalte IN ('A', 'B')");
+        const liste = [summe()];
+        while (ist('sym', ',')) { nimm(); liste.push(summe()); }
+        erwarte('sym', ')', 'Die Liste bei IN wird mit ) geschlossen');
+        return { op: 'IN', l, liste, neg };
+      }
+      if (neg) throw new SqlFehler(`Nach NOT wird LIKE, BETWEEN oder IN erwartet – gefunden wurde ${zeige(sieh())}.`);
+      if (ist('sym') && ['=', '<>', '!=', '<', '>', '<=', '>='].includes(sieh().wert)) {
+        const op = nimm().wert; return { op: 'CMP', v: op === '!=' ? '<>' : op, l, r: summe() };
+      }
+      if (l.art === 'spalte' && (ist('text') || ist('zahl') || ist('name')))
+        throw new SqlFehler(`Nach „${l.tok.roh}“ fehlt ein Vergleich wie =, <, > oder LIKE.`);
+      return { op: 'WERT', x: l };
+    }
+
+    // --- Rechnungen ---
+    function summe() {
+      let l = produkt();
+      while (ist('sym', '+') || ist('sym', '-')) { const op = nimm().wert; l = { art: 'rechnung', op, l, r: produkt() }; }
+      return l;
+    }
+    function produkt() {
+      let l = faktor();
+      while (ist('sym', '*') || ist('sym', '/')) { const op = nimm().wert; l = { art: 'rechnung', op, l, r: faktor() }; }
+      return l;
+    }
+    function faktor() {
+      if (ist('sym', '-')) { nimm(); return { art: 'minus', x: faktor() }; }
+      if (ist('zahl')) { const tk = nimm(); return { art: 'konst', wert: tk.wert, ganz: !tk.roh.includes('.'), roh: tk.roh }; }
+      if (ist('text')) { const tk = nimm(); return { art: 'konst', wert: tk.wert, text: true, roh: tk.roh }; }
+      if (ist('name')) return { art: 'spalte', tok: nimm() };
+      if (ist('sym', '(')) {
+        nimm(); const x = ausdruck();
+        erwarte('sym', ')', 'Hier fehlt eine schließende Klammer )');
+        return x.op === 'WERT' ? { art: 'klammer', x: x.x } : { art: 'bool', x };
+      }
+      if (sieh().art === 'ende') throw new SqlFehler('Die Abfrage ist unvollständig – es fehlt noch ein Wert.');
+      if (ist('kw', 'FROM') || ist('kw', 'AS') || ist('sym', ',')) throw new SqlFehler(`Die Rechnung ist unvollständig – nach dem Rechenzeichen fehlt eine Zahl oder Spalte (gefunden: ${zeige(sieh())}).`);
+      throw new SqlFehler(`Hier wird ein Wert oder eine Spalte erwartet – gefunden wurde ${zeige(sieh())}.`);
+    }
+  }
+
+  // Wert -> Text wie in SQL (ganze Zahl: 7, Kommazahl: 7.5 bzw. 48.0)
+  function format(r) {
+    if (r.null) return 'NULL';
+    if (r.text) return String(r.w);
+    if (r.ganz) return String(r.w);
+    return Number.isInteger(r.w) ? r.w.toFixed(1) : String(r.w);
+  }
+
+  function fuehreAus(eingabeText) {
+    const text = normalisiere(eingabeText);
+    if (!text.trim()) throw new SqlFehler('Bitte eine Abfrage eingeben.', 'Beispiel: SELECT * FROM ' + Object.keys(TABELLEN)[0]);
+    const q = parse(text);
+    const tab = TABELLEN[Object.keys(TABELLEN).find(k => k.toLowerCase() === q.tabelle.wert.toLowerCase())];
+    if (!tab) throw new SqlFehler(`Die Tabelle „${q.tabelle.roh}“ gibt es nicht.`,
+      'Vorhanden sind die Tabellen: ' + Object.keys(TABELLEN).join(', '));
+    const zahlSpalten = tab.spalten.filter((_, i) => typeof tab.zeilen[0][i] === 'number');
+
+    const alleWerte = new Set(tab.zeilen.flat().map(String));
+    function spaltenIndex(tok) {
+      const i = tab.spalten.findIndex(s => s.toLowerCase() === tok.wert.toLowerCase());
+      if (i >= 0) return i;
+      let hilfe = 'Spalten der Tabelle ' + tab.name + ': ' + tab.spalten.join(', ');
+      const treffer = [...alleWerte].find(w => w.toLowerCase() === tok.wert.toLowerCase());
+      if (treffer) hilfe = `Meinst du den Text '${treffer}'? Texte stehen in Hochkommata.`;
+      throw new SqlFehler(`Die Spalte „${tok.roh}“ gibt es in der Tabelle ${tab.name} nicht.`, hilfe);
+    }
+    const pruefe = n => {
+      if (!n) return;
+      if (n.art === 'spalte') n.idx = spaltenIndex(n.tok);
+      for (const k of ['l', 'r', 'x', 'a', 'b']) if (n[k]) pruefe(n[k]);
+      if (n.liste) n.liste.forEach(pruefe);
+    };
+
+    // Ausgabespalten
+    const ausw = q.spalten === '*'
+      ? tab.spalten.map((s, i) => ({ x: { art: 'spalte', tok: { wert: s, roh: s } }, alias: null, roh: s }))
+      : q.spalten;
+    ausw.forEach(s => pruefe(s.x));
+    pruefe(q.where);
+    const ausgabe = ausw.map(s => ({
+      name: s.alias ?? (s.x.art === 'spalte' ? tab.spalten[s.x.idx] : s.roh),
+      berechnet: s.x.art !== 'spalte' && s.x.art !== 'konst',
+      x: s.x,
+    }));
+
+    // ORDER BY: Name einer Ausgabespalte (AS), Nummer oder Ausdruck
+    const sortierung = q.order.map(o => {
+      const x = o.x;
+      if (x.art === 'spalte') {
+        const k = ausgabe.findIndex(a => a.name.toLowerCase() === x.tok.wert.toLowerCase());
+        if (k >= 0) return { aus: k, absteigend: o.absteigend };
+      }
+      if (x.art === 'konst' && !x.text && x.ganz) {
+        if (x.wert < 1 || x.wert > ausgabe.length) throw new SqlFehler(`ORDER BY ${x.wert}: Es gibt nur ${ausgabe.length} ausgewählte Spalte(n).`);
+        return { aus: x.wert - 1, absteigend: o.absteigend };
+      }
+      pruefe(x);
+      return { x, absteigend: o.absteigend };
+    });
+
+    const rund = w => Math.round(w * 1e9) / 1e9;
+    function rechne(n, z) {
+      switch (n.art) {
+        case 'konst': return n.text ? { w: n.wert, text: true, weg: n.roh } : { w: n.wert, ganz: n.ganz, weg: n.roh };
+        case 'spalte': {
+          const v = z[n.idx];
+          const r = typeof v === 'number' ? { w: v, ganz: Number.isInteger(v) && !(tab.dezimal || []).includes(tab.spalten[n.idx]) } : { w: v, text: true };
+          r.weg = r.text ? `'${v}'` : format(r); r.spalte = tab.spalten[n.idx];
+          return r;
+        }
+        case 'klammer': { const r = rechne(n.x, z); return { ...r, weg: `(${r.weg})` }; }
+        case 'bool': { const b = wahr(n.x, z); return { w: b ? 1 : 0, ganz: true, weg: b ? '1' : '0' }; }
+        case 'minus': {
+          const r = rechne(n.x, z);
+          if (r.text) throw new SqlFehler('Mit Text kann man nicht rechnen.', 'Rechnen geht nur mit Zahl-Spalten: ' + zahlSpalten.join(', '));
+          return r.null ? r : { w: -r.w, ganz: r.ganz, weg: `-${r.weg}` };
+        }
+        case 'rechnung': {
+          const a = rechne(n.l, z), b = rechne(n.r, z);
+          for (const s of [a, b]) if (s.text)
+            throw new SqlFehler(s.spalte ? `Mit der Spalte „${s.spalte}“ kann man nicht rechnen – sie enthält Text.` : 'Mit Text kann man nicht rechnen.',
+              'Rechnen geht nur mit Zahl-Spalten: ' + zahlSpalten.join(', '));
+          const weg = `${a.weg} ${n.op} ${b.weg}`;
+          if (a.null || b.null) return { null: true, weg };
+          const ganz = a.ganz && b.ganz;
+          let w;
+          switch (n.op) {
+            case '+': w = a.w + b.w; break;
+            case '-': w = a.w - b.w; break;
+            case '*': w = a.w * b.w; break;
+            case '/':
+              if (b.w === 0) return { null: true, weg };
+              w = ganz ? Math.trunc(a.w / b.w) : a.w / b.w; break;
+          }
+          return { w: ganz ? w : rund(w), ganz, weg };
+        }
+      }
+    }
+    const wertVon = (n, z) => { const r = rechne(n, z); return r.null ? null : r.w; };
+    const istZahl = v => typeof v === 'number' || (typeof v === 'string' && /^-?\d+(\.\d+)?$/.test(v.trim()));
+    function vgl(a, b) {
+      if (istZahl(a) && istZahl(b)) return Number(a) - Number(b);
+      a = String(a); b = String(b); return a < b ? -1 : a > b ? 1 : 0;
+    }
+    function wie(v, muster) {
+      const re = '^' + String(muster).split('').map(c => c === '%' ? '.*' : c === '_' ? '.' : c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('') + '$';
+      return new RegExp(re, 's').test(String(v));
+    }
+    function wahr(n, z) {
+      switch (n.op) {
+        case 'OR': return wahr(n.l, z) || wahr(n.r, z);
+        case 'AND': return wahr(n.l, z) && wahr(n.r, z);
+        case 'NOT': return !wahr(n.x, z);
+        case 'LIKE': return wie(wertVon(n.l, z), wertVon(n.r, z)) !== n.neg;
+        case 'BETWEEN': { const v = wertVon(n.l, z); return (vgl(v, wertVon(n.a, z)) >= 0 && vgl(v, wertVon(n.b, z)) <= 0) !== n.neg; }
+        case 'IN': { const v = wertVon(n.l, z); return n.liste.some(e => vgl(v, wertVon(e, z)) === 0) !== n.neg; }
+        case 'CMP': {
+          const x = wertVon(n.l, z), y = wertVon(n.r, z);
+          if (x === null || y === null) return false;
+          const d = vgl(x, y);
+          return { '=': d === 0, '<>': d !== 0, '<': d < 0, '>': d > 0, '<=': d <= 0, '>=': d >= 0 }[n.v];
+        }
+        case 'WERT': { const v = wertVon(n.x, z); return typeof v === 'boolean' ? v : !!v && v !== '0'; }
+      }
+    }
+
+    let zeilen = tab.zeilen.map((z, id) => ({ id, z }));
+    if (q.where) zeilen = zeilen.filter(r => wahr(q.where, r.z));
+    zeilen = zeilen.map(r => {
+      const zellen = ausgabe.map(a => { const e = rechne(a.x, r.z); return { ...e, text: format(e), istText: !!e.text }; });
+      return { id: r.id, zellen, roh: r.z };
+    });
+
+    const textVgl = new Intl.Collator('de', { sensitivity: 'variant', numeric: false });
+    const schl = (r, s) => s.aus !== undefined ? (r.zellen[s.aus].null ? null : r.zellen[s.aus].w) : wertVon(s.x, r.roh);
+    if (sortierung.length) {
+      zeilen.sort((x, y) => {
+        for (const s of sortierung) {
+          const a = schl(x, s), b = schl(y, s);
+          let d;
+          if (a === null || b === null) d = (a === null) - (b === null);
+          else d = typeof a === 'number' && typeof b === 'number' ? a - b : textVgl.compare(String(a), String(b));
+          if (d) return s.absteigend ? -d : d;
+        }
+        return x.id - y.id;
+      });
+    }
+    if (q.distinct) {
+      const gesehen = new Set();
+      zeilen = zeilen.filter(r => { const k = JSON.stringify(r.zellen.map(c => c.text)); if (gesehen.has(k)) return false; gesehen.add(k); return true; });
+    }
+    if (q.limit !== null) zeilen = zeilen.slice(0, q.limit);
+
+    return {
+      spalten: ausgabe.map((a, i) => ({
+        name: a.name, berechnet: a.berechnet,
+        quelle: a.x.art === 'spalte' ? tab.spalten[a.x.idx] : null,
+        istZahl: zeilen.length ? !zeilen[0].zellen[i].istText : false,
+      })),
+      zeilen: zeilen.map(r => ({ id: r.id, zellen: r.zellen.map(c => ({ text: c.text, weg: c.weg })) })),
+      // Sortierung bezogen auf die Ausgabespalten (k = -1: Sortierspalte wird nicht angezeigt)
+      sortierung: sortierung.map(s => ({
+        k: s.aus !== undefined ? s.aus
+          : (s.x.art === 'spalte' ? ausgabe.findIndex(a => a.x.art === 'spalte' && a.x.idx === s.x.idx) : -1),
+        absteigend: s.absteigend })),
+      distinct: q.distinct,
+      tabelle: tab.name,
+    };
+  }
+  return { fuehreAus, SqlFehler };
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ruhig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const zeilenText = n => n === 1 ? 'Zeile' : 'Zeilen';
+
+function typVon(tab, i) {
+  if (tab.typen && tab.typen[tab.spalten[i]]) return tab.typen[tab.spalten[i]];
+  const werte = tab.zeilen.map(z => z[i]).filter(v => v !== null && v !== undefined);
+  if ((tab.dezimal || []).includes(tab.spalten[i])) return 'decimal';
+  if (werte.length && werte.every(v => typeof v === 'number')) return werte.every(Number.isInteger) ? 'integer' : 'decimal';
+  const n = Math.max(1, ...werte.map(v => String(v).length));
+  return `varchar(${Math.ceil(n / 10) * 10})`;
+}
+
+window.TafelEigen.registrieren('sql', (block, konfig) => {
+  const d = konfig.daten || {};
+  const TABELLEN = {};
+  Object.entries(d.tabellen || {}).forEach(([name, t]) => { TABELLEN[name] = { name, ...t }; });
+  const engine = SqlEngine(TABELLEN);
+  const namen = Object.keys(TABELLEN);
+  const schluessel = d.schluessel || {};
+  const start = d.start || `SELECT *\nFROM ${namen[0]}`;
+  const schritte = d.schritte || [];
+
+  const schemaHtml = namen.map(n => {
+    const t = TABELLEN[n];
+    const pk = schluessel[n] || [];
+    return `<div><div class="sql-schema-titel"><button type="button" class="sql-tabname" data-tabelle="${esc(n)}" title="SELECT * FROM ${esc(n)}">${esc(n)}</button>`
+      + ` <span>(${t.zeilen.length} Datensätze)</span></div><table class="sql-schema-tab"><tbody>`
+      + t.spalten.map((s, i) => `<tr><td>${pk.includes(s) ? '<span class="sql-pk" title="Primärschlüssel">🔑</span>' : ''}${esc(s)}</td><td>${esc(typVon(t, i))}</td></tr>`).join('')
+      + '</tbody></table></div>';
+  }).join('');
+  const tabellenText = namen.length === 1 ? `Tabelle <b>${esc(namen[0])}</b>`
+    : 'Tabellen ' + namen.map(n => `<b>${esc(n)}</b>`).join(namen.length === 2 ? ' und ' : ', ');
+  const ui = document.createElement('div');
+  ui.className = 'sql-wrap';
+  ui.innerHTML = `
+    <div class="sql-links">
+      <div class="sql-kopf">
+        <div class="sql-db">${d.datenbank ? `Datenbank <b>${esc(d.datenbank)}</b>: ` : ''}${tabellenText}</div>
+        <div class="sql-kopf-knoepfe">
+          <button type="button" class="sql-zweit" data-sql="schema" aria-expanded="false">Schema</button>
+          <button type="button" class="sql-zweit" data-sql="neu">↺ Neu beginnen</button>
+        </div>
+      </div>
+      <div class="sql-tafel sql-schema" hidden>${schemaHtml}</div>
+      <div class="sql-tafel">
+        <div class="sql-schritte"${schritte.length ? '' : ' hidden'}></div>
+        <div class="sql-impuls"></div>
+        <textarea class="sql-eingabe" rows="3" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" aria-label="SQL-Abfrage"></textarea>
+        <div class="sql-leiste">
+          <button type="button" class="sql-los" data-sql="los">Ausführen ▶</button>
+          <span class="sql-tipp"><kbd>⌘</kbd>/<kbd>Strg</kbd> + <kbd>Enter</kbd></span>
+          <span class="sql-luecke"></span>
+          <button type="button" class="sql-zweit" data-sql="weg" aria-pressed="false">Rechenweg zeigen</button>
+          <button type="button" class="sql-zweit" data-sql="szenario" aria-pressed="false"${schritte.length ? '' : ' hidden'}>Szenario zeigen</button>
+        </div>
+      </div>
+      <div class="sql-fehler" role="alert"></div>
+    </div>
+    <div class="sql-tafel sql-ausgabe">
+      <div class="sql-anzahl" aria-live="polite"></div>
+      <div class="sql-ergebnis"></div>
+    </div>`;
+  block.appendChild(ui);
+
+  const $ = s => ui.querySelector(s);
+  const eingabe = $('.sql-eingabe'), fehlerBox = $('.sql-fehler'), ergebnisBox = $('.sql-ergebnis'),
+    ausgabe = $('.sql-ausgabe'), anzahlBox = $('.sql-anzahl'), impulsBox = $('.sql-impuls'),
+    schritteBox = $('.sql-schritte'), wegKnopf = $('[data-sql="weg"]'), szenarioKnopf = $('[data-sql="szenario"]'),
+    schemaKnopf = $('[data-sql="schema"]'), schemaBox = $('.sql-schema');
+  let letzterSchl = '', letztesErgebnis = null, rechenweg = false, animToken = 0;
+  let szenario = false, aktiverSchritt = null;
+  // ab einem Schritt mit "schluessel" (true = alle Tabellen, sonst Liste) tragen Schluesselspalten im Ergebnis ein 🔑
+  let pkImErgebnis = new Set();
+  const schrittKnoepfe = [];
+
+  function groesseAnpassen() {
+    eingabe.style.height = 'auto';
+    eingabe.style.height = (eingabe.scrollHeight + 2) + 'px';
+  }
+  function setze(sql) { eingabe.value = sql; groesseAnpassen(); }
+
+  function ausfuehren() {
+    let e;
+    try { e = engine.fuehreAus(eingabe.value); }
+    catch (err) {
+      if (!(err instanceof engine.SqlFehler)) throw err;
+      fehlerBox.innerHTML = `<b>Fehler:</b> ${esc(err.message)}` + (err.hilfe ? `<div class="sql-hilfe">${esc(err.hilfe)}</div>` : '');
+      fehlerBox.style.display = 'block';
+      if (!ruhig()) fehlerBox.animate([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], { duration: 250 });
+      ausgabe.style.opacity = ergebnisBox.innerHTML ? 0.35 : 0;
+      return null;
+    }
+    fehlerBox.style.display = 'none';
+    ausgabe.style.opacity = 1;
+    zeichne(e);
+    return e;
+  }
+
+  function zeichne(e) {
+    const token = ++animToken;
+    const schl = e.tabelle + ':' + e.spalten.map(s => s.name).join('|');
+    const gleiche = schl === letzterSchl;
+    const vorher = letztesErgebnis;
+    letzterSchl = schl;
+    letztesErgebnis = e;
+    // DISTINCT kommt neu dazu: wegfallende Zeilen zuerst rot markieren, dann entfernen
+    if (gleiche && vorher && e.distinct && !vorher.distinct && !ruhig()) {
+      const bleibt = new Set(e.zeilen.map(r => String(r.id)));
+      let weg = 0;
+      ergebnisBox.querySelectorAll('tbody tr[data-id]').forEach(tr => {
+        if (!bleibt.has(tr.dataset.id)) { tr.classList.add('raus'); weg++; }
+      });
+      if (weg) {
+        anzahlBox.innerHTML = `<b class="alt">${vorher.zeilen.length}</b> → <b class="neu">${e.zeilen.length}</b> ${zeilenText(e.zeilen.length)}`
+          + ` <span>(${weg} doppelte ${weg === 1 ? 'Zeile fällt' : 'Zeilen fallen'} weg)</span>`;
+        setTimeout(() => { if (token === animToken) zeichneTabelle(e, true); }, 1600);
+        return;
+      }
+    }
+    zeichneTabelle(e, gleiche);
+  }
+
+  function kopfHtml(e) {
+    const sortNr = new Map(e.sortierung.filter(s => s.k >= 0).map((s, i) => [s.k, { ...s, nr: i + 1 }]));
+    const mehrere = e.sortierung.length > 1;
+    return e.spalten.map((s, i) => {
+      const so = sortNr.get(i);
+      const kl = [s.istZahl ? 'zahl' : '', s.berechnet ? 'ber' : '', so ? 'sort' : ''].join(' ').trim();
+      const pfeil = so ? `<span class="pfeil">${so.absteigend ? '▼' : '▲'}${mehrere ? `<sub>${so.nr}</sub>` : ''}</span>` : '';
+      const pk = pkImErgebnis.has(e.tabelle) && s.quelle && (schluessel[e.tabelle] || []).includes(s.quelle)
+        ? '<span class="sql-pk" title="Primärschlüssel">🔑</span>' : '';
+      return `<th class="${kl}">${pk}${esc(s.name)}${pfeil}</th>`;
+    }).join('');
+  }
+
+  function zeichneTabelle(e, gleiche, still = false) {
+    const gesamt = TABELLEN[e.tabelle].zeilen.length;
+    anzahlBox.innerHTML = `<b>${e.zeilen.length}</b> ${zeilenText(e.zeilen.length)}`
+      + ` <span>· Tabelle <code>${esc(e.tabelle)}</code>: ${gesamt} Datensätze</span>`;
+    const alt = new Map();
+    if (gleiche) ergebnisBox.querySelectorAll('tbody tr[data-id]').forEach(tr => alt.set(tr.dataset.id, tr.getBoundingClientRect().top));
+    const sortK = new Set(e.sortierung.map(s => s.k));
+    const rumpf = e.zeilen.length ? e.zeilen.map(r => `<tr data-id="${r.id}">` + r.zellen.map((c, i) => {
+      const sp = e.spalten[i];
+      const kl = [sp.istZahl ? 'zahl' : '', sp.berechnet ? 'ber' : '', sortK.has(i) ? 'sort' : ''].join(' ').trim();
+      const weg = sp.berechnet && rechenweg ? `<span class="weg">${esc(c.weg)} =</span>` : '';
+      return `<td class="${kl}">${weg}${esc(c.text)}</td>`;
+    }).join('') + '</tr>').join('')
+      : `<tr class="leer"><td colspan="${e.spalten.length}">keine Zeile erfüllt die Bedingung</td></tr>`;
+    ergebnisBox.innerHTML = `<table><thead><tr>${kopfHtml(e)}</tr></thead><tbody>${rumpf}</tbody></table>`;
+    passeSchriftAn(gesamt);
+    if (ruhig() || still) return;
+    if (alt.size) {
+      ergebnisBox.querySelectorAll('tbody tr[data-id]').forEach(tr => {
+        const vorher = alt.get(tr.dataset.id);
+        if (vorher === undefined) { tr.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, easing: 'ease-out' }); return; }
+        const dy = vorher - tr.getBoundingClientRect().top;
+        if (Math.abs(dy) > 1) tr.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }],
+          { duration: 750, easing: 'cubic-bezier(.4,0,.2,1)' });
+      });
+    } else {
+      ergebnisBox.querySelector('table').animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 250 });
+      ergebnisBox.querySelectorAll('tbody tr').forEach((tr, z) => {
+        tr.querySelectorAll('td.ber').forEach(td => td.animate(
+          [{ opacity: 0, transform: 'translateX(-0.6rem)' }, { opacity: 1, transform: 'none' }],
+          { duration: 350, delay: 200 + z * 110, easing: 'ease-out', fill: 'backwards' }));
+      });
+    }
+  }
+
+  // Schrift so waehlen, dass alle Datensaetze der Tabelle ins Fenster passen (springt nicht bei DISTINCT)
+  function passeSchriftAn(gesamtZeilen) {
+    const tab = ergebnisBox.querySelector('table');
+    if (!tab || !ergebnisBox.clientHeight) return;
+    const probe = 24;
+    tab.style.fontSize = probe + 'px';
+    const zeile = tab.querySelector('tbody tr'), kopf = tab.querySelector('thead tr');
+    if (!zeile || !kopf) return;
+    const hZ = zeile.getBoundingClientRect().height / probe, hK = kopf.getBoundingClientRect().height / probe;
+    let f = (ergebnisBox.clientHeight - 4) / (hZ * gesamtZeilen + hK);
+    const max = parseFloat(getComputedStyle(ui).fontSize) * 1.9;
+    // nicht kleiner als 16 px: passt eine grosse Tabelle so nicht, scrollt das Ergebnisfeld
+    f = Math.max(16, Math.min(max, f));
+    tab.style.fontSize = f + 'px';
+    if (tab.scrollWidth > ergebnisBox.clientWidth) {
+      f = Math.max(12, f * ergebnisBox.clientWidth / tab.scrollWidth);
+      tab.style.fontSize = f + 'px';
+    }
+  }
+  new ResizeObserver(() => { if (letztesErgebnis) passeSchriftAn(TABELLEN[letztesErgebnis.tabelle].zeilen.length); }).observe(ergebnisBox);
+
+  // ---------- Schritte / Szenario ----------
+  function schritteBeschriften() {
+    schrittKnoepfe.forEach(([b, s]) => { b.textContent = `${s.nr}${szenario && s.kurz ? ' ' + s.kurz : ''}`; });
+    if (szenario && aktiverSchritt && aktiverSchritt.impuls) {
+      impulsBox.textContent = aktiverSchritt.impuls; impulsBox.style.display = 'block';
+    } else impulsBox.style.display = 'none';
+  }
+  function schrittAus() {
+    schrittKnoepfe.forEach(([x]) => x.classList.remove('aktiv'));
+    aktiverSchritt = null; schritteBeschriften();
+  }
+  let nr = 0;
+  schritte.forEach(s => {
+    if (s.teil) {
+      const t = document.createElement('span'); t.className = 'sql-teil'; t.textContent = s.teil;
+      schritteBox.appendChild(t); return;
+    }
+    s.nr = ++nr;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sql-schritt';
+    b.addEventListener('click', () => {
+      schrittKnoepfe.forEach(([x]) => x.classList.toggle('aktiv', x === b));
+      aktiverSchritt = s;
+      if (s.schluessel) (s.schluessel === true ? namen : s.schluessel).forEach(n => pkImErgebnis.add(n));
+      schritteBeschriften();
+      setze(s.sql);
+      eingabe.focus();
+    });
+    schrittKnoepfe.push([b, s]);
+    schritteBox.appendChild(b);
+  });
+
+  szenarioKnopf.addEventListener('click', () => {
+    szenario = !szenario;
+    szenarioKnopf.setAttribute('aria-pressed', String(szenario));
+    szenarioKnopf.textContent = szenario ? 'Szenario ausblenden' : 'Szenario zeigen';
+    schritteBeschriften();
+  });
+  wegKnopf.addEventListener('click', () => {
+    rechenweg = !rechenweg;
+    wegKnopf.setAttribute('aria-pressed', String(rechenweg));
+    wegKnopf.textContent = rechenweg ? 'Rechenweg ausblenden' : 'Rechenweg zeigen';
+    if (letztesErgebnis) zeichneTabelle(letztesErgebnis, false, true);
+  });
+  schemaKnopf.addEventListener('click', () => {
+    const zeigen = schemaBox.hidden;
+    schemaBox.hidden = !zeigen;
+    schemaKnopf.setAttribute('aria-expanded', String(zeigen));
+  });
+  ui.querySelectorAll('.sql-tabname').forEach(b => b.addEventListener('click', () => {
+    setze(`SELECT *\nFROM ${b.dataset.tabelle}`);
+    schrittAus();
+    ausfuehren();
+  }));
+  function neu() {
+    schrittAus();
+    if (rechenweg) wegKnopf.click();
+    pkImErgebnis = new Set();
+    letzterSchl = ''; letztesErgebnis = null; ergebnisBox.innerHTML = '';
+    setze(start);
+    ausfuehren();
+  }
+  $('[data-sql="neu"]').addEventListener('click', neu);
+  $('[data-sql="los"]').addEventListener('click', ausfuehren);
+  eingabe.addEventListener('keydown', ev => {
+    if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); ausfuehren(); }
+  });
+  eingabe.addEventListener('input', groesseAnpassen);
+  // Folie wird sichtbar: Feldhoehe und Schrift neu berechnen (versteckte Folien haben keine Masse)
+  document.addEventListener('tafel-folie', () => requestAnimationFrame(() => {
+    groesseAnpassen();
+    if (letztesErgebnis) passeSchriftAn(TABELLEN[letztesErgebnis.tabelle].zeilen.length);
+  }));
+
+  block.sql = { fuehreAus: engine.fuehreAus, setze, ausfuehren, neu };
+  setze(start);
+  schritteBeschriften();
+  ausfuehren();
+});
+}());
+
+</script>
+<script>window.TafelEigen.starten();</script>
+
+<style>
+/* Graphentheorie: interaktive Definition, Wege als Woerter, Matrix, Weg ablaufen (graph-aufgaben.js) */
+.gdef { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem 1.5rem; align-items: center; margin: .5rem 0 1rem; }
+@media (max-width: 760px) { .gdef { grid-template-columns: 1fr; } }
+.gdef-bild .gsvg { max-height: 340px; }
+.gdef-zeile { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.05rem; margin: .35rem 0; overflow-wrap: anywhere; }
+.gdef-teil { font-weight: 700; padding: 0 .15em; border-radius: 4px; cursor: help; border-bottom: 2px dotted #94a3b8; }
+.gdef-el { border-radius: 4px; padding: 0 .1em; cursor: help; transition: background .15s, color .15s; }
+.gdef-teil.hervor, .gdef-el.hervor { background: #fee2e2; color: #b91c1c; }
+.gdef .gsvg-knoten-g, .gdef .gsvg-kante { cursor: help; }
+.gdef-matrix { border-collapse: collapse; margin-top: .75rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.gdef-matrix th, .gdef-matrix td { border: 1px solid #cbd5e1; padding: .25rem .55rem; text-align: center; min-width: 2rem; }
+.gdef-matrix td.hervor { background: #fee2e2; color: #b91c1c; font-weight: 700; }
+.graph-task-figure .gsvg, .graph-walk-figure .gsvg { max-height: 360px; margin: .5rem 0; }
+.graph-words-list { margin: .5rem 0 0; padding-left: 1.5rem; }
+.graph-words-list li { margin: .35rem 0; }
+.graph-word { width: 14rem; max-width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-transform: uppercase; }
+.graph-word-status { margin-left: .6rem; font-size: .9rem; }
+.graph-word-status.ok { color: #15803d; font-weight: 700; }
+.graph-word-status.falsch { color: #b91c1c; }
+.matrix-input { border-collapse: collapse; margin: .5rem 0; }
+.matrix-input th, .matrix-input td { border: 1px solid #cbd5e1; padding: 0; text-align: center; min-width: 2.4rem; }
+.matrix-input th { background: #f1f5f9; padding: .25rem .4rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.matrix-cell { width: 2.4rem; height: 2.2rem; border: 0; background: #fff; font: 600 1rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; cursor: pointer; color: #94a3b8; }
+.matrix-cell.eins { color: #0f172a; background: #dbeafe; }
+.matrix-cell:focus-visible { outline: 2px solid #2563eb; outline-offset: -2px; }
+.matrix-name { width: 2.6rem; text-align: center; padding: .1rem; font-weight: 600; }
+.matrix-input tr.zeile-falsch th { background: #fee2e2; color: #b91c1c; }
+.graph-walk-figure { user-select: none; }
+.graph-walk .gsvg-knoten-g { cursor: pointer; }
+.graph-walk .gsvg-knoten-g.waehlbar .gsvg-kreis { stroke: #16a34a; stroke-width: 3; }
+.graph-walk .gsvg-knoten-g.besucht .gsvg-kreis { fill: #cbd5e1; }
+.graph-walk .gsvg-knoten-g.hier .gsvg-kreis { fill: #fde68a; stroke: #b45309; stroke-width: 4; }
+.graph-walk .gsvg-kante.benutzt { stroke: #dc2626; stroke-width: 5; }
+.graph-walk .labor-raum.besucht .gsvg-kreis { fill: #9ca3af; }
+.graph-walk .labor-tuer.benutzt { fill: #dc2626; stroke: #dc2626; }
+.graph-walk.mit-schachbrett .labor-raum.feld-dunkel:not(.besucht):not(.hier) .gsvg-kreis { fill: #475569; }
+.graph-walk.mit-schachbrett .labor-raum.feld-dunkel text { fill: #f8fafc; }
+.content-block.walk-folge-verdeckt { display: none; }
+.graph-walk-pfad { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: .25rem 0; color: #334155; }
+.graph-task .block-actions [hidden] { display: none !important; }
+/* Ragnaroek: die Schlange als dickes Band, gespaltene Stuecke dunkel */
+.gsvg-schlange { background: #ece9f3; border-radius: 10px; }
+.gsvg-schlange path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.gsvg-schlange .schlange-umriss { stroke: #0c4a6e; stroke-width: 70; }
+.gsvg-schlange .schlange-koerper { stroke: url(#schlange-schuppen); stroke-width: 64; }
+.gsvg-schlange .schlange-riss { stroke: #1e1b4b; stroke-width: 6; stroke-dasharray: 14 6 4 6; opacity: 0; }
+.gsvg-schlange .schlange-stueck.benutzt .schlange-koerper { stroke: #7dd3fc; }
+.gsvg-schlange .schlange-stueck.benutzt .schlange-riss { opacity: 1; }
+.gsvg-schlange .gsvg-kreis { fill: #fef3c7; stroke: #92400e; stroke-width: 3; }
+.gsvg-schlange text { fill: #78350f; }
+/* Definition: dickere Kanten, breite unsichtbare Trefferflaeche */
+.gdef .gsvg-kante { stroke-width: 5; }
+.gdef .gsvg .gsvg-kante.hervor { stroke-width: 8; }
+.gsvg-treffer { stroke: transparent; stroke-width: 22; pointer-events: stroke; cursor: help; }
+.gdef-teil[data-teil="G"] { font-weight: 700; }
+/* V und E angeben */
+.graph-mengen-felder { display: grid; grid-template-columns: max-content 1fr; gap: .5rem .6rem; align-items: start; margin: .75rem 0; }
+.graph-mengen-felder label { font: 600 1.05rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding-top: .35rem; }
+.graph-mengen-felder input, .graph-mengen-felder textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; width: 100%; }
+.graph-mengen-figur img { display: block; max-width: 420px; width: 100%; margin: .5rem auto; }
+.graph-task-feedback ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+.graph-mengen-felder input { padding: .45rem .6rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 1rem; }
+/* Weg im Merkkasten, ausklappbarer Graph */
+.gsvg .gsvg-kante.gsvg-weg { stroke: #2563eb; stroke-width: 7; }
+.gdef-hover { border-bottom: 2px dotted #94a3b8; cursor: help; border-radius: 3px; padding: 0 .1em; }
+.gdef-hover.hervor { background: #fee2e2; color: #b91c1c; }
+.gsvg .gsvg-gewicht.hervor { fill: #dc2626; font-weight: 700; font-size: 17px; }
+.graph-klapp { margin: .5rem 0; border: 1px solid #cbd5e1; border-radius: 8px; padding: .4rem .8rem; background: #f8fafc; }
+.graph-klapp summary { cursor: pointer; font-weight: 600; color: #334155; }
+.graph-klapp .gsvg { max-height: 300px; }
+/* Zuordnen per Ankreuzen */
+.zuordnung-liste { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, max-content); gap: .4rem 1.25rem; align-items: center; margin: .75rem 0; }
+.zuordnung-liste .zuordnung-zeile { display: contents; }
+.zuordnung-text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.05rem; }
+.zuordnung-karten .zuordnung-text { font-family: inherit; font-weight: 600; }
+.zuordnung-wahl { display: inline-flex; gap: .35rem; flex-wrap: wrap; }
+.zuordnung-option { border: 1px solid #94a3b8; background: #fff; border-radius: 999px; padding: .25rem .8rem; cursor: pointer; font-size: .95rem; }
+.zuordnung-option[aria-pressed="true"] { background: #2563eb; border-color: #2563eb; color: #fff; }
+.zuordnung-option:disabled { cursor: default; }
+.zuordnung-liste.zuordnung-saetze { grid-template-columns: minmax(0, 1fr) max-content; gap: .5rem 1rem; }
+.zuordnung-saetze .zuordnung-text { font-family: inherit; font-size: 1rem; line-height: 1.4; }
+@media (max-width: 700px) { .zuordnung-liste.zuordnung-saetze { grid-template-columns: minmax(0, 1fr); }
+  .zuordnung-saetze .zuordnung-wahl { margin-bottom: .5rem; } }
+.zuordnung-karten { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; margin: .75rem 0; }
+.zuordnung-karten .zuordnung-zeile { display: flex; flex-direction: column; align-items: center; gap: .4rem; border: 1px solid #e2e8f0;
+  border-radius: 10px; padding: .6rem; background: #fff; }
+.zuordnung-bild .gsvg { max-height: 190px; }
+/* Gruppen in Merkkaesten: erst beim Zeigen sichtbar */
+.gdef-optional { opacity: 0; transition: opacity .15s; pointer-events: none; }
+.gdef-optional.sichtbar { opacity: 1; }
+.gsvg-extra { stroke: #dc2626; stroke-width: 3.5; stroke-dasharray: 8 6; fill: none; }
+.gsvg-notiz { font: 700 15px "Segoe UI", Arial, sans-serif; fill: #b91c1c; paint-order: stroke; stroke: #fff; stroke-width: 4px; }
+.gdef-mehrere { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: flex-end; }
+.gdef-mehrere .graph-figure { flex: 1 1 220px; max-width: 360px; }
+.gdef-mehrere .gsvg { max-height: 240px; }
+.callout .gdef-bild .gsvg { max-height: 360px; }
+/* Nachbarschaftsliste und "steckt in" bei Zyklen */
+.graph-liste-zeilen { display: grid; gap: .4rem; margin: .75rem 0; max-width: 32rem; }
+.graph-liste-zeile { display: grid; grid-template-columns: 3rem 1fr; align-items: center; gap: .5rem; font-weight: normal; }
+.graph-liste-knoten { font: 700 1.05rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: right; }
+.graph-liste-eingabe { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; padding: .35rem .5rem; }
+.graph-liste-zeile.zeile-falsch .graph-liste-knoten { color: #b91c1c; }
+.graph-word-quellen { margin-left: .6rem; font-size: .9rem; color: #334155; white-space: nowrap; }
+.graph-word-quellen label { margin-left: .35rem; font-weight: normal; }
+.graph-word-quellen input { width: auto; }
+.gdef-ohne-mengen { grid-template-columns: 1fr; }
+.gdef-ohne-mengen .gdef-bild .gsvg { max-height: 380px; }
+.gsvg-teilkante { stroke: #dc2626; stroke-width: 7; fill: none; stroke-linecap: round; }
+.plan-ebene { pointer-events: none; }
+.plan-strecke { stroke: #2563eb; stroke-width: 4; stroke-linecap: round; }
+.plan-nummer { font-size: 12px; font-weight: 700; fill: #1d4ed8; }
+
+</style>
+</body>
+</html>
