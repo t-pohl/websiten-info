@@ -1525,6 +1525,7 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 .folien-werkzeuge .stift-werkzeug { color: #0f3d4a; padding: .25rem; }
 .folien-werkzeuge .stift-werkzeug:hover { color: #0f3d4a; background: #e3ebee; }
 .folien-werkzeuge .stift-werkzeug[aria-pressed=true] { background: #0f3d4a; color: #fff; }
+.folien-werkzeuge .stift-werkzeug:disabled { opacity: .3; cursor: default; background: none; }
 .stift-flaeche { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
 .stift-flaeche.aktiv { pointer-events: auto; cursor: crosshair; touch-action: none; -webkit-user-select: none; user-select: none; }
 .stift-flaeche.aktiv.radiert { cursor: cell; }
@@ -2007,6 +2008,25 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   let an = false, farbe = FARBEN[0][1], werkzeug = 'stift', strich = null, W = 1, H = 1, zeiger = null;
   const seiten = {};                         // Folie -> Liste von Strichen {farbe, breite, pkte: [[x, y] relativ]}
   const striche = () => (seiten[window.TafelFolien.aktuell()] ||= []);
+  // Rueckgaengig/Wiederholen je Folie: Stapel von Zustaenden (Listen von Strichen). Ein Zustand im Stapel ist nie die
+  // gerade bemalte Liste, darum reicht eine flache Kopie (Striche selbst werden nach dem Absetzen nicht mehr veraendert).
+  const verlaeufe = {};
+  const verlauf = () => (verlaeufe[window.TafelFolien.aktuell()] ||= {zurueck: [], vor: []});
+  function merken(vorher) { const v = verlauf(); v.zurueck.push(vorher); v.vor = []; verlaufKnoepfe(); }
+  function blaettern(von, nach) {             // rueckgaengig: von = zurueck, nach = vor; wiederholen umgekehrt
+    const v = verlauf();
+    if (!v[von].length) return false;
+    v[nach].push(striche());
+    seiten[window.TafelFolien.aktuell()] = v[von].pop();
+    strich = null; malen(); verlaufKnoepfe();
+    return true;
+  }
+  const rueckgaengig = () => blaettern('zurueck', 'vor'), wiederholen = () => blaettern('vor', 'zurueck');
+  function verlaufKnoepfe() {
+    const v = verlauf();
+    palette.querySelector('[data-werkzeug="zurueck"]').disabled = !v.zurueck.length;
+    palette.querySelector('[data-werkzeug="vor"]').disabled = !v.vor.length;
+  }
 
   FARBEN.forEach(([name, wert]) => {
     const b = document.createElement('button');
@@ -2023,7 +2043,13 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     '<path d="M3.5 15.5 13 6l6 6-8 8H8z"/><path d="M8.5 10.5l6 6"/><path d="M11 20h9"/></g></svg></button>' +
     '<button type="button" class="stift-werkzeug" data-werkzeug="loeschen" title="Alles auf dieser Folie löschen" aria-label="Folie leeren">' +
     '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">' +
-    '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></g></svg></button>');
+    '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></g></svg></button>' +
+    '<hr><button type="button" class="stift-werkzeug" data-werkzeug="zurueck" title="Rückgängig (Strg+Z)" aria-label="Rückgängig">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></g></svg></button>' +
+    '<button type="button" class="stift-werkzeug" data-werkzeug="vor" title="Wiederholen (Strg+Umschalt+Z)" aria-label="Wiederholen">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></g></svg></button>');
 
   function markieren() {
     palette.querySelectorAll('.stift-farbe').forEach(b =>
@@ -2044,7 +2070,11 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     if (b.dataset.farbe) { farbe = b.dataset.farbe; werkzeug = 'stift'; }
     else if (b.dataset.dicke) dicke[werkzeug] = Number(b.dataset.dicke);   // gilt fuer das gerade gewaehlte Werkzeug
     else if (b.dataset.werkzeug === 'radierer') werkzeug = werkzeug === 'radierer' ? 'stift' : 'radierer';
-    else if (b.dataset.werkzeug === 'loeschen') { seiten[window.TafelFolien.aktuell()] = []; malen(); }
+    else if (b.dataset.werkzeug === 'loeschen') {
+      if (striche().length) { merken(striche()); seiten[window.TafelFolien.aktuell()] = []; malen(); }
+    }
+    else if (b.dataset.werkzeug === 'zurueck') rueckgaengig();
+    else if (b.dataset.werkzeug === 'vor') wiederholen();
     markieren();
   });
 
@@ -2107,7 +2137,7 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     knopf.closest('.stift-gruppe').classList.toggle('offen', an);
     if (an) groesse(); else malen();
   }
-  window.TafelStift = {schalten, an: () => an, striche: () => striche().length,
+  window.TafelStift = {schalten, an: () => an, striche: () => striche().length, rueckgaengig, wiederholen,
     breite: () => striche().length ? striche()[striche().length - 1].breite * 1600 : null};
 
   const pos = e => { const r = flaeche.getBoundingClientRect(); return [(e.clientX - r.left) / W, (e.clientY - r.top) / H]; };
@@ -2123,8 +2153,11 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     if (!an || e.button > 0) return;
     e.preventDefault();
     flaeche.setPointerCapture(e.pointerId);
-    if (werkzeug === 'radierer') { strich = {radierer: true}; zeiger = pos(e); radieren(e); malen(); return; }
+    if (werkzeug === 'radierer') {          // ein Wischen = ein Schritt fuers Rueckgaengigmachen (siehe absetzen)
+      strich = {radierer: true, vorher: striche().slice()}; zeiger = pos(e); radieren(e); malen(); return;
+    }
     strich = {farbe, breite: DICKEN.stift[dicke.stift] / 1600, pkte: [pos(e)]};
+    merken(striche().slice());
     striche().push(strich);
     malen();
   });
@@ -2136,7 +2169,9 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     (liste.length ? liste : [e]).forEach(c => strich.pkte.push(pos(c)));
     malen();
   });
-  const absetzen = e => { strich = null; if (e.pointerType !== 'mouse') { zeiger = null; malen(); } };
+  const absetzen = e => {
+    if (strich && strich.radierer && strich.vorher.length !== striche().length) merken(strich.vorher);
+    strich = null; if (e.pointerType !== 'mouse') { zeiger = null; malen(); } };
   flaeche.addEventListener('pointerup', absetzen);
   flaeche.addEventListener('pointerleave', () => { if (!strich) { zeiger = null; malen(); } });
   flaeche.addEventListener('pointercancel', absetzen);
@@ -2146,13 +2181,18 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
 
   knopf.addEventListener('click', () => schalten(!an));
   document.addEventListener('keydown', e => {
+    if (an && (e.ctrlKey || e.metaKey) && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
+      const k = e.key.toLowerCase();       // Strg/Cmd+Z, Strg/Cmd+Umschalt+Z, Strg+Y
+      if (k === 'z' || k === 'y') { e.preventDefault(); (k === 'y' || e.shiftKey ? wiederholen : rueckgaengig)(); return; }
+    }
     if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (e.key === 's' || e.key === 'S') schalten(!an);
     else if (e.key === 'Escape' && an) schalten(false);
   });
-  document.addEventListener('tafel-folie', () => { strich = null; malen(); });
+  document.addEventListener('tafel-folie', () => { strich = null; malen(); verlaufKnoepfe(); });
   new ResizeObserver(groesse).observe(bereich);
   markieren();
+  verlaufKnoepfe();
   groesse();
 }());
 
