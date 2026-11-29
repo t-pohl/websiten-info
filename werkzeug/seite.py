@@ -39,7 +39,10 @@ WARN_REPO_MB = 500                   # GitHub empfiehlt hoechstens 1 GB
 ARTEN = {'tafelbild': 'Tafelbild', 'simulation': 'Simulation', 'programm': 'Programm',
          'wettbewerb': 'Wettbewerb', 'arbeitsblatt': 'Arbeitsblatt', 'seite': 'Seite'}
 FARBEN = ['daten', 'systeme', 'algorithmen', 'ki', 'sicherheit', 'theorie']
-ICON = 'images/apple-touch-icon.png'   # App-Symbol fuer "Zum Home-Bildschirm" (iPad/iPhone)
+# Symbole: App-Symbol fuer "Zum Home-Bildschirm" (iPad/iPhone) und Favicon fuer den Browser-Tab
+ICONS = [('apple-touch-icon', '<link rel="apple-touch-icon" sizes="180x180" href="{vor}images/apple-touch-icon.png">'),
+         ('favicon.svg', '<link rel="icon" type="image/svg+xml" href="{vor}images/favicon.svg">'),
+         ('favicon-32.png', '<link rel="icon" type="image/png" sizes="32x32" href="{vor}images/favicon-32.png">')]
 
 
 class Fehler(Exception):
@@ -264,21 +267,23 @@ def seite_html(tiefe, titel, krumen, inhalt):
 '''
 
 
-def icon_link(vor):
-    return f'<link rel="apple-touch-icon" sizes="180x180" href="{vor}{ICON}">'
+def icon_link(vor, einzug='\n  '):
+    return einzug.join(link.format(vor=vor) for _, link in ICONS)
 
 
 def icon_einsetzen(datei, tiefe):
-    """Setzt den apple-touch-icon-Link in eine fertige Seite (Tafelbild, Programm ...), falls er fehlt.
-    Relativer Pfad, weil die Seite unter /websiten-schule/ liegt und /images/... dort ins Leere ginge."""
+    """Setzt fehlende Symbol-Links (App-Symbol, Favicon) in eine fertige Seite (Tafelbild, Programm ...).
+    Relative Pfade, weil die Seite unter /websiten-schule/ liegt und /images/... dort ins Leere ginge."""
     text = datei.read_text(encoding='utf-8')
-    if 'rel="apple-touch-icon"' in text:
+    fehlend = [link.format(vor='../' * tiefe) for merkmal, link in ICONS if merkmal not in text]
+    if not fehlend:
         return False
-    m = (re.search(r'<meta\s+charset=[^>]*>', text, re.I)
+    m = (re.search(r'<link rel="apple-touch-icon"[^>]*>', text)
+         or re.search(r'<meta\s+charset=[^>]*>', text, re.I)
          or re.search(r'<head(\s[^>]*)?>', text, re.I))
     if not m:
-        raise Fehler(f'{datei}: kein <head> gefunden, App-Symbol nicht eingesetzt.')
-    neu = text[:m.end()] + '\n' + icon_link('../' * tiefe) + text[m.end():]
+        raise Fehler(f'{datei}: kein <head> gefunden, Symbole nicht eingesetzt.')
+    neu = text[:m.end()] + ''.join('\n' + l for l in fehlend) + text[m.end():]
     datei.write_text(neu, encoding='utf-8')
     return True
 
@@ -340,7 +345,7 @@ def bauen():
             for s in r['seiten']:
                 seite = REPO / k['id'] / r['id'] / s['id'] / 'index.html'
                 if seite.exists() and icon_einsetzen(seite, 3):
-                    print(f'App-Symbol eingesetzt: {k["id"]}/{r["id"]}/{s["id"]}/')
+                    print(f'Symbole eingesetzt: {k["id"]}/{r["id"]}/{s["id"]}/')
     print(f'Uebersichten gebaut: {gebaut}')
 
 

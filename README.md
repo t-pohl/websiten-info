@@ -21,7 +21,8 @@ Tafelbilder werden mit `tafelbild bau X.tafel.json --oeffentlich -o <klasse>/<re
 direkt hierher gebaut (ohne Lehrer-Notizen).
 
 `seite.py bauen` setzt in jede Seite das App-Symbol für „Zum Home-Bildschirm“
-(`images/apple-touch-icon.png`, Quelle `images/apple-touch-icon.svg`) als relativen Link ein.
+(`images/apple-touch-icon.png`, Quelle `images/apple-touch-icon.svg`) und das Favicon für den
+Browser-Tab (`images/favicon.svg`, daraus `images/favicon-32.png`) als relative Links ein.
 
 ## Grenzen
 
