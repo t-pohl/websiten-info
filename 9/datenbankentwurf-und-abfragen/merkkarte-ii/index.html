@@ -1607,7 +1607,8 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 .sql-hilfe { color: var(--sql-leise); font-size: .9em; margin-top: .3em; }
 
 /* Schema */
-.sql-schema { display: flex; gap: 1.5em; flex-wrap: wrap; }
+.sql-schema { display: flex; gap: 1.2em; flex-wrap: nowrap; align-items: flex-start; }
+.sql-schema.umbruch { flex-wrap: wrap; }
 .sql-schema[hidden] { display: none; }
 .sql-schema-titel { margin-bottom: .25em; }
 .sql-schema-titel span { color: var(--sql-leise); font-size: .88em; }
@@ -1615,7 +1616,7 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
   border: 1px solid var(--sql-blau); border-radius: 6px; padding: .05em .5em; }
 .sql-tabname:hover { background: var(--sql-blau); color: #fff; }
 .sql-schema-tab { border-collapse: collapse; font-size: .95em; }
-.sql-schema-tab td { padding: .12em .7em .12em 0; }
+.sql-schema-tab td { padding: .12em .55em .12em 0; white-space: nowrap; }
 .sql-schema-tab td:last-child { color: var(--sql-leise); font-family: var(--sql-mono); font-size: .9em; }
 .sql-pk { margin-right: .25em; }
 
@@ -1721,6 +1722,16 @@ async (block, konfig) => {
   }
   // Schema: Klick auf jeden Tabellennamen gibt die ganze Tabelle aus
   block.querySelector('[data-sql="schema"]').click();
+  await warte(50);
+  {
+    const kaesten = [...block.querySelectorAll('.sql-schema > div')];
+    const box = block.querySelector('.sql-schema');
+    if (kaesten.length === 2) {
+      const [a, b] = kaesten.map(k => k.getBoundingClientRect());
+      erg.push(['Schema: zwei Tabellen nebeneinander', Math.abs(a.top - b.top) < 2 && b.left >= a.right, `${Math.round(a.top)}/${Math.round(b.top)}`]);
+    }
+    erg.push(['Schema ragt nicht aus seinem Kasten', box.scrollWidth <= box.clientWidth + 1, `${box.scrollWidth} > ${box.clientWidth}`]);
+  }
   for (const [name, t] of Object.entries(d.tabellen)) {
     block.querySelector(`.sql-tabname[data-tabelle="${name}"]`).click();
     await warte(80);
@@ -2896,10 +2907,35 @@ window.TafelEigen.registrieren('sql', (block, konfig) => {
     wegKnopf.textContent = rechenweg ? 'Rechenweg ausblenden' : 'Rechenweg zeigen';
     if (letztesErgebnis) zeichneTabelle(letztesErgebnis, false, true);
   });
+  // Schema: Tabellen nebeneinander; passt es nicht (z. B. iPad), Schrift verkleinern (bis 70 %), erst dann umbrechen
+  function schemaAnpassen() {
+    if (schemaBox.hidden || !schemaBox.clientWidth) return;
+    schemaBox.style.fontSize = ''; schemaBox.classList.remove('umbruch');
+    const kinder = [...schemaBox.children];
+    if (kinder.length < 2) return;
+    const cs = getComputedStyle(schemaBox);
+    const platz = schemaBox.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const breite = () => kinder[kinder.length - 1].getBoundingClientRect().right - kinder[0].getBoundingClientRect().left;
+    const b = breite();
+    if (b <= platz) return;
+    const faktor = (platz - 2) / b;
+    if (faktor >= 0.7) {
+      schemaBox.style.fontSize = faktor + 'em';
+      if (breite() <= platz) return;
+      schemaBox.style.fontSize = (faktor * 0.95) + 'em';
+      if (breite() <= platz) return;
+    }
+    schemaBox.style.fontSize = ''; schemaBox.classList.add('umbruch');
+  }
+  let schemaBreite = 0;
+  new ResizeObserver(() => {
+    if (schemaBox.clientWidth !== schemaBreite) { schemaBreite = schemaBox.clientWidth; schemaAnpassen(); }
+  }).observe(schemaBox);
   schemaKnopf.addEventListener('click', () => {
     const zeigen = schemaBox.hidden;
     schemaBox.hidden = !zeigen;
     schemaKnopf.setAttribute('aria-expanded', String(zeigen));
+    schemaAnpassen();
   });
   ui.querySelectorAll('.sql-tabname').forEach(b => b.addEventListener('click', () => {
     setze(`SELECT *\nFROM ${b.dataset.tabelle}`);
@@ -2923,6 +2959,7 @@ window.TafelEigen.registrieren('sql', (block, konfig) => {
   // Folie wird sichtbar: Feldhoehe und Schrift neu berechnen (versteckte Folien haben keine Masse)
   document.addEventListener('tafel-folie', () => requestAnimationFrame(() => {
     groesseAnpassen();
+    schemaAnpassen();
     if (letztesErgebnis) passeSchriftAn(TABELLEN[letztesErgebnis.tabelle].zeilen.length);
   }));
 
