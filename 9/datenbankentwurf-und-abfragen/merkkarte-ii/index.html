@@ -1501,6 +1501,8 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 .laser-flaeche { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3000; cursor: none;
   touch-action: none; -webkit-user-select: none; user-select: none; }
 .laser-flaeche[hidden] { display: none; }
+/* Laser an: auch der Stift-Knopf liegt ueber der Laser-Flaeche -> direkt zum Stift umschalten */
+body.laser-an .stift-gruppe { z-index: 3001; }
 
 /* --- Videofolie --- */
 .folie-video > .content-block { align-items: center; justify-content: center; gap: 1.5vh; }
@@ -2283,23 +2285,32 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   const IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let vollbildVorher = false;
 
-  function schalten(neu) {
-    if (IPAD && neu !== an) {
+  // Direkt zwischen Laser und Stift umschalten: Der Stift-Knopf liegt (wie der Laser-Knopf) ueber der Laser-Flaeche.
+  // Beim Wechsel gibt das eine Werkzeug sein "Vollbild vorher" ans andere weiter, statt es zwischendurch
+  // wiederherzustellen (iPad).
+  function schalten(neu, uebergabe) {
+    if (neu === an) return false;
+    const erbe = neu && window.TafelStift && window.TafelStift.an() ? window.TafelStift.schalten(false, true) : false;
+    let vorher = false;
+    if (IPAD) {
       if (neu) {
-        vollbildVorher = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-        if (vollbildVorher) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-      } else if (vollbildVorher) {
+        const voll = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        vollbildVorher = voll || erbe;
+        if (voll) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else if (uebergabe) { vorher = vollbildVorher; vollbildVorher = false; }
+      else if (vollbildVorher) {
         vollbildVorher = false;
         const el = document.documentElement, rf = el.requestFullscreen || el.webkitRequestFullscreen;
         if (rf) { const p = rf.call(el); if (p && p.catch) p.catch(() => {}); }
       }
     }
-    if (neu && window.TafelStift) window.TafelStift.schalten(false);   // Laser und Stift nie gleichzeitig
-    an = neu;
+    an = neu;                                 // Laser und Stift nie gleichzeitig (siehe oben)
     flaeche.hidden = !an;
     knopf.setAttribute('aria-pressed', String(an));
+    document.body.classList.toggle('laser-an', an);
     punkt = null; striche = []; strich = null;
     if (an) { groesse(); starten(); }
+    return vorher;
   }
   window.TafelLaser = {schalten, an: () => an};
 
@@ -2535,19 +2546,22 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   // iPad: Vollbild waehrend des Schreibens verlassen und danach wiederherstellen (wie beim Laser, siehe dort)
   const IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let vollbildVorher = false;
-  function schalten(neu) {
-    if (neu === an) return;
+  function schalten(neu, uebergabe) {         // uebergabe: der Laser uebernimmt direkt (siehe Laser)
+    if (neu === an) return false;
+    const erbe = neu && window.TafelLaser && window.TafelLaser.an() ? window.TafelLaser.schalten(false, true) : false;
+    let vorher = false;
     if (IPAD) {
       if (neu) {
-        vollbildVorher = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-        if (vollbildVorher) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-      } else if (vollbildVorher) {
+        const voll = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        vollbildVorher = voll || erbe;
+        if (voll) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else if (uebergabe) { vorher = vollbildVorher; vollbildVorher = false; }
+      else if (vollbildVorher) {
         vollbildVorher = false;
         const el = document.documentElement, rf = el.requestFullscreen || el.webkitRequestFullscreen;
         if (rf) { const pr = rf.call(el); if (pr && pr.catch) pr.catch(() => {}); }
       }
     }
-    if (neu && window.TafelLaser && window.TafelLaser.an()) window.TafelLaser.schalten(false);
     an = neu; strich = null; zeiger = null;
     flaeche.classList.toggle('aktiv', an);
     palette.hidden = !an;
@@ -2556,6 +2570,7 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     document.querySelector('.folien-kopf').classList.toggle('stift-an', an);   // Leiste ersetzt die Reiter
     if (vv) schweben();
     if (an) groesse(); else malen();
+    return vorher;
   }
   window.TafelStift = {schalten, an: () => an, striche: () => striche().length, rueckgaengig, wiederholen,
     werkzeug: () => werkzeug,
