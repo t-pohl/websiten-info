@@ -1532,7 +1532,12 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 .stift-flaeche { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
 /* Textmarker: unter der Schrift, multipliziert mit der Folie -> durchscheinend, Text bleibt dunkel, Farben mischen sich */
 .marker-flaeche { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 49; pointer-events: none; mix-blend-mode: multiply; }
-.stift-flaeche.aktiv { pointer-events: auto; cursor: crosshair; touch-action: none; -webkit-user-select: none; user-select: none; }
+.stift-flaeche.aktiv { pointer-events: auto; cursor: crosshair; touch-action: pinch-zoom; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; }
+/* Hineingezoomt: Stift-Knopf und Leiste schweben im sichtbaren Ausschnitt (Position/Massstab setzt folien.js) */
+.stift-gruppe.schwebt { position: fixed; z-index: 70; transform-origin: 0 0; background: #0f3d4a; border-radius: 10px;
+  padding: .3rem; box-shadow: 0 6px 18px rgba(15, 61, 74, .35); }
+.stift-gruppe.schwebt .stift-palette { top: calc(100% - .3rem); }
 .stift-flaeche.aktiv.radiert { cursor: cell; }
 .folien-werkzeuge .stift-dicke { width: 1.9rem; height: 1.6rem; padding: 0; justify-content: center; border-radius: 6px; }
 .folien-werkzeuge .stift-dicke:hover { background: #e3ebee; }
@@ -1611,7 +1616,8 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 .sql-hilfe { color: var(--sql-leise); font-size: .9em; margin-top: .3em; }
 
 /* Schema */
-.sql-schema { display: flex; gap: 1.5em; flex-wrap: wrap; }
+.sql-schema { display: flex; gap: 1.2em; flex-wrap: nowrap; align-items: flex-start; }
+.sql-schema.umbruch { flex-wrap: wrap; }
 .sql-schema[hidden] { display: none; }
 .sql-schema-titel { margin-bottom: .25em; }
 .sql-schema-titel span { color: var(--sql-leise); font-size: .88em; }
@@ -1619,7 +1625,7 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
   border: 1px solid var(--sql-blau); border-radius: 6px; padding: .05em .5em; }
 .sql-tabname:hover { background: var(--sql-blau); color: #fff; }
 .sql-schema-tab { border-collapse: collapse; font-size: .95em; }
-.sql-schema-tab td { padding: .12em .7em .12em 0; }
+.sql-schema-tab td { padding: .12em .55em .12em 0; white-space: nowrap; }
 .sql-schema-tab td:last-child { color: var(--sql-leise); font-family: var(--sql-mono); font-size: .9em; }
 .sql-pk { margin-right: .25em; }
 
@@ -1777,6 +1783,16 @@ async (block, konfig) => {
   }
   // Schema: Klick auf jeden Tabellennamen gibt die ganze Tabelle aus
   block.querySelector('[data-sql="schema"]').click();
+  await warte(50);
+  {
+    const kaesten = [...block.querySelectorAll('.sql-schema > div')];
+    const box = block.querySelector('.sql-schema');
+    if (kaesten.length === 2) {
+      const [a, b] = kaesten.map(k => k.getBoundingClientRect());
+      erg.push(['Schema: zwei Tabellen nebeneinander', Math.abs(a.top - b.top) < 2 && b.left >= a.right, `${Math.round(a.top)}/${Math.round(b.top)}`]);
+    }
+    erg.push(['Schema ragt nicht aus seinem Kasten', box.scrollWidth <= box.clientWidth + 1, `${box.scrollWidth} > ${box.clientWidth}`]);
+  }
   for (const [name, t] of Object.entries(d.tabellen)) {
     block.querySelector(`.sql-tabname[data-tabelle="${name}"]`).click();
     await warte(80);
@@ -2472,9 +2488,12 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     markieren();
   });
 
+  // Aufloesung: beim Hineinzoomen (iPad: Pinch-Zoom) schaerfer, aber hoechstens ~12 Mio. Pixel je Flaeche (iOS-Grenze)
+  const vv = window.visualViewport;
+  const zoom = () => (vv && vv.scale > 1 ? vv.scale : 1);
   function groesse() {
-    const r = window.devicePixelRatio || 1;
     W = bereich.clientWidth || 1; H = bereich.clientHeight || 1;
+    const r = Math.min((window.devicePixelRatio || 1) * zoom(), Math.max(1, Math.sqrt(12e6 / (W * H))));
     flaeche.width = markerFlaeche.width = Math.round(W * r); flaeche.height = markerFlaeche.height = Math.round(H * r);
     ctx.setTransform(r, 0, 0, r, 0, 0); mctx.setTransform(r, 0, 0, r, 0, 0);
     malen();
@@ -2547,15 +2566,34 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
       !s.pkte.some(([px, py]) => Math.hypot((px - x) * W, (py - y) * H) < r + s.breite * W / 2));
     if (seiten[window.TafelFolien.aktuell()].length !== vorher) malen();
   }
+  // Zoomen mit zwei Fingern bleibt auch mit Stift moeglich (touch-action: pinch-zoom, siehe CSS): Ein Finger oder der
+  // Apple Pencil schreibt; kommt ein zweiter Finger dazu oder bricht der Browser den Finger-Strich fuer die Geste ab,
+  // wird der angefangene Strich verworfen.
+  const finger = new Set();
+  let mehrfinger = false;
+  function verwerfen() {
+    if (!strich) return;
+    if (strich.radierer) seiten[window.TafelFolien.aktuell()] = strich.vorher;
+    else { seiten[window.TafelFolien.aktuell()] = verlauf().zurueck.pop() || []; verlaufKnoepfe(); }
+    strich = null; zeiger = null; malen();
+  }
+  const fingerWeg = e => { if (e.pointerType === 'touch') { finger.delete(e.pointerId); if (!finger.size) mehrfinger = false; } };
   flaeche.addEventListener('pointerdown', e => {
     if (!an || e.button > 0) return;
+    if (e.pointerType === 'touch') {
+      finger.add(e.pointerId);
+      if (finger.size > 1) mehrfinger = true;
+      if (mehrfinger) { if (strich && strich.finger) verwerfen(); return; }
+    }
     e.preventDefault();
     flaeche.setPointerCapture(e.pointerId);
     if (werkzeug === 'radierer') {          // ein Wischen = ein Schritt fuers Rueckgaengigmachen (siehe absetzen)
-      strich = {radierer: true, vorher: striche().slice()}; zeiger = pos(e); radieren(e); malen(); return;
+      strich = {radierer: true, vorher: striche().slice(), finger: e.pointerType === 'touch'};
+      zeiger = pos(e); radieren(e); malen(); return;
     }
     strich = werkzeug === 'marker' ? {farbe, marker: true, breite: DICKEN.marker[dicke.marker] / 1600, pkte: [pos(e)]}
       : {farbe, breite: DICKEN.stift[dicke.stift] / 1600, pkte: [pos(e)]};
+    if (e.pointerType === 'touch') strich.finger = true;
     merken(striche().slice());
     striche().push(strich);
     malen();
@@ -2569,14 +2607,44 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     malen();
   });
   const absetzen = e => {
+    fingerWeg(e);
     if (strich && strich.radierer && strich.vorher.length !== striche().length) merken(strich.vorher);
     strich = null; if (e.pointerType !== 'mouse') { zeiger = null; malen(); } };
   flaeche.addEventListener('pointerup', absetzen);
   flaeche.addEventListener('pointerleave', () => { if (!strich) { zeiger = null; malen(); } });
-  flaeche.addEventListener('pointercancel', absetzen);
+  flaeche.addEventListener('pointercancel', e => {          // Browser uebernimmt die Geste (Zoomen): Finger-Strich weg
+    if (e.pointerType === 'touch' && strich && strich.finger) { fingerWeg(e); verwerfen(); } else absetzen(e);
+  });
   flaeche.addEventListener('contextmenu', e => { if (an) e.preventDefault(); });
-  ['touchstart', 'touchmove', 'touchend', 'gesturestart', 'gesturechange'].forEach(t =>
-    flaeche.addEventListener(t, e => { if (an && e.cancelable) e.preventDefault(); }, {passive: false}));
+  // Touch: ein Finger darf die Seite nicht verschieben; zwei Finger zoomen/verschieben (Browser). Der Apple Pencil
+  // loest nie eine Geste aus.
+  const mitStift = e => [...e.changedTouches].some(t => t.touchType === 'stylus');
+  flaeche.addEventListener('touchstart', e => { if (an && e.cancelable && mitStift(e)) e.preventDefault(); }, {passive: false});
+  flaeche.addEventListener('touchmove', e => {
+    if (an && e.cancelable && (e.touches.length === 1 && !mehrfinger || mitStift(e))) e.preventDefault();
+  }, {passive: false});
+
+  // Hineingezoomt (Pinch-Zoom): Der Stift-Knopf samt Leiste schwebt oben rechts im sichtbaren Ausschnitt und behaelt
+  // seine normale Groesse, damit man Stift, Farbe und Radierer auch beim Zoomen erreicht.
+  const gruppe = knopf.closest('.stift-gruppe');
+  let aufloesungTimer = null, letzterZoom = 1;
+  function schweben() {
+    const z = zoom(), gross = z > 1.05;
+    gruppe.classList.toggle('schwebt', gross);
+    if (!gross) { gruppe.style.left = gruppe.style.top = gruppe.style.transform = ''; }
+    else {
+      const k = 1 / z;
+      gruppe.style.transform = `scale(${k})`;
+      gruppe.style.left = (vv.offsetLeft + vv.width - gruppe.offsetWidth * k - 10 * k) + 'px';
+      gruppe.style.top = (vv.offsetTop + 10 * k) + 'px';
+    }
+    if (Math.abs(z - letzterZoom) > .2 || (z === 1) !== (letzterZoom === 1)) {   // schaerfer zeichnen, wenn fertig gezoomt
+      clearTimeout(aufloesungTimer);
+      aufloesungTimer = setTimeout(() => { letzterZoom = zoom(); groesse(); }, 200);
+    }
+  }
+  if (vv) { vv.addEventListener('resize', schweben); vv.addEventListener('scroll', schweben); }
+  window.TafelStift.zoom = zoom;
 
   knopf.addEventListener('click', () => schalten(!an));
   document.addEventListener('keydown', e => {
@@ -3236,10 +3304,35 @@ window.TafelEigen.registrieren('sql', (block, konfig) => {
     wegKnopf.textContent = rechenweg ? 'Rechenweg ausblenden' : 'Rechenweg zeigen';
     if (letztesErgebnis) zeichneTabelle(letztesErgebnis, false, true);
   });
+  // Schema: Tabellen nebeneinander; passt es nicht (z. B. iPad), Schrift verkleinern (bis 70 %), erst dann umbrechen
+  function schemaAnpassen() {
+    if (schemaBox.hidden || !schemaBox.clientWidth) return;
+    schemaBox.style.fontSize = ''; schemaBox.classList.remove('umbruch');
+    const kinder = [...schemaBox.children];
+    if (kinder.length < 2) return;
+    const cs = getComputedStyle(schemaBox);
+    const platz = schemaBox.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const breite = () => kinder[kinder.length - 1].getBoundingClientRect().right - kinder[0].getBoundingClientRect().left;
+    const b = breite();
+    if (b <= platz) return;
+    const faktor = (platz - 2) / b;
+    if (faktor >= 0.7) {
+      schemaBox.style.fontSize = faktor + 'em';
+      if (breite() <= platz) return;
+      schemaBox.style.fontSize = (faktor * 0.95) + 'em';
+      if (breite() <= platz) return;
+    }
+    schemaBox.style.fontSize = ''; schemaBox.classList.add('umbruch');
+  }
+  let schemaBreite = 0;
+  new ResizeObserver(() => {
+    if (schemaBox.clientWidth !== schemaBreite) { schemaBreite = schemaBox.clientWidth; schemaAnpassen(); }
+  }).observe(schemaBox);
   schemaKnopf.addEventListener('click', () => {
     const zeigen = schemaBox.hidden;
     schemaBox.hidden = !zeigen;
     schemaKnopf.setAttribute('aria-expanded', String(zeigen));
+    schemaAnpassen();
   });
   ui.querySelectorAll('.sql-tabname').forEach(b => b.addEventListener('click', () => {
     setze(`SELECT *\nFROM ${b.dataset.tabelle}`);
@@ -3263,6 +3356,7 @@ window.TafelEigen.registrieren('sql', (block, konfig) => {
   // Folie wird sichtbar: Feldhoehe und Schrift neu berechnen (versteckte Folien haben keine Masse)
   document.addEventListener('tafel-folie', () => requestAnimationFrame(() => {
     groesseAnpassen();
+    schemaAnpassen();
     if (letztesErgebnis) passeSchriftAn(TABELLEN[letztesErgebnis.tabelle].zeilen.length);
   }));
 
