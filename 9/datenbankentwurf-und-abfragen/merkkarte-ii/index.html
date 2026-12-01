@@ -2109,7 +2109,9 @@ async (block, konfig) => {
   // Simulationen ohne Graph (Rucksack, Damen, Affen) auf die freie Flaeche vergroessern; sonst nur die Bedienteile
   const ENTWURF = {rucksack: 820, damen: 440, affen: 700};
   function zoomen(folie) {
-    document.documentElement.style.setProperty('--ui-zoom', Math.min(2, Math.max(1, innerWidth / 1200)).toFixed(2));
+    // Layoutbreite statt innerWidth: Safari (iPad) meldet beim Pinch-Zoom als innerWidth nur den sichtbaren Ausschnitt
+    const breite = document.documentElement.clientWidth || innerWidth;
+    document.documentElement.style.setProperty('--ui-zoom', Math.min(2, Math.max(1, breite / 1200)).toFixed(2));
     const root = folie && folie.querySelector('.optimierung.ohne-graph');
     if (!root) return;
     const feld = root.querySelector('.opt-feld');
@@ -2278,10 +2280,14 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   // schaerfer gezeichnet (hoechstens ~12 Mio. Pixel).
   const vv = window.visualViewport;
   const zoom = () => (vv && vv.scale > 1 ? vv.scale : 1);
-  let k = 1;
+  // Zeichenkoordinaten = CSS-Groesse der Flaeche (W x H), nie innerWidth/innerHeight: Safari auf dem iPad meldet
+  // beim Pinch-Zoom dort nur den sichtbaren Ausschnitt - die Flaeche war dann gestreckt, die Spur versetzt und zu dick.
+  let k = 1, W = 1, H = 1;
   function groesse() {
-    const r = Math.min((window.devicePixelRatio || 1) * zoom(), Math.max(1, Math.sqrt(12e6 / (innerWidth * innerHeight))));
-    flaeche.width = Math.round(innerWidth * r); flaeche.height = Math.round(innerHeight * r);
+    W = flaeche.clientWidth || document.documentElement.clientWidth || 1;
+    H = flaeche.clientHeight || document.documentElement.clientHeight || 1;
+    const r = Math.min((window.devicePixelRatio || 1) * zoom(), Math.max(1, Math.sqrt(12e6 / (W * H))));
+    flaeche.width = Math.round(W * r); flaeche.height = Math.round(H * r);
     ctx.setTransform(r, 0, 0, r, 0, 0);
     k = 1 / zoom();
   }
@@ -2343,7 +2349,7 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   }
 
   function malen(jetzt) {
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.clearRect(0, 0, W, H);
     const alpha = strich ? 1 : Math.min(1, 1 - (jetzt - letztesEnde - HALTEN) / VERBLASSEN);
     if (alpha <= 0) striche = [];
     striche.forEach(s => linie(s.pkte, alpha));
@@ -2359,7 +2365,10 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     if (an && (punkt || striche.length)) requestAnimationFrame(malen); else laeuft = false;
   }
 
-  const pos = e => ({x: e.clientX, y: e.clientY});
+  const pos = e => {                         // relativ zur Flaeche, umgerechnet auf ihre Zeichenkoordinaten
+    const r = flaeche.getBoundingClientRect();
+    return {x: (e.clientX - r.left) * W / (r.width || 1), y: (e.clientY - r.top) * H / (r.height || 1)};
+  };
   // Zwei Finger zoomen/verschieben auch mit Laser an (touch-action: pinch-zoom, wie beim Stift); ein angefangener
   // Finger-Strich verschwindet dann.
   const finger = new Set();
@@ -2606,7 +2615,8 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     werkzeug: () => werkzeug,
     breite: () => striche().length ? striche()[striche().length - 1].breite * 1600 : null};
 
-  const pos = e => { const r = flaeche.getBoundingClientRect(); return [(e.clientX - r.left) / W, (e.clientY - r.top) / H]; };
+  const pos = e => { const r = flaeche.getBoundingClientRect();
+    return [(e.clientX - r.left) / (r.width || W), (e.clientY - r.top) / (r.height || H)]; };
   const radius = () => DICKEN.radierer[dicke.radierer] * W / 1600;
   function radieren(e) {
     const [x, y] = pos(e), r = radius();
