@@ -1593,6 +1593,7 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 .ap-slot { width: var(--kachel); height: var(--kachel); border-radius: 4px; background: #e7e5e4; }
 
 .ap-teil { width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+  -webkit-touch-callout: none;
   position: relative; z-index: 1; }
 .ap-dreh { width: 100%; height: 100%; transition: transform .2s ease; }
 .ap-svg { display: block; width: 100%; height: 100%; }
@@ -1629,6 +1630,8 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 .ap-v-titel { font-weight: 700; color: #0f3d4a; }
 .ap-v-formel { font-size: 1.15em; font-weight: 800; }
 .ap-v-rest { margin-top: .4em; color: #b91c1c; }
+.ap-teil.lang-gedrueckt { animation: ap-druck .35s ease; }
+@keyframes ap-druck { 0% { scale: 1; } 40% { scale: .9; } 100% { scale: 1; } }
 
   </style>
 </head>
@@ -1737,6 +1740,38 @@ async (block, konfig) => {
     // drehen, bis eine Drehung nicht passt (bei manchen Kacheln passen mehrere Drehungen)
     for (let i = 0; i < 4 && !block.querySelector('.ap-fehler'); i++) await tippe(teil(L[1][0]));
     const rot = block.querySelectorAll('.ap-fehler').length;
+    // Shift + Klick dreht gegen den Uhrzeigersinn: einmal normal, einmal mit Shift -> wieder die alte Lage
+    const drehEl = teil(L[1][0]).firstChild, vorher = drehEl.style.transform;
+    const [sx, sy] = mitte(teil(L[1][0]));
+    const shiftTipp = async (el, shift) => {
+      el.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, pointerId: 1, button: 0, clientX: sx, clientY: sy, shiftKey: shift}));
+      el.dispatchEvent(new PointerEvent('pointerup', {bubbles: true, pointerId: 1, button: 0, clientX: sx, clientY: sy, shiftKey: shift}));
+      await warte(10);
+    };
+    await shiftTipp(teil(L[1][0]), true);
+    const gegen = drehEl.style.transform;
+    await shiftTipp(teil(L[1][0]), false);
+    const zurueckGedreht = drehEl.style.transform === vorher && parseInt(gegen.slice(7)) === parseInt(vorher.slice(7)) - 90;
+    erg.push(['Shift + Klick dreht um 90° gegen den Uhrzeigersinn, Klick dreht zurück', zurueckGedreht,
+              `${vorher} → ${gegen} → ${drehEl.style.transform}`]);
+    // Lange druecken (iPad): Finger 0,6 s ruhig -> genau eine Drehung gegen den Uhrzeigersinn, Loslassen dreht nicht noch einmal
+    const grad = () => parseInt(drehEl.style.transform.slice(7));
+    const t1 = teil(L[1][0]), g0 = grad();
+    const tev = (typ, x, y) => t1.dispatchEvent(new PointerEvent(typ, {bubbles: true, pointerId: 2, pointerType: 'touch',
+      isPrimary: true, button: 0, clientX: x, clientY: y}));
+    tev('pointerdown', sx, sy); await warte(250); const nachKurz = grad();
+    await warte(400); const nachLang = grad();
+    tev('pointerup', sx, sy); await warte(20); const nachLos = grad();
+    // leichtes Zittern (3 px) zaehlt noch als langes Druecken; grosse Bewegung (20 px) wird zum Ziehen, ohne Drehung
+    tev('pointerdown', sx, sy); tev('pointermove', sx + 3, sy + 2); await warte(650);
+    tev('pointerup', sx + 3, sy + 2); await warte(20); const nachZittern = grad();
+    tev('pointerdown', sx, sy); await warte(100); tev('pointermove', sx + 20, sy); await warte(550);
+    tev('pointermove', sx, sy); tev('pointerup', sx, sy); await warte(20); const nachZiehen = grad();
+    const liegtNoch = t1.classList.contains('gelegt');
+    erg.push(['Lange drücken dreht genau einmal ↺ (nicht nach 0,25 s, nicht beim Loslassen; Zittern ok, Ziehen bricht ab)',
+              nachKurz === g0 && nachLang === g0 - 90 && nachLos === g0 - 90 && nachZittern === g0 - 180 &&
+              nachZiehen === g0 - 180 && liegtNoch,
+              `${g0} → 0,25 s ${nachKurz} → 0,65 s ${nachLang} → los ${nachLos} → mit Zittern ${nachZittern} → gezogen ${nachZiehen}`]);
     await ziehe(teil(L[1][0]), block.querySelector('.ap-ablage'));
     const zurueck = !teil(L[1][0]).classList.contains('gelegt');
     const uhrLaeuft = block.querySelector('.ap-uhr').textContent;
@@ -2407,8 +2442,8 @@ window.TafelEigen = (function () {
         <aside class="ap-seite"></aside>
       </div>
       ${LOESER ? '<p class="ap-erklaerung" aria-live="polite"></p>' : `<p class="ap-hinweis">Ziehe ein Teil aufs Brett
-        (oder tippe es an und dann ein Feld). <b>Antippen</b> eines gelegten Teils <b>dreht</b> es.
-        Zurück in die Ablage: hinüberziehen.</p>`}`);
+        (oder tippe es an und dann ein Feld). Gelegtes Teil <b>antippen</b> dreht ↻,
+        <b>lange drücken</b> (am PC: <b>Shift + Klick</b>) dreht ↺. Zurück in die Ablage: hinüberziehen.</p>`}`);
     const haupt = block.querySelector('.ap-haupt');
     const brettFeld = block.querySelector('.ap-brett-feld');
     const brett = block.querySelector('.ap-brett');
@@ -2598,15 +2633,18 @@ window.TafelEigen = (function () {
         gewaehlt = -1;
         zeichnen();
       }
-      function drehen(k) {
+      function drehen(k, richtung = 1) {   // 1 = im Uhrzeigersinn, -1 = dagegen (Shift + Klick)
         const z = Z();
         if (z.ende) return;
-        z.dreh[k] += 1;
+        z.dreh[k] += richtung;            // zaehlt weiter (auch negativ), damit die Animation die Richtung zeigt
         zeichnen();
       }
 
-      // Ziehen und Antippen (Maus, Stift, Finger)
+      // Ziehen und Antippen (Maus, Stift, Finger). Lange druecken (ohne Bewegen) auf ein gelegtes Teil dreht es
+      // gegen den Uhrzeigersinn – fuers iPad, wo es kein Shift + Klick gibt.
+      const LANG_MS = 500;
       let zug = null;
+      const langStopp = () => { if (zug && zug.timer) { clearTimeout(zug.timer); zug.timer = null; } };
       block.addEventListener('pointerdown', e => {
         const t = e.target.closest('.ap-teil');
         if (!t || e.button > 0 || Z().ende) return;
@@ -2614,12 +2652,24 @@ window.TafelEigen = (function () {
         try { t.setPointerCapture(e.pointerId); } catch (_) { /* nachgestellte Events im Test */ }
         const r = t.getBoundingClientRect();
         zug = {t, k: Number(t.dataset.k), x0: e.clientX, y0: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top,
-               w: r.width, zieht: false, vomBrett: t.classList.contains('gelegt')};
+               w: r.width, zieht: false, vomBrett: t.classList.contains('gelegt'), lang: false, timer: null};
+        if (zug.vomBrett && gewaehlt < 0) {
+          const z = zug;
+          z.timer = setTimeout(() => {
+            if (zug !== z || z.zieht) return;
+            z.timer = null;
+            z.lang = true;
+            drehen(z.k, -1);
+            z.t.classList.remove('lang-gedrueckt'); void z.t.offsetWidth; z.t.classList.add('lang-gedrueckt');
+          }, LANG_MS);
+        }
       });
       block.addEventListener('pointermove', e => {
         if (!zug) return;
         if (!zug.zieht && Math.hypot(e.clientX - zug.x0, e.clientY - zug.y0) < 8) return;
         if (!zug.zieht) {
+          langStopp();
+          if (zug.lang) return;                         // nach dem langen Druecken nicht mehr ziehen
           zug.zieht = true;
           zug.t.classList.add('zieht');
           const gr = zug.vomBrett ? kachel : zug.w;
@@ -2630,12 +2680,14 @@ window.TafelEigen = (function () {
       });
       const loslassen = e => {
         if (!zug) return;
-        const {t, k, zieht, vomBrett} = zug;
+        langStopp();
+        const {t, k, zieht, vomBrett, lang} = zug;
         zug = null;
+        if (lang) return;                               // schon gegen den Uhrzeigersinn gedreht
         if (!zieht) {                                   // Antippen
           if (vomBrett) {
             if (gewaehlt >= 0) legen(gewaehlt, Number(t.parentNode.dataset.pos));
-            else drehen(k);
+            else drehen(k, e.shiftKey ? -1 : 1);
           } else { gewaehlt = gewaehlt === k ? -1 : k; zeichnen(); }
           return;
         }
@@ -2651,7 +2703,14 @@ window.TafelEigen = (function () {
         else zeichnen();
       };
       block.addEventListener('pointerup', loslassen);
-      block.addEventListener('pointercancel', loslassen);
+      block.addEventListener('pointercancel', () => {   // vom System abgebrochen: nichts tun, Teil zuruecksetzen
+        if (!zug) return;
+        langStopp();
+        const {t, zieht} = zug;
+        zug = null;
+        if (zieht) { t.classList.remove('zieht'); t.style.left = t.style.top = t.style.width = t.style.height = ''; zeichnen(); }
+      });
+      block.addEventListener('contextmenu', e => { if (e.target.closest('.ap-teil')) e.preventDefault(); });
       brett.addEventListener('click', e => {           // freies Feld antippen, nachdem ein Teil gewaehlt wurde
         const feld = e.target.closest('.ap-feld');
         if (feld && gewaehlt >= 0 && Z().lage[Number(feld.dataset.pos)] < 0) legen(gewaehlt, Number(feld.dataset.pos));
