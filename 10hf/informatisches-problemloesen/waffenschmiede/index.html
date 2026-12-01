@@ -1499,7 +1499,7 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 .folien-werkzeuge .folien-laser[aria-pressed=true] { background: #ef4444; color: #fff; position: relative; z-index: 3001;
   box-shadow: 0 0 0 2px #fecaca; }
 .laser-flaeche { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3000; cursor: none;
-  touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  touch-action: pan-x pan-y pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .laser-flaeche[hidden] { display: none; }
 /* Laser an: auch der Stift-Knopf liegt ueber der Laser-Flaeche -> direkt zum Stift umschalten */
 body.laser-an .stift-gruppe { z-index: 3001; }
@@ -1537,7 +1537,7 @@ body.laser-an .stift-gruppe { z-index: 3001; }
 .stift-flaeche { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
 /* Textmarker: unter der Schrift, multipliziert mit der Folie -> durchscheinend, Text bleibt dunkel, Farben mischen sich */
 .marker-flaeche { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 49; pointer-events: none; mix-blend-mode: multiply; }
-.stift-flaeche.aktiv { pointer-events: auto; cursor: crosshair; touch-action: pinch-zoom; -webkit-user-select: none; user-select: none;
+.stift-flaeche.aktiv { pointer-events: auto; cursor: crosshair; touch-action: pan-x pan-y pinch-zoom; -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none; }
 /* Hineingezoomt: Werkzeuge (Stift samt Leiste, Laser, Vollbild) schweben im sichtbaren Ausschnitt (Position/Massstab
    setzt folien.js), auch ueber der Laser-Flaeche */
@@ -2194,50 +2194,38 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     const r = flaeche.getBoundingClientRect();
     return {x: (e.clientX - r.left) * W / (r.width || 1), y: (e.clientY - r.top) * H / (r.height || 1)};
   };
-  // Zwei Finger zoomen/verschieben auch mit Laser an (touch-action: pinch-zoom, wie beim Stift); ein angefangener
-  // Finger-Strich verschwindet dann.
-  const finger = new Set();
-  let mehrfinger = false;
-  function verwerfen() {
-    if (strich) striche = striche.filter(s => s !== strich);
-    strich = null; punkt = null; starten();
-  }
-  const fingerWeg = e => { if (e.pointerType === 'touch') { finger.delete(e.pointerId); if (!finger.size) mehrfinger = false; } };
+  // Wie in Goodnotes: Nur Apple Pencil (pointerType "pen") und Maus zeigen. Finger zeigen nie, sie navigieren:
+  // ein oder zwei Finger verschieben, zwei Finger zoomen (touch-action: pan-x pan-y pinch-zoom, siehe CSS).
+  const zeigt = e => e.pointerType !== 'touch';
+  let stiftUnten = false;                                  // Pencil liegt auf (fuer Browser ohne Touch.touchType)
   flaeche.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'touch') {
-      finger.add(e.pointerId);
-      if (finger.size > 1) mehrfinger = true;
-      if (mehrfinger) { if (strich && strich.finger) verwerfen(); return; }
-    }
+    if (!zeigt(e)) return;                                 // Finger: Browser verschiebt/zoomt
     e.preventDefault();
+    if (e.pointerType === 'pen') stiftUnten = true;
     flaeche.setPointerCapture(e.pointerId);
-    punkt = pos(e); strich = {pkte: [punkt], finger: e.pointerType === 'touch'}; striche.push(strich); starten();
+    punkt = pos(e); strich = {pkte: [punkt]}; striche.push(strich); starten();
   });
   flaeche.addEventListener('pointermove', e => {
-    if (mehrfinger && e.pointerType === 'touch') return;
+    if (!zeigt(e)) return;
     const liste = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     if (strich) (liste.length ? liste : [e]).forEach(c => strich.pkte.push(pos(c)));
     punkt = pos(e); starten();
   });
   function absetzen(e) {
-    fingerWeg(e);
+    if (!zeigt(e)) return;
+    if (e.pointerType === 'pen') stiftUnten = false;
     if (strich) { letztesEnde = performance.now(); strich = null; }
-    if (e.pointerType !== 'mouse') punkt = null;   // Stift/Finger: Punkt verschwindet beim Absetzen
+    if (e.pointerType !== 'mouse') punkt = null;   // Pencil: Punkt verschwindet beim Absetzen
     starten();
   }
   flaeche.addEventListener('pointerup', absetzen);
-  flaeche.addEventListener('pointercancel', e => {          // Browser uebernimmt die Geste (Zoomen): Finger-Strich weg
-    if (e.pointerType === 'touch' && strich && strich.finger) { fingerWeg(e); verwerfen(); } else absetzen(e);
-  });
+  flaeche.addEventListener('pointercancel', absetzen);
   flaeche.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !strich) punkt = null; });
   flaeche.addEventListener('contextmenu', e => e.preventDefault());
-  // iPad/Safari: ein Finger verschiebt die Seite nicht (kein Scrollen, kein Zurueck-Wischen); zwei Finger zoomen.
-  // Pointer-Events kommen trotzdem.
-  const mitStift = e => [...e.changedTouches].some(t => t.touchType === 'stylus');
+  // Der Pencil loest nie eine Geste aus (Safari meldet ihn als Touch mit touchType "stylus"); Finger schon.
+  const mitStift = e => stiftUnten || [...e.changedTouches].some(t => t.touchType === 'stylus');
   flaeche.addEventListener('touchstart', e => { if (e.cancelable && mitStift(e)) e.preventDefault(); }, {passive: false});
-  flaeche.addEventListener('touchmove', e => {
-    if (e.cancelable && (e.touches.length === 1 && !mehrfinger || mitStift(e))) e.preventDefault();
-  }, {passive: false});
+  flaeche.addEventListener('touchmove', e => { if (e.cancelable && mitStift(e)) e.preventDefault(); }, {passive: false});
 
   knopf.addEventListener('click', () => schalten(!an));
   document.addEventListener('keydown', e => {
@@ -2450,39 +2438,27 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
       !s.pkte.some(([px, py]) => Math.hypot((px - x) * W, (py - y) * H) < r + s.breite * W / 2));
     if (seiten[window.TafelFolien.aktuell()].length !== vorher) malen();
   }
-  // Zoomen mit zwei Fingern bleibt auch mit Stift moeglich (touch-action: pinch-zoom, siehe CSS): Ein Finger oder der
-  // Apple Pencil schreibt; kommt ein zweiter Finger dazu oder bricht der Browser den Finger-Strich fuer die Geste ab,
-  // wird der angefangene Strich verworfen.
-  const finger = new Set();
-  let mehrfinger = false;
-  function verwerfen() {
-    if (!strich) return;
-    if (strich.radierer) seiten[window.TafelFolien.aktuell()] = strich.vorher;
-    else { seiten[window.TafelFolien.aktuell()] = verlauf().zurueck.pop() || []; verlaufKnoepfe(); }
-    strich = null; zeiger = null; malen();
-  }
-  const fingerWeg = e => { if (e.pointerType === 'touch') { finger.delete(e.pointerId); if (!finger.size) mehrfinger = false; } };
+  // Wie in Goodnotes: Nur Apple Pencil (pointerType "pen") und Maus schreiben, markieren und radieren. Finger schreiben
+  // nie, sie navigieren: ein oder zwei Finger verschieben, zwei Finger zoomen (touch-action: pan-x pan-y pinch-zoom).
+  const schreibt = e => e.pointerType !== 'touch';
+  let stiftUnten = false;                                  // Pencil liegt auf (fuer Browser ohne Touch.touchType)
   flaeche.addEventListener('pointerdown', e => {
-    if (!an || e.button > 0) return;
-    if (e.pointerType === 'touch') {
-      finger.add(e.pointerId);
-      if (finger.size > 1) mehrfinger = true;
-      if (mehrfinger) { if (strich && strich.finger) verwerfen(); return; }
-    }
+    if (!an || e.button > 0 || !schreibt(e)) return;      // Finger: Browser verschiebt/zoomt
     e.preventDefault();
+    if (e.pointerType === 'pen') stiftUnten = true;
     flaeche.setPointerCapture(e.pointerId);
     if (werkzeug === 'radierer') {          // ein Wischen = ein Schritt fuers Rueckgaengigmachen (siehe absetzen)
-      strich = {radierer: true, vorher: striche().slice(), finger: e.pointerType === 'touch'};
+      strich = {radierer: true, vorher: striche().slice()};
       zeiger = pos(e); radieren(e); malen(); return;
     }
     strich = werkzeug === 'marker' ? {farbe, marker: true, breite: DICKEN.marker[dicke.marker] / 1600, pkte: [pos(e)]}
       : {farbe, breite: DICKEN.stift[dicke.stift] / 1600, pkte: [pos(e)]};
-    if (e.pointerType === 'touch') strich.finger = true;
     merken(striche().slice());
     striche().push(strich);
     malen();
   });
   flaeche.addEventListener('pointermove', e => {
+    if (!schreibt(e)) return;
     if (an && werkzeug === 'radierer') { zeiger = pos(e); if (!strich) { malen(); return; } }
     if (!strich) return;
     const liste = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
@@ -2491,22 +2467,18 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     malen();
   });
   const absetzen = e => {
-    fingerWeg(e);
+    if (!schreibt(e)) return;
+    if (e.pointerType === 'pen') stiftUnten = false;
     if (strich && strich.radierer && strich.vorher.length !== striche().length) merken(strich.vorher);
     strich = null; if (e.pointerType !== 'mouse') { zeiger = null; malen(); } };
   flaeche.addEventListener('pointerup', absetzen);
-  flaeche.addEventListener('pointerleave', () => { if (!strich) { zeiger = null; malen(); } });
-  flaeche.addEventListener('pointercancel', e => {          // Browser uebernimmt die Geste (Zoomen): Finger-Strich weg
-    if (e.pointerType === 'touch' && strich && strich.finger) { fingerWeg(e); verwerfen(); } else absetzen(e);
-  });
+  flaeche.addEventListener('pointerleave', e => { if (schreibt(e) && !strich) { zeiger = null; malen(); } });
+  flaeche.addEventListener('pointercancel', absetzen);
   flaeche.addEventListener('contextmenu', e => { if (an) e.preventDefault(); });
-  // Touch: ein Finger darf die Seite nicht verschieben; zwei Finger zoomen/verschieben (Browser). Der Apple Pencil
-  // loest nie eine Geste aus.
-  const mitStift = e => [...e.changedTouches].some(t => t.touchType === 'stylus');
+  // Der Pencil loest nie eine Geste aus (Safari meldet ihn als Touch mit touchType "stylus"); Finger schon.
+  const mitStift = e => stiftUnten || [...e.changedTouches].some(t => t.touchType === 'stylus');
   flaeche.addEventListener('touchstart', e => { if (an && e.cancelable && mitStift(e)) e.preventDefault(); }, {passive: false});
-  flaeche.addEventListener('touchmove', e => {
-    if (an && e.cancelable && (e.touches.length === 1 && !mehrfinger || mitStift(e))) e.preventDefault();
-  }, {passive: false});
+  flaeche.addEventListener('touchmove', e => { if (an && e.cancelable && mitStift(e)) e.preventDefault(); }, {passive: false});
 
   // Hineingezoomt (Pinch-Zoom): Die Werkzeuge (Stift samt Leiste, Laser, Vollbild) schweben oben rechts im sichtbaren
   // Ausschnitt und behalten ihre normale Groesse, damit man Stift, Farbe, Radierer und Laser auch beim Zoomen erreicht.
