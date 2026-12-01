@@ -1509,23 +1509,26 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 .folie-video video { width: 100%; height: 100%; object-fit: contain; background: #000; border-radius: 6px; }
 .folie-video figcaption { flex: none; font-size: clamp(1rem, 1.6vw, 1.7rem); color: #4a5a63; }
 
-/* --- Stift: Knopf zwischen Laser und Vollbild; an = Knopf waechst nach unten zu einer Leiste mit Farben --- */
-.stift-gruppe { position: relative; display: flex; align-self: center; }
+/* --- Stift: erster Knopf oben rechts (vor Laser und Vollbild); an = die Leiste mit Farben, Dicken und Werkzeugen
+       klappt in der Kopfzeile nach links auf und nimmt den Platz der Reiter ein. Die Reiter bleiben unsichtbar im
+       Layout (Breite 0), damit die Kopfzeile ihre Hoehe behaelt und die Schrift auf der Folie nicht verrutscht. --- */
+.stift-gruppe { position: relative; display: flex; align-items: center; align-self: center; min-width: 0; }
+.folien-kopf.stift-an .folien-reiter { visibility: hidden; flex: 0 0 0; overflow: hidden; }
+.folien-kopf.stift-an .folien-werkzeuge { flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
 .folien-werkzeuge .folien-stift { position: relative; }
 .folien-werkzeuge .folien-stift::after { content: ""; position: absolute; right: .3rem; bottom: .3rem; width: .5rem; height: .5rem;
   border-radius: 50%; background: var(--farbe, #1b1f24); box-shadow: 0 0 0 1.5px #0f3d4a, 0 0 0 2.5px #d7e6ea; }
-.stift-gruppe.offen .folien-stift { background: #f7f8fa; color: #0f3d4a; border-radius: 8px 8px 0 0; z-index: 61; }
+.stift-gruppe.offen .folien-stift { background: #f7f8fa; color: #0f3d4a; border-radius: 0 8px 8px 0; }
 .stift-gruppe.offen .folien-stift:hover { background: #f7f8fa; color: #0f3d4a; }
-.stift-palette { position: absolute; top: 100%; left: 0; right: 0; z-index: 60; display: flex; flex-direction: column;
-  align-items: center; gap: .35rem; padding: .45rem 0 .55rem; background: #f7f8fa; border-radius: 0 0 10px 10px;
-  box-shadow: 0 10px 22px rgba(15, 61, 74, .28); }
+.stift-palette { display: flex; flex-direction: row; align-items: center; align-self: stretch; gap: .3rem; min-width: 0;
+  padding: 0 .4rem 0 .6rem; background: #f7f8fa; border-radius: 8px 0 0 8px; }
 .stift-palette[hidden] { display: none; }
-.stift-palette hr { width: 70%; border: 0; border-top: 1px solid #c9d4d8; margin: .15rem 0; }
-.folien-werkzeuge .stift-farbe { width: 1.7rem; height: 1.7rem; padding: 0; border-radius: 50%; background: var(--farbe);
+.stift-palette hr { align-self: center; width: 0; height: 1.3rem; border: 0; border-left: 1px solid #c9d4d8; margin: 0 .15rem; }
+.folien-werkzeuge .stift-farbe { flex: none; width: 1.35rem; height: 1.35rem; padding: 0; border-radius: 50%; background: var(--farbe);
   box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
 .folien-werkzeuge .stift-farbe:hover { background: var(--farbe); transform: scale(1.12); }
 .folien-werkzeuge .stift-farbe[aria-pressed=true] { box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 0 0 3px #f7f8fa, 0 0 0 5px #0f3d4a; }
-.folien-werkzeuge .stift-werkzeug { color: #0f3d4a; padding: .25rem; }
+.folien-werkzeuge .stift-werkzeug { flex: none; color: #0f3d4a; padding: .2rem; }
 .folien-werkzeuge .stift-werkzeug:hover { color: #0f3d4a; background: #e3ebee; }
 .folien-werkzeuge .stift-werkzeug[aria-pressed=true] { background: #0f3d4a; color: #fff; }
 .folien-werkzeuge .stift-werkzeug:disabled { opacity: .3; cursor: default; background: none; }
@@ -1537,9 +1540,8 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 /* Hineingezoomt: Stift-Knopf und Leiste schweben im sichtbaren Ausschnitt (Position/Massstab setzt folien.js) */
 .stift-gruppe.schwebt { position: fixed; z-index: 70; transform-origin: 0 0; background: #0f3d4a; border-radius: 10px;
   padding: .3rem; box-shadow: 0 6px 18px rgba(15, 61, 74, .35); }
-.stift-gruppe.schwebt .stift-palette { top: calc(100% - .3rem); }
 .stift-flaeche.aktiv.radiert { cursor: cell; }
-.folien-werkzeuge .stift-dicke { width: 1.9rem; height: 1.6rem; padding: 0; justify-content: center; border-radius: 6px; }
+.folien-werkzeuge .stift-dicke { flex: none; width: 1.8rem; height: 1.6rem; padding: 0; justify-content: center; border-radius: 6px; }
 .folien-werkzeuge .stift-dicke:hover { background: #e3ebee; }
 .stift-dicke span { width: var(--d); height: var(--d); border-radius: 50%; background: var(--farbe, #1b1f24);
   box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
@@ -1715,11 +1717,11 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
     <button type="button" role="tab" aria-controls="folie-12" data-folie="11" title="4b">4b</button>
   </nav>
   <div class="folien-werkzeuge">
-    <button type="button" class="folien-laser" title="Laserpointer (L)" aria-label="Laserpointer" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 9.5 4 20"/><path d="M16.8 11.8 6.3 22.3"/><path d="M14.5 9.5l2.3 2.3"/><path d="M4 20l2.3 2.3"/><path d="M19 2.5v2M21.5 5h-2M16.3 2.8l1.2 1.2M21.2 7.7 20 6.5"/></g><circle cx="18.3" cy="6.2" r="2.1" fill="#ef4444"/></svg></button>
     <div class="stift-gruppe">
-      <button type="button" class="folien-stift" title="Stift (S)" aria-label="Stift" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M16.5 3.5l4 4L8 20l-5 1 1-5z"/><path d="M14 6l4 4"/></g></svg></button>
       <div class="stift-palette" role="toolbar" aria-label="Stiftfarbe" hidden></div>
+      <button type="button" class="folien-stift" title="Stift (S)" aria-label="Stift" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M16.5 3.5l4 4L8 20l-5 1 1-5z"/><path d="M14 6l4 4"/></g></svg></button>
     </div>
+    <button type="button" class="folien-laser" title="Laserpointer (L)" aria-label="Laserpointer" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 9.5 4 20"/><path d="M16.8 11.8 6.3 22.3"/><path d="M14.5 9.5l2.3 2.3"/><path d="M4 20l2.3 2.3"/><path d="M19 2.5v2M21.5 5h-2M16.3 2.8l1.2 1.2M21.2 7.7 20 6.5"/></g><circle cx="18.3" cy="6.2" r="2.1" fill="#ef4444"/></svg></button>
     <button type="button" class="folien-vollbild" title="Vollbild (F)" aria-label="Vollbild">⛶</button>
   </div>
 </header>
@@ -2551,6 +2553,8 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     palette.hidden = !an;
     knopf.setAttribute('aria-pressed', String(an));
     knopf.closest('.stift-gruppe').classList.toggle('offen', an);
+    document.querySelector('.folien-kopf').classList.toggle('stift-an', an);   // Leiste ersetzt die Reiter
+    if (vv) schweben();
     if (an) groesse(); else malen();
   }
   window.TafelStift = {schalten, an: () => an, striche: () => striche().length, rueckgaengig, wiederholen,
