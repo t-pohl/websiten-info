@@ -1557,7 +1557,7 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
   calc(var(--kaestchen) * 1); line-height: calc(var(--kaestchen) * 2 - 2px); }
 
   </style>
-  <script type="application/json" id="tafelbild-quelle">{"titel": "SQL – Merkkarte II: ORDER BY, DISTINCT, Rechnen", "folien": [{"art": "sql", "reiter": "SQL", "datenbank": "musik", "tabellen": "datenbank_musik.json", "start": "SELECT *\nFROM song", "schritte": [{"teil": "ORDER BY:"}, {"kurz": "Titel", "impuls": "Alle Songtitel. In welcher Reihenfolge stehen sie?", "sql": "SELECT Titel\nFROM song"}, {"kurz": "A–Z", "impuls": "Die Titel sollen alphabetisch sortiert sein.", "sql": "SELECT Titel\nFROM song\nORDER BY Titel"}, {"kurz": "Top-Hits", "impuls": "Die erfolgreichsten Songs sollen ganz oben stehen.", "sql": "SELECT Titel, Streams_Mio\nFROM song\nORDER BY Streams_Mio DESC"}, {"kurz": "Künstler", "impuls": "Sortiert nach Künstler – und die Songs eines Künstlers alphabetisch.", "sql": "SELECT Kuenstler, Titel\nFROM song\nORDER BY Kuenstler, Titel"}, {"teil": "DISTINCT:"}, {"kurz": "Genres", "impuls": "Welche Genres gibt es? Fällt euch etwas auf?", "sql": "SELECT Genre\nFROM song"}, {"kurz": "DISTINCT", "impuls": "Jedes Genre soll nur einmal vorkommen.", "sql": "SELECT DISTINCT Genre\nFROM song"}, {"teil": "Rechnen:"}, {"kurz": "Streams", "impuls": "Wie viele Streams sind das genau – nicht in Millionen?", "sql": "SELECT Titel, Streams_Mio * 1000000\nFROM song"}, {"kurz": "AS", "impuls": "Die neue Spalte bekommt einen besseren Namen.", "sql": "SELECT Titel, Streams_Mio * 1000000 AS Streams\nFROM song"}]}]}</script>
+  <script type="application/json" id="tafelbild-quelle">{"titel": "SQL – Merkkarte II: ORDER BY, DISTINCT, Rechnen", "folien": [{"art": "sql", "reiter": "SQL", "datenbank": "musik", "tabellen": "datenbank_musik.json", "start": "SELECT *\nFROM song", "schritte": [{"teil": "ORDER BY:"}, {"kurz": "Titel", "impuls": "Alle Songtitel. In welcher Reihenfolge stehen sie?", "sql": "SELECT Titel\nFROM song"}, {"kurz": "A–Z", "impuls": "Die Titel sollen alphabetisch sortiert sein.", "sql": "SELECT Titel\nFROM song\nORDER BY Titel"}, {"kurz": "Top-Hits", "impuls": "Die erfolgreichsten Songs sollen ganz oben stehen.", "sql": "SELECT Titel, Streams_Mio\nFROM song\nORDER BY Streams_Mio DESC"}, {"kurz": "Künstler", "impuls": "Sortiert nach Künstler – und die Songs eines Künstlers alphabetisch.", "sql": "SELECT Kuenstler, Titel\nFROM song\nORDER BY Kuenstler, Titel"}, {"teil": "DISTINCT:"}, {"kurz": "Genres", "impuls": "Welche Genres gibt es? Fällt euch etwas auf?", "sql": "SELECT Genre\nFROM song"}, {"kurz": "DISTINCT", "impuls": "Jedes Genre soll nur einmal vorkommen.", "sql": "SELECT DISTINCT Genre\nFROM song"}, {"teil": "Rechnen:"}, {"kurz": "Streams", "impuls": "Wie viele Streams sind das genau – nicht in Millionen?", "sql": "SELECT Titel, Streams_Mio * 1000000\nFROM song"}, {"kurz": "AS", "impuls": "Die neue Spalte bekommt einen besseren Namen.", "sql": "SELECT Titel, Streams_Mio * 1000000 AS Streams\nFROM song"}]}, {"art": "eigen", "reiter": "1a", "skript": "ab_aufgabe.js", "stil": "ab_aufgabe.css", "test": "ab_aufgabe.test.js", "daten": {"nr": "1a", "ueberschrift": "Was kommt heraus?", "sprinter": false, "text": "Notiere das Ergebnis der Abfrage in der Tabelle. Beschreibt in einem Satz, was die Abfrage macht.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 2, "sql": "SELECT Titel, Jahr\nFROM song\nWHERE Genre = 'Rock'\nORDER BY Jahr DESC", "ergebnis": {"spalten": 2, "zeilen": 6}}}, {"art": "eigen", "reiter": "1b", "skript": "ab_aufgabe.js", "stil": "ab_aufgabe.css", "test": "ab_aufgabe.test.js", "daten": {"nr": "1b", "ueberschrift": "Was kommt heraus?", "sprinter": false, "text": "Notiere das Ergebnis der Abfrage in der Tabelle. Im Ergebnis steht „Pop“ mehrmals, obwohl **DISTINCT** in der Abfrage steht. Erklärt, warum.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 2, "sql": "SELECT DISTINCT Genre, Jahr\nFROM song\nWHERE Genre = 'Pop'", "ergebnis": {"spalten": 2, "zeilen": 6}}}, {"art": "eigen", "reiter": "1c", "skript": "ab_aufgabe.js", "stil": "ab_aufgabe.css", "test": "ab_aufgabe.test.js", "daten": {"nr": "1c", "ueberschrift": "Was kommt heraus?", "sprinter": false, "text": "Notiere das Ergebnis der Abfrage in der Tabelle. Beschreibt in einem Satz, was die Abfrage macht.", "tabellenname": "kuenstler", "tabelle": {"spalten": ["Name", "Stadt", "Land", "Mitglieder", "Debuet"], "zeilen": [["Lena Berg", "Hamburg", "Deutschland", 1, 2019], ["Nova", "Stockholm", "Schweden", 1, 2020], ["Die Funken", "Wien", "Österreich", 4, 2015], ["MC Kalle", "Kaiserslautern", "Deutschland", 1, 2021], ["Die Wellen", "Kiel", "Deutschland", 3, 2018], ["Luna Park", "Zürich", "Schweiz", 2, 2022]]}, "linien": 2, "sql": "SELECT Name, 2026 - Debuet AS Jahre\nFROM kuenstler\nWHERE Land = 'Deutschland'", "ergebnis": {"spalten": 2, "zeilen": 6}}}, {"art": "eigen", "reiter": "2a", "skript": "ab_aufgabe.js", "stil": "ab_aufgabe.css", "test": "ab_aufgabe.test.js", "daten": {"nr": "2a", "ueberschrift": "Selbst schreiben", "sprinter": false, "text": "Künstlername und Anzahl der Mitglieder aller Künstler. Die Künstler mit den meisten Mitgliedern stehen oben, bei gleicher Anzahl wird alphabetisch nach Name sortiert.", "tabellenname": "kuenstler", "tabelle": {"spalten": ["Name", "Stadt", "Land", "Mitglieder", "Debuet"], "zeilen": [["Lena Berg", "Hamburg", "Deutschland", 1, 2019], ["Nova", "Stockholm", "Schweden", 1, 2020], ["Die Funken", "Wien", "Österreich", 4, 2015], ["MC Kalle", "Kaiserslautern", "Deutschland", 1, 2021], ["Die Wellen", "Kiel", "Deutschland", 3, 2018], ["Luna Park", "Zürich", "Schweiz", 2, 2022]]}, "linien": 5}}, {"art": "eigen", "reiter": "2b", "skript": "ab_aufgabe.js", "stil": "ab_aufgabe.css", "test": "ab_aufgabe.test.js", "daten": {"nr": "2b", "ueberschrift": "Selbst schreiben", "sprinter": false, "text": "Alle Jahre, in denen Songs erschienen sind. Jedes Jahr soll nur einmal vorkommen, das neueste zuerst.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 5}}, {"art": "eigen", "reiter": "2c", "skript": "ab_aufgabe.js", "stil": "ab_aufgabe.css", "test": "ab_aufgabe.test.js", "daten": {"nr": "2c", "ueberschrift": "Selbst schreiben", "sprinter": false, "text": "Die Plattform zahlt pro Million Streams 3000 €. Gebt Titel und Einnahmen aller Rap-Songs aus, die Spalte soll **Einnahmen** heißen.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 5}}, {"art": "eigen", "reiter": "3a", "skript": "ab_aufgabe.js", "stil": "ab_aufgabe.css", "test": "ab_aufgabe.test.js", "daten": {"nr": "3a", "ueberschrift": "Der Primärschlüssel", "sprinter": false, "text": "Nennt zwei Attribute der Tabelle **song**, die sicher kein Primärschlüssel sein können. Belegt es mit Werten aus der Tabelle.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 5}}, {"art": "eigen", "reiter": "3b", "skript": "ab_aufgabe.js", "stil": "ab_aufgabe.css", "test": "ab_aufgabe.test.js", "daten": {"nr": "3b", "ueberschrift": "Der Primärschlüssel", "sprinter": false, "text": "Bisher kommt jeder Titel in **song** nur einmal vor. Nun veröffentlicht Nova auch einen Song „Sommernacht“. Erklärt, warum **Titel** jetzt kein Primärschlüssel mehr sein kann.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 5}}, {"art": "eigen", "reiter": "3c", "skript": "ab_aufgabe.js", "stil": "ab_aufgabe.css", "test": "ab_aufgabe.test.js", "daten": {"nr": "3c", "ueberschrift": "Der Primärschlüssel", "sprinter": false, "text": "Zwei Vorschläge für einen neuen Primärschlüssel: (1) **Titel + Kuenstler** oder (2) eine neue Spalte **SongID** (1, 2, 3, ...). Entscheidet euch und begründet mit den Eigenschaften eines guten Primärschlüssels.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 5}}, {"art": "eigen", "reiter": "4a", "skript": "ab_aufgabe.js", "stil": "ab_aufgabe.css", "test": "ab_aufgabe.test.js", "daten": {"nr": "4a", "ueberschrift": "", "sprinter": true, "text": "Gebt Titel und Alter (Spalte **Songalter**) aller Songs aus, die höchstens 3 Jahre alt sind. Die jüngsten Songs sollen zuerst ausgegeben werden.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 5}}, {"art": "eigen", "reiter": "4b", "skript": "ab_aufgabe.js", "stil": "ab_aufgabe.css", "test": "ab_aufgabe.test.js", "daten": {"nr": "4b", "ueberschrift": "", "sprinter": true, "text": "Wie viele Zeilen liefert **SELECT DISTINCT Land, Mitglieder FROM kuenstler**? Begründet, ohne alle Zeilen aufzuschreiben.", "tabellenname": "kuenstler", "tabelle": {"spalten": ["Name", "Stadt", "Land", "Mitglieder", "Debuet"], "zeilen": [["Lena Berg", "Hamburg", "Deutschland", 1, 2019], ["Nova", "Stockholm", "Schweden", 1, 2020], ["Die Funken", "Wien", "Österreich", 4, 2015], ["MC Kalle", "Kaiserslautern", "Deutschland", 1, 2021], ["Die Wellen", "Kiel", "Deutschland", 3, 2018], ["Luna Park", "Zürich", "Schweiz", 2, 2022]]}, "linien": 5}}]}</script>
   <style>
 /* ===== SQL-Folie (art "sql"): links Schema/Schritte/Eingabe, rechts das Ergebnis. Schrift waechst mit dem Fenster. ===== */
 .block-sql { --sql-blau: #1f5fa8; --sql-blau-hell: #e9f0fa; --sql-rot: #c0392b; --sql-rot-hell: #fbedeb;
@@ -1607,8 +1607,7 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 .sql-hilfe { color: var(--sql-leise); font-size: .9em; margin-top: .3em; }
 
 /* Schema */
-.sql-schema { display: flex; gap: 1.2em; flex-wrap: nowrap; align-items: flex-start; }
-.sql-schema.umbruch { flex-wrap: wrap; }
+.sql-schema { display: flex; gap: 1.5em; flex-wrap: wrap; }
 .sql-schema[hidden] { display: none; }
 .sql-schema-titel { margin-bottom: .25em; }
 .sql-schema-titel span { color: var(--sql-leise); font-size: .88em; }
@@ -1616,7 +1615,7 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
   border: 1px solid var(--sql-blau); border-radius: 6px; padding: .05em .5em; }
 .sql-tabname:hover { background: var(--sql-blau); color: #fff; }
 .sql-schema-tab { border-collapse: collapse; font-size: .95em; }
-.sql-schema-tab td { padding: .12em .55em .12em 0; white-space: nowrap; }
+.sql-schema-tab td { padding: .12em .7em .12em 0; }
 .sql-schema-tab td:last-child { color: var(--sql-leise); font-family: var(--sql-mono); font-size: .9em; }
 .sql-pk { margin-right: .25em; }
 
@@ -1647,11 +1646,63 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 @media (max-width: 800px) { .sql-wrap { grid-template-columns: 1fr; } }
 
   </style>
+  <style>
+/* AB-Besprechung Kl. 9, 01.12.2026 (Folie "eigen") – Farben wie die SQL-Folie */
+.block-ab { --ab-blau: #1f5fa8; --ab-blau-hell: #e9f0fa; --ab-linie: #d8d0c2; --ab-leise: #5e6a70; --ab-zebra: #f6f8f9;
+  --ab-gelb: #f59e0b; --ab-mono: Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+.ab-zeile { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 44fr 56fr; gap: 2vw; }
+.ab-links, .ab-rechts { min-width: 0; min-height: 0; overflow: hidden; }
+.ab-links { display: flex; flex-direction: column; }
+.ab-links-inhalt { flex: none; line-height: 1.35; }
+.ab-rechts { background: #fff; border: 1px solid var(--ab-linie); border-radius: 10px; padding: 1.2vh 1vw; box-sizing: border-box; }
+.ab-rechts-inhalt { width: max-content; }
+.ab-kopf { display: flex; align-items: baseline; gap: .5em; margin-bottom: .35em; }
+.ab-nr { font-weight: 800; font-size: 1.35em; color: #fff; background: var(--ab-blau); border-radius: 8px; padding: .02em .4em; }
+.ab-ueber { font-weight: 700; font-size: 1.1em; color: #0f3d4a; }
+.ab-sprinter { font-weight: 700; font-size: .8em; color: #7a4b00; background: #fff4cc; border: 1px solid var(--ab-gelb);
+  border-radius: 999px; padding: .05em .6em; }
+.ab-text { margin: 0 0 .5em; }
+.ab-sql-erg { display: flex; flex-direction: column; gap: .5em; }
+.ab-sql { margin: 0; font: .95em/1.45 var(--ab-mono); background: var(--ab-blau-hell); border-left: 4px solid var(--ab-blau);
+  border-radius: 0 8px 8px 0; padding: .4em .7em; white-space: pre; }
+.ab-kw { color: var(--ab-blau); }
+.ab-str { color: #a3401f; }
+.ab-erg-titel { font-style: italic; color: var(--ab-leise); font-size: .85em; margin-bottom: .15em; }
+.ab-leer { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.ab-leer th { height: 1.5em; border-bottom: 2px solid #1b1f24; }
+.ab-leer td { height: 1.55em; border-bottom: 1px solid var(--ab-linie); }
+.ab-leer th + th, .ab-leer td + td { border-left: 1px solid var(--ab-linie); }
+.ab-leer th:first-child, .ab-leer td:first-child { width: 62%; }
+/* Schreiblinien fuer den Stift: fuellen den Rest der linken Spalte */
+.ab-linien { flex: 1 1 0; min-height: 0; margin-top: 1vh;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent calc(7.5vh - 2px), #b9c3c9 calc(7.5vh - 2px), #b9c3c9 7.5vh); }
+.ab-linien[style*="--n:0"] { background: none; }
+.ab-tab-titel { color: var(--ab-leise); margin-bottom: .3em; }
+.ab-tab-titel b { color: var(--ab-blau); }
+.ab-tabelle { border-collapse: collapse; }
+.ab-tabelle th, .ab-tabelle td { padding: .2em .5em; text-align: left; white-space: nowrap; line-height: 1.3; }
+.ab-tabelle th { border-bottom: 2px solid #1b1f24; font-size: .85em; color: var(--ab-leise); }
+.ab-tabelle td { border-bottom: 1px solid var(--ab-linie); }
+.ab-tabelle tbody tr:nth-child(even) td { background: var(--ab-zebra); }
+.ab-tabelle .zahl { text-align: right; font-variant-numeric: tabular-nums; }
+
+  </style>
 </head>
 <body class="offline-buch folien-modus">
 <header class="folien-kopf">
   <nav class="folien-reiter" role="tablist" aria-label="Folien">
     <button type="button" role="tab" aria-controls="folie-1" data-folie="0" title="SQL">SQL</button>
+    <button type="button" role="tab" aria-controls="folie-2" data-folie="1" title="1a">1a</button>
+    <button type="button" role="tab" aria-controls="folie-3" data-folie="2" title="1b">1b</button>
+    <button type="button" role="tab" aria-controls="folie-4" data-folie="3" title="1c">1c</button>
+    <button type="button" role="tab" aria-controls="folie-5" data-folie="4" title="2a">2a</button>
+    <button type="button" role="tab" aria-controls="folie-6" data-folie="5" title="2b">2b</button>
+    <button type="button" role="tab" aria-controls="folie-7" data-folie="6" title="2c">2c</button>
+    <button type="button" role="tab" aria-controls="folie-8" data-folie="7" title="3a">3a</button>
+    <button type="button" role="tab" aria-controls="folie-9" data-folie="8" title="3b">3b</button>
+    <button type="button" role="tab" aria-controls="folie-10" data-folie="9" title="3c">3c</button>
+    <button type="button" role="tab" aria-controls="folie-11" data-folie="10" title="4a">4a</button>
+    <button type="button" role="tab" aria-controls="folie-12" data-folie="11" title="4b">4b</button>
   </nav>
   <div class="folien-werkzeuge">
     <button type="button" class="folien-laser" title="Laserpointer (L)" aria-label="Laserpointer" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 9.5 4 20"/><path d="M16.8 11.8 6.3 22.3"/><path d="M14.5 9.5l2.3 2.3"/><path d="M4 20l2.3 2.3"/><path d="M19 2.5v2M21.5 5h-2M16.3 2.8l1.2 1.2M21.2 7.7 20 6.5"/></g><circle cx="18.3" cy="6.2" r="2.1" fill="#ef4444"/></svg></button>
@@ -1722,16 +1773,6 @@ async (block, konfig) => {
   }
   // Schema: Klick auf jeden Tabellennamen gibt die ganze Tabelle aus
   block.querySelector('[data-sql="schema"]').click();
-  await warte(50);
-  {
-    const kaesten = [...block.querySelectorAll('.sql-schema > div')];
-    const box = block.querySelector('.sql-schema');
-    if (kaesten.length === 2) {
-      const [a, b] = kaesten.map(k => k.getBoundingClientRect());
-      erg.push(['Schema: zwei Tabellen nebeneinander', Math.abs(a.top - b.top) < 2 && b.left >= a.right, `${Math.round(a.top)}/${Math.round(b.top)}`]);
-    }
-    erg.push(['Schema ragt nicht aus seinem Kasten', box.scrollWidth <= box.clientWidth + 1, `${box.scrollWidth} > ${box.clientWidth}`]);
-  }
   for (const [name, t] of Object.entries(d.tabellen)) {
     block.querySelector(`.sql-tabname[data-tabelle="${name}"]`).click();
     await warte(80);
@@ -1757,6 +1798,259 @@ async (block, konfig) => {
               && getComputedStyle(box).overflowY === 'auto', `${tab.offsetHeight}/${box.clientHeight} ${tab.scrollWidth}/${box.clientWidth}`]);
   erg.push([`Ergebnisschrift lesbar (${Math.round(fs)} px)`, fs >= 16, '']);
   sql.neu();
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-2">
+  <div class="content-block block-eigen" data-eigen="ab_aufgabe">
+    <script type="application/json" class="eigen-konfig">{"daten": {"nr": "1a", "ueberschrift": "Was kommt heraus?", "sprinter": false, "text": "Notiere das Ergebnis der Abfrage in der Tabelle. Beschreibt in einem Satz, was die Abfrage macht.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 2, "sql": "SELECT Titel, Jahr\nFROM song\nWHERE Genre = 'Rock'\nORDER BY Jahr DESC", "ergebnis": {"spalten": 2, "zeilen": 6}}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der AB-Folien (tafelbild bau/test). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  await new Promise(r => setTimeout(r, 300));
+  const d = konfig.daten, erg = [];
+  const zeilen = block.querySelectorAll('.ab-tabelle tbody tr').length;
+  erg.push([`Tabelle ${d.tabellenname}: ${d.tabelle.zeilen.length} Zeilen`, zeilen === d.tabelle.zeilen.length, String(zeilen)]);
+  const r = block.querySelector('.ab-rechts'), ri = block.querySelector('.ab-rechts-inhalt');
+  const fs = parseFloat(ri.style.fontSize);
+  erg.push(['Tabelle passt ganz in die rechte Spalte, Schrift >= 14 px',
+            ri.getBoundingClientRect().right <= r.getBoundingClientRect().right - 1 && ri.getBoundingClientRect().bottom <= r.getBoundingClientRect().bottom - 1 && fs >= 14, fs.toFixed(1) + ' px']);
+  const l = block.querySelector('.ab-links'), li = block.querySelector('.ab-links-inhalt');
+  const lf = parseFloat(li.style.fontSize);
+  erg.push(['Aufgabe passt in die linke Spalte, Schrift >= 16 px', li.scrollWidth <= l.clientWidth + 1 && lf >= 16, lf.toFixed(1) + ' px']);
+  const lin = block.querySelector('.ab-linien').getBoundingClientRect().height;
+  erg.push(['Platz zum Schreiben', !d.linien || lin > 60, lin.toFixed(0) + ' px']);
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-3">
+  <div class="content-block block-eigen" data-eigen="ab_aufgabe">
+    <script type="application/json" class="eigen-konfig">{"daten": {"nr": "1b", "ueberschrift": "Was kommt heraus?", "sprinter": false, "text": "Notiere das Ergebnis der Abfrage in der Tabelle. Im Ergebnis steht „Pop“ mehrmals, obwohl **DISTINCT** in der Abfrage steht. Erklärt, warum.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 2, "sql": "SELECT DISTINCT Genre, Jahr\nFROM song\nWHERE Genre = 'Pop'", "ergebnis": {"spalten": 2, "zeilen": 6}}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der AB-Folien (tafelbild bau/test). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  await new Promise(r => setTimeout(r, 300));
+  const d = konfig.daten, erg = [];
+  const zeilen = block.querySelectorAll('.ab-tabelle tbody tr').length;
+  erg.push([`Tabelle ${d.tabellenname}: ${d.tabelle.zeilen.length} Zeilen`, zeilen === d.tabelle.zeilen.length, String(zeilen)]);
+  const r = block.querySelector('.ab-rechts'), ri = block.querySelector('.ab-rechts-inhalt');
+  const fs = parseFloat(ri.style.fontSize);
+  erg.push(['Tabelle passt ganz in die rechte Spalte, Schrift >= 14 px',
+            ri.getBoundingClientRect().right <= r.getBoundingClientRect().right - 1 && ri.getBoundingClientRect().bottom <= r.getBoundingClientRect().bottom - 1 && fs >= 14, fs.toFixed(1) + ' px']);
+  const l = block.querySelector('.ab-links'), li = block.querySelector('.ab-links-inhalt');
+  const lf = parseFloat(li.style.fontSize);
+  erg.push(['Aufgabe passt in die linke Spalte, Schrift >= 16 px', li.scrollWidth <= l.clientWidth + 1 && lf >= 16, lf.toFixed(1) + ' px']);
+  const lin = block.querySelector('.ab-linien').getBoundingClientRect().height;
+  erg.push(['Platz zum Schreiben', !d.linien || lin > 60, lin.toFixed(0) + ' px']);
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-4">
+  <div class="content-block block-eigen" data-eigen="ab_aufgabe">
+    <script type="application/json" class="eigen-konfig">{"daten": {"nr": "1c", "ueberschrift": "Was kommt heraus?", "sprinter": false, "text": "Notiere das Ergebnis der Abfrage in der Tabelle. Beschreibt in einem Satz, was die Abfrage macht.", "tabellenname": "kuenstler", "tabelle": {"spalten": ["Name", "Stadt", "Land", "Mitglieder", "Debuet"], "zeilen": [["Lena Berg", "Hamburg", "Deutschland", 1, 2019], ["Nova", "Stockholm", "Schweden", 1, 2020], ["Die Funken", "Wien", "Österreich", 4, 2015], ["MC Kalle", "Kaiserslautern", "Deutschland", 1, 2021], ["Die Wellen", "Kiel", "Deutschland", 3, 2018], ["Luna Park", "Zürich", "Schweiz", 2, 2022]]}, "linien": 2, "sql": "SELECT Name, 2026 - Debuet AS Jahre\nFROM kuenstler\nWHERE Land = 'Deutschland'", "ergebnis": {"spalten": 2, "zeilen": 6}}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der AB-Folien (tafelbild bau/test). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  await new Promise(r => setTimeout(r, 300));
+  const d = konfig.daten, erg = [];
+  const zeilen = block.querySelectorAll('.ab-tabelle tbody tr').length;
+  erg.push([`Tabelle ${d.tabellenname}: ${d.tabelle.zeilen.length} Zeilen`, zeilen === d.tabelle.zeilen.length, String(zeilen)]);
+  const r = block.querySelector('.ab-rechts'), ri = block.querySelector('.ab-rechts-inhalt');
+  const fs = parseFloat(ri.style.fontSize);
+  erg.push(['Tabelle passt ganz in die rechte Spalte, Schrift >= 14 px',
+            ri.getBoundingClientRect().right <= r.getBoundingClientRect().right - 1 && ri.getBoundingClientRect().bottom <= r.getBoundingClientRect().bottom - 1 && fs >= 14, fs.toFixed(1) + ' px']);
+  const l = block.querySelector('.ab-links'), li = block.querySelector('.ab-links-inhalt');
+  const lf = parseFloat(li.style.fontSize);
+  erg.push(['Aufgabe passt in die linke Spalte, Schrift >= 16 px', li.scrollWidth <= l.clientWidth + 1 && lf >= 16, lf.toFixed(1) + ' px']);
+  const lin = block.querySelector('.ab-linien').getBoundingClientRect().height;
+  erg.push(['Platz zum Schreiben', !d.linien || lin > 60, lin.toFixed(0) + ' px']);
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-5">
+  <div class="content-block block-eigen" data-eigen="ab_aufgabe">
+    <script type="application/json" class="eigen-konfig">{"daten": {"nr": "2a", "ueberschrift": "Selbst schreiben", "sprinter": false, "text": "Künstlername und Anzahl der Mitglieder aller Künstler. Die Künstler mit den meisten Mitgliedern stehen oben, bei gleicher Anzahl wird alphabetisch nach Name sortiert.", "tabellenname": "kuenstler", "tabelle": {"spalten": ["Name", "Stadt", "Land", "Mitglieder", "Debuet"], "zeilen": [["Lena Berg", "Hamburg", "Deutschland", 1, 2019], ["Nova", "Stockholm", "Schweden", 1, 2020], ["Die Funken", "Wien", "Österreich", 4, 2015], ["MC Kalle", "Kaiserslautern", "Deutschland", 1, 2021], ["Die Wellen", "Kiel", "Deutschland", 3, 2018], ["Luna Park", "Zürich", "Schweiz", 2, 2022]]}, "linien": 5}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der AB-Folien (tafelbild bau/test). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  await new Promise(r => setTimeout(r, 300));
+  const d = konfig.daten, erg = [];
+  const zeilen = block.querySelectorAll('.ab-tabelle tbody tr').length;
+  erg.push([`Tabelle ${d.tabellenname}: ${d.tabelle.zeilen.length} Zeilen`, zeilen === d.tabelle.zeilen.length, String(zeilen)]);
+  const r = block.querySelector('.ab-rechts'), ri = block.querySelector('.ab-rechts-inhalt');
+  const fs = parseFloat(ri.style.fontSize);
+  erg.push(['Tabelle passt ganz in die rechte Spalte, Schrift >= 14 px',
+            ri.getBoundingClientRect().right <= r.getBoundingClientRect().right - 1 && ri.getBoundingClientRect().bottom <= r.getBoundingClientRect().bottom - 1 && fs >= 14, fs.toFixed(1) + ' px']);
+  const l = block.querySelector('.ab-links'), li = block.querySelector('.ab-links-inhalt');
+  const lf = parseFloat(li.style.fontSize);
+  erg.push(['Aufgabe passt in die linke Spalte, Schrift >= 16 px', li.scrollWidth <= l.clientWidth + 1 && lf >= 16, lf.toFixed(1) + ' px']);
+  const lin = block.querySelector('.ab-linien').getBoundingClientRect().height;
+  erg.push(['Platz zum Schreiben', !d.linien || lin > 60, lin.toFixed(0) + ' px']);
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-6">
+  <div class="content-block block-eigen" data-eigen="ab_aufgabe">
+    <script type="application/json" class="eigen-konfig">{"daten": {"nr": "2b", "ueberschrift": "Selbst schreiben", "sprinter": false, "text": "Alle Jahre, in denen Songs erschienen sind. Jedes Jahr soll nur einmal vorkommen, das neueste zuerst.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 5}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der AB-Folien (tafelbild bau/test). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  await new Promise(r => setTimeout(r, 300));
+  const d = konfig.daten, erg = [];
+  const zeilen = block.querySelectorAll('.ab-tabelle tbody tr').length;
+  erg.push([`Tabelle ${d.tabellenname}: ${d.tabelle.zeilen.length} Zeilen`, zeilen === d.tabelle.zeilen.length, String(zeilen)]);
+  const r = block.querySelector('.ab-rechts'), ri = block.querySelector('.ab-rechts-inhalt');
+  const fs = parseFloat(ri.style.fontSize);
+  erg.push(['Tabelle passt ganz in die rechte Spalte, Schrift >= 14 px',
+            ri.getBoundingClientRect().right <= r.getBoundingClientRect().right - 1 && ri.getBoundingClientRect().bottom <= r.getBoundingClientRect().bottom - 1 && fs >= 14, fs.toFixed(1) + ' px']);
+  const l = block.querySelector('.ab-links'), li = block.querySelector('.ab-links-inhalt');
+  const lf = parseFloat(li.style.fontSize);
+  erg.push(['Aufgabe passt in die linke Spalte, Schrift >= 16 px', li.scrollWidth <= l.clientWidth + 1 && lf >= 16, lf.toFixed(1) + ' px']);
+  const lin = block.querySelector('.ab-linien').getBoundingClientRect().height;
+  erg.push(['Platz zum Schreiben', !d.linien || lin > 60, lin.toFixed(0) + ' px']);
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-7">
+  <div class="content-block block-eigen" data-eigen="ab_aufgabe">
+    <script type="application/json" class="eigen-konfig">{"daten": {"nr": "2c", "ueberschrift": "Selbst schreiben", "sprinter": false, "text": "Die Plattform zahlt pro Million Streams 3000 €. Gebt Titel und Einnahmen aller Rap-Songs aus, die Spalte soll **Einnahmen** heißen.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 5}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der AB-Folien (tafelbild bau/test). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  await new Promise(r => setTimeout(r, 300));
+  const d = konfig.daten, erg = [];
+  const zeilen = block.querySelectorAll('.ab-tabelle tbody tr').length;
+  erg.push([`Tabelle ${d.tabellenname}: ${d.tabelle.zeilen.length} Zeilen`, zeilen === d.tabelle.zeilen.length, String(zeilen)]);
+  const r = block.querySelector('.ab-rechts'), ri = block.querySelector('.ab-rechts-inhalt');
+  const fs = parseFloat(ri.style.fontSize);
+  erg.push(['Tabelle passt ganz in die rechte Spalte, Schrift >= 14 px',
+            ri.getBoundingClientRect().right <= r.getBoundingClientRect().right - 1 && ri.getBoundingClientRect().bottom <= r.getBoundingClientRect().bottom - 1 && fs >= 14, fs.toFixed(1) + ' px']);
+  const l = block.querySelector('.ab-links'), li = block.querySelector('.ab-links-inhalt');
+  const lf = parseFloat(li.style.fontSize);
+  erg.push(['Aufgabe passt in die linke Spalte, Schrift >= 16 px', li.scrollWidth <= l.clientWidth + 1 && lf >= 16, lf.toFixed(1) + ' px']);
+  const lin = block.querySelector('.ab-linien').getBoundingClientRect().height;
+  erg.push(['Platz zum Schreiben', !d.linien || lin > 60, lin.toFixed(0) + ' px']);
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-8">
+  <div class="content-block block-eigen" data-eigen="ab_aufgabe">
+    <script type="application/json" class="eigen-konfig">{"daten": {"nr": "3a", "ueberschrift": "Der Primärschlüssel", "sprinter": false, "text": "Nennt zwei Attribute der Tabelle **song**, die sicher kein Primärschlüssel sein können. Belegt es mit Werten aus der Tabelle.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 5}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der AB-Folien (tafelbild bau/test). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  await new Promise(r => setTimeout(r, 300));
+  const d = konfig.daten, erg = [];
+  const zeilen = block.querySelectorAll('.ab-tabelle tbody tr').length;
+  erg.push([`Tabelle ${d.tabellenname}: ${d.tabelle.zeilen.length} Zeilen`, zeilen === d.tabelle.zeilen.length, String(zeilen)]);
+  const r = block.querySelector('.ab-rechts'), ri = block.querySelector('.ab-rechts-inhalt');
+  const fs = parseFloat(ri.style.fontSize);
+  erg.push(['Tabelle passt ganz in die rechte Spalte, Schrift >= 14 px',
+            ri.getBoundingClientRect().right <= r.getBoundingClientRect().right - 1 && ri.getBoundingClientRect().bottom <= r.getBoundingClientRect().bottom - 1 && fs >= 14, fs.toFixed(1) + ' px']);
+  const l = block.querySelector('.ab-links'), li = block.querySelector('.ab-links-inhalt');
+  const lf = parseFloat(li.style.fontSize);
+  erg.push(['Aufgabe passt in die linke Spalte, Schrift >= 16 px', li.scrollWidth <= l.clientWidth + 1 && lf >= 16, lf.toFixed(1) + ' px']);
+  const lin = block.querySelector('.ab-linien').getBoundingClientRect().height;
+  erg.push(['Platz zum Schreiben', !d.linien || lin > 60, lin.toFixed(0) + ' px']);
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-9">
+  <div class="content-block block-eigen" data-eigen="ab_aufgabe">
+    <script type="application/json" class="eigen-konfig">{"daten": {"nr": "3b", "ueberschrift": "Der Primärschlüssel", "sprinter": false, "text": "Bisher kommt jeder Titel in **song** nur einmal vor. Nun veröffentlicht Nova auch einen Song „Sommernacht“. Erklärt, warum **Titel** jetzt kein Primärschlüssel mehr sein kann.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 5}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der AB-Folien (tafelbild bau/test). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  await new Promise(r => setTimeout(r, 300));
+  const d = konfig.daten, erg = [];
+  const zeilen = block.querySelectorAll('.ab-tabelle tbody tr').length;
+  erg.push([`Tabelle ${d.tabellenname}: ${d.tabelle.zeilen.length} Zeilen`, zeilen === d.tabelle.zeilen.length, String(zeilen)]);
+  const r = block.querySelector('.ab-rechts'), ri = block.querySelector('.ab-rechts-inhalt');
+  const fs = parseFloat(ri.style.fontSize);
+  erg.push(['Tabelle passt ganz in die rechte Spalte, Schrift >= 14 px',
+            ri.getBoundingClientRect().right <= r.getBoundingClientRect().right - 1 && ri.getBoundingClientRect().bottom <= r.getBoundingClientRect().bottom - 1 && fs >= 14, fs.toFixed(1) + ' px']);
+  const l = block.querySelector('.ab-links'), li = block.querySelector('.ab-links-inhalt');
+  const lf = parseFloat(li.style.fontSize);
+  erg.push(['Aufgabe passt in die linke Spalte, Schrift >= 16 px', li.scrollWidth <= l.clientWidth + 1 && lf >= 16, lf.toFixed(1) + ' px']);
+  const lin = block.querySelector('.ab-linien').getBoundingClientRect().height;
+  erg.push(['Platz zum Schreiben', !d.linien || lin > 60, lin.toFixed(0) + ' px']);
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-10">
+  <div class="content-block block-eigen" data-eigen="ab_aufgabe">
+    <script type="application/json" class="eigen-konfig">{"daten": {"nr": "3c", "ueberschrift": "Der Primärschlüssel", "sprinter": false, "text": "Zwei Vorschläge für einen neuen Primärschlüssel: (1) **Titel + Kuenstler** oder (2) eine neue Spalte **SongID** (1, 2, 3, ...). Entscheidet euch und begründet mit den Eigenschaften eines guten Primärschlüssels.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 5}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der AB-Folien (tafelbild bau/test). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  await new Promise(r => setTimeout(r, 300));
+  const d = konfig.daten, erg = [];
+  const zeilen = block.querySelectorAll('.ab-tabelle tbody tr').length;
+  erg.push([`Tabelle ${d.tabellenname}: ${d.tabelle.zeilen.length} Zeilen`, zeilen === d.tabelle.zeilen.length, String(zeilen)]);
+  const r = block.querySelector('.ab-rechts'), ri = block.querySelector('.ab-rechts-inhalt');
+  const fs = parseFloat(ri.style.fontSize);
+  erg.push(['Tabelle passt ganz in die rechte Spalte, Schrift >= 14 px',
+            ri.getBoundingClientRect().right <= r.getBoundingClientRect().right - 1 && ri.getBoundingClientRect().bottom <= r.getBoundingClientRect().bottom - 1 && fs >= 14, fs.toFixed(1) + ' px']);
+  const l = block.querySelector('.ab-links'), li = block.querySelector('.ab-links-inhalt');
+  const lf = parseFloat(li.style.fontSize);
+  erg.push(['Aufgabe passt in die linke Spalte, Schrift >= 16 px', li.scrollWidth <= l.clientWidth + 1 && lf >= 16, lf.toFixed(1) + ' px']);
+  const lin = block.querySelector('.ab-linien').getBoundingClientRect().height;
+  erg.push(['Platz zum Schreiben', !d.linien || lin > 60, lin.toFixed(0) + ' px']);
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-11">
+  <div class="content-block block-eigen" data-eigen="ab_aufgabe">
+    <script type="application/json" class="eigen-konfig">{"daten": {"nr": "4a", "ueberschrift": "", "sprinter": true, "text": "Gebt Titel und Alter (Spalte **Songalter**) aller Songs aus, die höchstens 3 Jahre alt sind. Die jüngsten Songs sollen zuerst ausgegeben werden.", "tabellenname": "song", "tabelle": {"spalten": ["Titel", "Kuenstler", "Genre", "Jahr", "Streams_Mio"], "zeilen": [["Sommernacht", "Lena Berg", "Pop", 2023, 8.5], ["Golden Hour", "Nova", "Pop", 2024, 10.5], ["Neonlichter", "Die Funken", "Rock", 2021, 4.0], ["Mitternachtsblues", "Die Funken", "Rock", 2024, 3.0], ["Pausenhof", "MC Kalle", "Rap", 2024, 9.5], ["Silver Sky", "Nova", "Pop", 2022, 6.0], ["Taschengeld", "MC Kalle", "Rap", 2021, 7.0], ["Sonnenbrand", "Lena Berg", "Pop", 2024, 4.5], ["Lauter als laut", "Die Funken", "Rock", 2022, 2.5], ["Kopfkino", "MC Kalle", "Rap", 2023, 11.0]], "dezimal": ["Streams_Mio"]}, "linien": 5}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der AB-Folien (tafelbild bau/test). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  await new Promise(r => setTimeout(r, 300));
+  const d = konfig.daten, erg = [];
+  const zeilen = block.querySelectorAll('.ab-tabelle tbody tr').length;
+  erg.push([`Tabelle ${d.tabellenname}: ${d.tabelle.zeilen.length} Zeilen`, zeilen === d.tabelle.zeilen.length, String(zeilen)]);
+  const r = block.querySelector('.ab-rechts'), ri = block.querySelector('.ab-rechts-inhalt');
+  const fs = parseFloat(ri.style.fontSize);
+  erg.push(['Tabelle passt ganz in die rechte Spalte, Schrift >= 14 px',
+            ri.getBoundingClientRect().right <= r.getBoundingClientRect().right - 1 && ri.getBoundingClientRect().bottom <= r.getBoundingClientRect().bottom - 1 && fs >= 14, fs.toFixed(1) + ' px']);
+  const l = block.querySelector('.ab-links'), li = block.querySelector('.ab-links-inhalt');
+  const lf = parseFloat(li.style.fontSize);
+  erg.push(['Aufgabe passt in die linke Spalte, Schrift >= 16 px', li.scrollWidth <= l.clientWidth + 1 && lf >= 16, lf.toFixed(1) + ' px']);
+  const lin = block.querySelector('.ab-linien').getBoundingClientRect().height;
+  erg.push(['Platz zum Schreiben', !d.linien || lin > 60, lin.toFixed(0) + ' px']);
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-12">
+  <div class="content-block block-eigen" data-eigen="ab_aufgabe">
+    <script type="application/json" class="eigen-konfig">{"daten": {"nr": "4b", "ueberschrift": "", "sprinter": true, "text": "Wie viele Zeilen liefert **SELECT DISTINCT Land, Mitglieder FROM kuenstler**? Begründet, ohne alle Zeilen aufzuschreiben.", "tabellenname": "kuenstler", "tabelle": {"spalten": ["Name", "Stadt", "Land", "Mitglieder", "Debuet"], "zeilen": [["Lena Berg", "Hamburg", "Deutschland", 1, 2019], ["Nova", "Stockholm", "Schweden", 1, 2020], ["Die Funken", "Wien", "Österreich", 4, 2015], ["MC Kalle", "Kaiserslautern", "Deutschland", 1, 2021], ["Die Wellen", "Kiel", "Deutschland", 3, 2018], ["Luna Park", "Zürich", "Schweiz", 2, 2022]]}, "linien": 5}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der AB-Folien (tafelbild bau/test). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  await new Promise(r => setTimeout(r, 300));
+  const d = konfig.daten, erg = [];
+  const zeilen = block.querySelectorAll('.ab-tabelle tbody tr').length;
+  erg.push([`Tabelle ${d.tabellenname}: ${d.tabelle.zeilen.length} Zeilen`, zeilen === d.tabelle.zeilen.length, String(zeilen)]);
+  const r = block.querySelector('.ab-rechts'), ri = block.querySelector('.ab-rechts-inhalt');
+  const fs = parseFloat(ri.style.fontSize);
+  erg.push(['Tabelle passt ganz in die rechte Spalte, Schrift >= 14 px',
+            ri.getBoundingClientRect().right <= r.getBoundingClientRect().right - 1 && ri.getBoundingClientRect().bottom <= r.getBoundingClientRect().bottom - 1 && fs >= 14, fs.toFixed(1) + ' px']);
+  const l = block.querySelector('.ab-links'), li = block.querySelector('.ab-links-inhalt');
+  const lf = parseFloat(li.style.fontSize);
+  erg.push(['Aufgabe passt in die linke Spalte, Schrift >= 16 px', li.scrollWidth <= l.clientWidth + 1 && lf >= 16, lf.toFixed(1) + ' px']);
+  const lin = block.querySelector('.ab-linien').getBoundingClientRect().height;
+  erg.push(['Platz zum Schreiben', !d.linien || lin > 60, lin.toFixed(0) + ' px']);
   return erg;
 }
 </script>
@@ -2907,35 +3201,10 @@ window.TafelEigen.registrieren('sql', (block, konfig) => {
     wegKnopf.textContent = rechenweg ? 'Rechenweg ausblenden' : 'Rechenweg zeigen';
     if (letztesErgebnis) zeichneTabelle(letztesErgebnis, false, true);
   });
-  // Schema: Tabellen nebeneinander; passt es nicht (z. B. iPad), Schrift verkleinern (bis 70 %), erst dann umbrechen
-  function schemaAnpassen() {
-    if (schemaBox.hidden || !schemaBox.clientWidth) return;
-    schemaBox.style.fontSize = ''; schemaBox.classList.remove('umbruch');
-    const kinder = [...schemaBox.children];
-    if (kinder.length < 2) return;
-    const cs = getComputedStyle(schemaBox);
-    const platz = schemaBox.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const breite = () => kinder[kinder.length - 1].getBoundingClientRect().right - kinder[0].getBoundingClientRect().left;
-    const b = breite();
-    if (b <= platz) return;
-    const faktor = (platz - 2) / b;
-    if (faktor >= 0.7) {
-      schemaBox.style.fontSize = faktor + 'em';
-      if (breite() <= platz) return;
-      schemaBox.style.fontSize = (faktor * 0.95) + 'em';
-      if (breite() <= platz) return;
-    }
-    schemaBox.style.fontSize = ''; schemaBox.classList.add('umbruch');
-  }
-  let schemaBreite = 0;
-  new ResizeObserver(() => {
-    if (schemaBox.clientWidth !== schemaBreite) { schemaBreite = schemaBox.clientWidth; schemaAnpassen(); }
-  }).observe(schemaBox);
   schemaKnopf.addEventListener('click', () => {
     const zeigen = schemaBox.hidden;
     schemaBox.hidden = !zeigen;
     schemaKnopf.setAttribute('aria-expanded', String(zeigen));
-    schemaAnpassen();
   });
   ui.querySelectorAll('.sql-tabname').forEach(b => b.addEventListener('click', () => {
     setze(`SELECT *\nFROM ${b.dataset.tabelle}`);
@@ -2959,7 +3228,6 @@ window.TafelEigen.registrieren('sql', (block, konfig) => {
   // Folie wird sichtbar: Feldhoehe und Schrift neu berechnen (versteckte Folien haben keine Masse)
   document.addEventListener('tafel-folie', () => requestAnimationFrame(() => {
     groesseAnpassen();
-    schemaAnpassen();
     if (letztesErgebnis) passeSchriftAn(TABELLEN[letztesErgebnis.tabelle].zeilen.length);
   }));
 
@@ -2969,6 +3237,75 @@ window.TafelEigen.registrieren('sql', (block, konfig) => {
   ausfuehren();
 });
 }());
+
+</script>
+<script>
+/* AB-Besprechung fuer das Tafelbild Kl. 9, 01.12.2026 (Folie "eigen", eingebunden von tafelbild).
+   Links die Teilaufgabe (Text, ggf. SQL-Abfrage, leere Ergebnistabelle, Schreiblinien fuer den Stift),
+   rechts die zugrunde liegende Tabelle der Datenbank musik. Die Schrift beider Seiten waechst,
+   bis die Spalte gefuellt ist. */
+(function () {
+  'use strict';
+  const WOERTER = ['SELECT', 'DISTINCT', 'FROM', 'WHERE', 'ORDER', 'BY', 'DESC', 'ASC', 'AS', 'AND', 'OR', 'NOT'];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fett = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const sqlHtml = s => esc(s).split('\n').map(z =>
+    z.replace(/'[^']*'|\b[A-Za-z]+\b/g, w => w.startsWith("'") ? `<span class="ab-str">${w}</span>`
+      : WOERTER.includes(w) ? `<b class="ab-kw">${w}</b>` : w)).join('<br>');
+  const zahl = (v, dez) => typeof v === 'number' ? (dez ? v.toFixed(1) : String(v)) : null;
+
+  // groesste Schrift (px), bei der inhalt nicht ueber box hinausragt
+  function einpassen(box, inhalt, min, max) {
+    let lo = min, hi = max;
+    for (let i = 0; i < 12; i++) {
+      const mid = (lo + hi) / 2;
+      inhalt.style.fontSize = mid + 'px';
+      if (inhalt.scrollWidth <= box.w && inhalt.scrollHeight <= box.h) lo = mid; else hi = mid;
+    }
+    inhalt.style.fontSize = lo + 'px';
+  }
+
+  TafelEigen.registrieren('ab_aufgabe', (block, konfig) => {
+    const d = konfig.daten, t = d.tabelle;
+    block.classList.add('block-ab');
+    const dez = new Set(t.dezimal || []);
+    const spaltenZahl = t.spalten.map((s, i) => t.zeilen.every(z => typeof z[i] === 'number'));
+    const kopf = t.spalten.map((s, i) => `<th class="${spaltenZahl[i] ? 'zahl' : ''}">${esc(s)}</th>`).join('');
+    const koerper = t.zeilen.map(z => '<tr>' + z.map((v, i) =>
+      `<td class="${spaltenZahl[i] ? 'zahl' : ''}">${esc(zahl(v, dez.has(t.spalten[i])) ?? v)}</td>`).join('') + '</tr>').join('');
+    const erg = d.ergebnis ? `<div class="ab-erg-titel">Ergebnis:</div><table class="ab-leer"><thead><tr>${'<th></th>'.repeat(d.ergebnis.spalten)}</tr></thead>`
+      + `<tbody>${('<tr>' + '<td></td>'.repeat(d.ergebnis.spalten) + '</tr>').repeat(d.ergebnis.zeilen)}</tbody></table>` : '';
+    const sprinter = d.sprinter ? '<span class="ab-sprinter">Sprinter</span>' : '';
+    block.insertAdjacentHTML('beforeend', `
+      <div class="ab-zeile">
+        <section class="ab-links"><div class="ab-links-inhalt">
+          <div class="ab-kopf">${sprinter}<span class="ab-nr">${esc(d.nr)}</span><span class="ab-ueber">${esc(d.ueberschrift || '')}</span></div>
+          <p class="ab-text">${fett(d.text)}</p>
+          ${d.sql ? `<div class="ab-sql-erg"><pre class="ab-sql">${sqlHtml(d.sql)}</pre><div class="ab-erg">${erg}</div></div>` : ''}
+        </div><div class="ab-linien" style="--n:${d.linien || 0}"></div></section>
+        <section class="ab-rechts"><div class="ab-rechts-inhalt">
+          <div class="ab-tab-titel">Tabelle <b>${esc(d.tabellenname)}</b></div>
+          <table class="ab-tabelle"><thead><tr>${kopf}</tr></thead><tbody>${koerper}</tbody></table>
+        </div></section>
+      </div>`);
+    const links = block.querySelector('.ab-links'), linksInhalt = block.querySelector('.ab-links-inhalt');
+    const linien = block.querySelector('.ab-linien');
+    const rechts = block.querySelector('.ab-rechts'), rechtsInhalt = block.querySelector('.ab-rechts-inhalt');
+    function passen() {
+      if (!block.offsetWidth) return;
+      const cs = getComputedStyle(rechts);
+      const innen = el => ({ w: el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 1,
+                             h: el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 1 });
+      einpassen(innen(rechts), rechtsInhalt, 10, 44);
+      // links: Text so gross wie moeglich, aber fuer die Schreiblinien bleibt Platz
+      const n = d.linien || 0;
+      const box = { w: links.clientWidth, h: links.clientHeight * (n ? (d.sql ? .82 : .45) : 1) };
+      einpassen(box, linksInhalt, 12, Math.max(16, window.innerWidth * .021));
+    }
+    new ResizeObserver(passen).observe(block);
+    requestAnimationFrame(passen);
+  });
+})();
 
 </script>
 <script>window.TafelEigen.starten();</script>
