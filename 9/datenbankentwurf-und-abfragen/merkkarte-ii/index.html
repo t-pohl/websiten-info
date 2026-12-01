@@ -1499,7 +1499,7 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 .folien-werkzeuge .folien-laser[aria-pressed=true] { background: #ef4444; color: #fff; position: relative; z-index: 3001;
   box-shadow: 0 0 0 2px #fecaca; }
 .laser-flaeche { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3000; cursor: none;
-  touch-action: none; -webkit-user-select: none; user-select: none; }
+  touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .laser-flaeche[hidden] { display: none; }
 /* Laser an: auch der Stift-Knopf liegt ueber der Laser-Flaeche -> direkt zum Stift umschalten */
 body.laser-an .stift-gruppe { z-index: 3001; }
@@ -1539,8 +1539,9 @@ body.laser-an .stift-gruppe { z-index: 3001; }
 .marker-flaeche { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 49; pointer-events: none; mix-blend-mode: multiply; }
 .stift-flaeche.aktiv { pointer-events: auto; cursor: crosshair; touch-action: pinch-zoom; -webkit-user-select: none; user-select: none;
   -webkit-touch-callout: none; }
-/* Hineingezoomt: Stift-Knopf und Leiste schweben im sichtbaren Ausschnitt (Position/Massstab setzt folien.js) */
-.stift-gruppe.schwebt { position: fixed; z-index: 70; transform-origin: 0 0; background: #0f3d4a; border-radius: 10px;
+/* Hineingezoomt: Werkzeuge (Stift samt Leiste, Laser, Vollbild) schweben im sichtbaren Ausschnitt (Position/Massstab
+   setzt folien.js), auch ueber der Laser-Flaeche */
+.folien-werkzeuge.schwebt { position: fixed; z-index: 3002; transform-origin: 0 0; background: #0f3d4a; border-radius: 10px;
   padding: .3rem; box-shadow: 0 6px 18px rgba(15, 61, 74, .35); }
 .stift-flaeche.aktiv.radiert { cursor: cell; }
 .folien-werkzeuge .stift-dicke { flex: none; width: 1.8rem; height: 1.6rem; padding: 0; justify-content: center; border-radius: 6px; }
@@ -2273,11 +2274,18 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   const HALTEN = 500, VERBLASSEN = 700;          // ms nach dem letzten Absetzen: erst stehen lassen, dann ausblenden
   let an = false, punkt = null, striche = [], strich = null, laeuft = false, letztesEnde = 0;
 
+  // Pinch-Zoom (iPad): Spur und Punkt behalten auf dem Bildschirm ihre Groesse (k = 1 / Zoom), die Flaeche wird
+  // schaerfer gezeichnet (hoechstens ~12 Mio. Pixel).
+  const vv = window.visualViewport;
+  const zoom = () => (vv && vv.scale > 1 ? vv.scale : 1);
+  let k = 1;
   function groesse() {
-    const r = window.devicePixelRatio || 1;
+    const r = Math.min((window.devicePixelRatio || 1) * zoom(), Math.max(1, Math.sqrt(12e6 / (innerWidth * innerHeight))));
     flaeche.width = Math.round(innerWidth * r); flaeche.height = Math.round(innerHeight * r);
     ctx.setTransform(r, 0, 0, r, 0, 0);
+    k = 1 / zoom();
   }
+  if (vv) vv.addEventListener('resize', () => { if (an) { groesse(); starten(); } });
 
   // iPad (iPadOS meldet sich als Mac, verraet sich aber durch den Touchscreen): Safari beendet das Vollbild bei
   // schnellen Wischgesten selbst. Darum den Vollbildmodus beim Einschalten des Lasers vorher verlassen und beim
@@ -2312,7 +2320,7 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     if (an) { groesse(); starten(); }
     return vorher;
   }
-  window.TafelLaser = {schalten, an: () => an};
+  window.TafelLaser = {schalten, an: () => an, striche: () => striche.length};
 
   function starten() { if (!laeuft) { laeuft = true; requestAnimationFrame(malen); } }
 
@@ -2328,9 +2336,9 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     const l = pkte[pkte.length - 1]; ctx.lineTo(l.x, l.y);
     ctx.globalAlpha = alpha;
     ctx.shadowColor = 'rgba(255, 40, 40, .9)'; ctx.shadowBlur = 18;
-    ctx.strokeStyle = 'rgba(255, 60, 60, .55)'; ctx.lineWidth = 12; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 60, 60, .55)'; ctx.lineWidth = 12 * k; ctx.stroke();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#ffe4e4'; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.strokeStyle = '#ffe4e4'; ctx.lineWidth = 3.5 * k; ctx.stroke();
     ctx.restore();
   }
 
@@ -2343,37 +2351,59 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
       ctx.save();
       ctx.shadowColor = 'rgba(255, 30, 30, 1)'; ctx.shadowBlur = 22;
       ctx.fillStyle = 'rgba(255, 50, 50, .85)';
-      ctx.beginPath(); ctx.arc(punkt.x, punkt.y, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(punkt.x, punkt.y, 9 * k, 0, Math.PI * 2); ctx.fill();
       ctx.shadowBlur = 0; ctx.fillStyle = '#fff5f5';
-      ctx.beginPath(); ctx.arc(punkt.x, punkt.y, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(punkt.x, punkt.y, 3.5 * k, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
     if (an && (punkt || striche.length)) requestAnimationFrame(malen); else laeuft = false;
   }
 
   const pos = e => ({x: e.clientX, y: e.clientY});
+  // Zwei Finger zoomen/verschieben auch mit Laser an (touch-action: pinch-zoom, wie beim Stift); ein angefangener
+  // Finger-Strich verschwindet dann.
+  const finger = new Set();
+  let mehrfinger = false;
+  function verwerfen() {
+    if (strich) striche = striche.filter(s => s !== strich);
+    strich = null; punkt = null; starten();
+  }
+  const fingerWeg = e => { if (e.pointerType === 'touch') { finger.delete(e.pointerId); if (!finger.size) mehrfinger = false; } };
   flaeche.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') {
+      finger.add(e.pointerId);
+      if (finger.size > 1) mehrfinger = true;
+      if (mehrfinger) { if (strich && strich.finger) verwerfen(); return; }
+    }
     e.preventDefault();
     flaeche.setPointerCapture(e.pointerId);
-    punkt = pos(e); strich = {pkte: [punkt]}; striche.push(strich); starten();
+    punkt = pos(e); strich = {pkte: [punkt], finger: e.pointerType === 'touch'}; striche.push(strich); starten();
   });
   flaeche.addEventListener('pointermove', e => {
+    if (mehrfinger && e.pointerType === 'touch') return;
     const liste = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     if (strich) (liste.length ? liste : [e]).forEach(c => strich.pkte.push(pos(c)));
     punkt = pos(e); starten();
   });
   function absetzen(e) {
+    fingerWeg(e);
     if (strich) { letztesEnde = performance.now(); strich = null; }
     if (e.pointerType !== 'mouse') punkt = null;   // Stift/Finger: Punkt verschwindet beim Absetzen
     starten();
   }
   flaeche.addEventListener('pointerup', absetzen);
-  flaeche.addEventListener('pointercancel', absetzen);
+  flaeche.addEventListener('pointercancel', e => {          // Browser uebernimmt die Geste (Zoomen): Finger-Strich weg
+    if (e.pointerType === 'touch' && strich && strich.finger) { fingerWeg(e); verwerfen(); } else absetzen(e);
+  });
   flaeche.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !strich) punkt = null; });
   flaeche.addEventListener('contextmenu', e => e.preventDefault());
-  // iPad/Safari: Touch-Gesten selbst abfangen (kein Scrollen, Zoomen, Zurueck-Wischen). Pointer-Events kommen trotzdem.
-  ['touchstart', 'touchmove', 'touchend', 'gesturestart', 'gesturechange'].forEach(t =>
-    flaeche.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, {passive: false}));
+  // iPad/Safari: ein Finger verschiebt die Seite nicht (kein Scrollen, kein Zurueck-Wischen); zwei Finger zoomen.
+  // Pointer-Events kommen trotzdem.
+  const mitStift = e => [...e.changedTouches].some(t => t.touchType === 'stylus');
+  flaeche.addEventListener('touchstart', e => { if (e.cancelable && mitStift(e)) e.preventDefault(); }, {passive: false});
+  flaeche.addEventListener('touchmove', e => {
+    if (e.cancelable && (e.touches.length === 1 && !mehrfinger || mitStift(e))) e.preventDefault();
+  }, {passive: false});
 
   knopf.addEventListener('click', () => schalten(!an));
   document.addEventListener('keydown', e => {
@@ -2643,9 +2673,9 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     if (an && e.cancelable && (e.touches.length === 1 && !mehrfinger || mitStift(e))) e.preventDefault();
   }, {passive: false});
 
-  // Hineingezoomt (Pinch-Zoom): Der Stift-Knopf samt Leiste schwebt oben rechts im sichtbaren Ausschnitt und behaelt
-  // seine normale Groesse, damit man Stift, Farbe und Radierer auch beim Zoomen erreicht.
-  const gruppe = knopf.closest('.stift-gruppe');
+  // Hineingezoomt (Pinch-Zoom): Die Werkzeuge (Stift samt Leiste, Laser, Vollbild) schweben oben rechts im sichtbaren
+  // Ausschnitt und behalten ihre normale Groesse, damit man Stift, Farbe, Radierer und Laser auch beim Zoomen erreicht.
+  const gruppe = knopf.closest('.folien-werkzeuge');
   let aufloesungTimer = null, letzterZoom = 1;
   function schweben() {
     const z = zoom(), gross = z > 1.05;
