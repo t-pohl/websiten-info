@@ -1499,8 +1499,10 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 .folien-werkzeuge .folien-laser[aria-pressed=true] { background: #ef4444; color: #fff; position: relative; z-index: 3001;
   box-shadow: 0 0 0 2px #fecaca; }
 .laser-flaeche { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3000; cursor: none;
-  touch-action: none; -webkit-user-select: none; user-select: none; }
+  touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .laser-flaeche[hidden] { display: none; }
+/* Laser an: auch der Stift-Knopf liegt ueber der Laser-Flaeche -> direkt zum Stift umschalten */
+body.laser-an .stift-gruppe { z-index: 3001; }
 
 /* --- Videofolie --- */
 .folie-video > .content-block { align-items: center; justify-content: center; gap: 1.5vh; }
@@ -1509,34 +1511,46 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
 .folie-video video { width: 100%; height: 100%; object-fit: contain; background: #000; border-radius: 6px; }
 .folie-video figcaption { flex: none; font-size: clamp(1rem, 1.6vw, 1.7rem); color: #4a5a63; }
 
-/* --- Stift: Knopf zwischen Laser und Vollbild; an = Knopf waechst nach unten zu einer Leiste mit Farben --- */
-.stift-gruppe { position: relative; display: flex; align-self: center; }
+/* --- Stift: erster Knopf oben rechts (vor Laser und Vollbild); an = die Leiste mit Farben, Dicken und Werkzeugen
+       klappt in der Kopfzeile nach links auf und nimmt den Platz der Reiter ein. Die Reiter bleiben unsichtbar im
+       Layout (Breite 0), damit die Kopfzeile ihre Hoehe behaelt und die Schrift auf der Folie nicht verrutscht. --- */
+.stift-gruppe { position: relative; display: flex; align-items: center; align-self: center; min-width: 0; }
+.folien-kopf.stift-an .folien-reiter { visibility: hidden; flex: 0 0 0; overflow: hidden; }
+.folien-kopf.stift-an .folien-werkzeuge { flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
 .folien-werkzeuge .folien-stift { position: relative; }
 .folien-werkzeuge .folien-stift::after { content: ""; position: absolute; right: .3rem; bottom: .3rem; width: .5rem; height: .5rem;
   border-radius: 50%; background: var(--farbe, #1b1f24); box-shadow: 0 0 0 1.5px #0f3d4a, 0 0 0 2.5px #d7e6ea; }
-.stift-gruppe.offen .folien-stift { background: #f7f8fa; color: #0f3d4a; border-radius: 8px 8px 0 0; z-index: 61; }
+.stift-gruppe.offen .folien-stift { background: #f7f8fa; color: #0f3d4a; border-radius: 0 8px 8px 0; }
 .stift-gruppe.offen .folien-stift:hover { background: #f7f8fa; color: #0f3d4a; }
-.stift-palette { position: absolute; top: 100%; left: 0; right: 0; z-index: 60; display: flex; flex-direction: column;
-  align-items: center; gap: .35rem; padding: .45rem 0 .55rem; background: #f7f8fa; border-radius: 0 0 10px 10px;
-  box-shadow: 0 10px 22px rgba(15, 61, 74, .28); }
+.stift-palette { display: flex; flex-direction: row; align-items: center; align-self: stretch; gap: .3rem; min-width: 0;
+  padding: 0 .4rem 0 .6rem; background: #f7f8fa; border-radius: 8px 0 0 8px; }
 .stift-palette[hidden] { display: none; }
-.stift-palette hr { width: 70%; border: 0; border-top: 1px solid #c9d4d8; margin: .15rem 0; }
-.folien-werkzeuge .stift-farbe { width: 1.7rem; height: 1.7rem; padding: 0; border-radius: 50%; background: var(--farbe);
+.stift-palette hr { align-self: center; width: 0; height: 1.3rem; border: 0; border-left: 1px solid #c9d4d8; margin: 0 .15rem; }
+.folien-werkzeuge .stift-farbe { flex: none; width: 1.35rem; height: 1.35rem; padding: 0; border-radius: 50%; background: var(--farbe);
   box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
 .folien-werkzeuge .stift-farbe:hover { background: var(--farbe); transform: scale(1.12); }
 .folien-werkzeuge .stift-farbe[aria-pressed=true] { box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 0 0 3px #f7f8fa, 0 0 0 5px #0f3d4a; }
-.folien-werkzeuge .stift-werkzeug { color: #0f3d4a; padding: .25rem; }
+.folien-werkzeuge .stift-werkzeug { flex: none; color: #0f3d4a; padding: .2rem; }
 .folien-werkzeuge .stift-werkzeug:hover { color: #0f3d4a; background: #e3ebee; }
 .folien-werkzeuge .stift-werkzeug[aria-pressed=true] { background: #0f3d4a; color: #fff; }
 .folien-werkzeuge .stift-werkzeug:disabled { opacity: .3; cursor: default; background: none; }
 .stift-flaeche { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 50; pointer-events: none; }
-.stift-flaeche.aktiv { pointer-events: auto; cursor: crosshair; touch-action: none; -webkit-user-select: none; user-select: none; }
+/* Textmarker: unter der Schrift, multipliziert mit der Folie -> durchscheinend, Text bleibt dunkel, Farben mischen sich */
+.marker-flaeche { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 49; pointer-events: none; mix-blend-mode: multiply; }
+.stift-flaeche.aktiv { pointer-events: auto; cursor: crosshair; touch-action: pinch-zoom; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; }
+/* Hineingezoomt: Werkzeuge (Stift samt Leiste, Laser, Vollbild) schweben im sichtbaren Ausschnitt (Position/Massstab
+   setzt folien.js), auch ueber der Laser-Flaeche */
+.folien-werkzeuge.schwebt { position: fixed; z-index: 3002; transform-origin: 0 0; background: #0f3d4a; border-radius: 10px;
+  padding: .3rem; box-shadow: 0 6px 18px rgba(15, 61, 74, .35); }
 .stift-flaeche.aktiv.radiert { cursor: cell; }
-.folien-werkzeuge .stift-dicke { width: 1.9rem; height: 1.6rem; padding: 0; justify-content: center; border-radius: 6px; }
+.folien-werkzeuge .stift-dicke { flex: none; width: 1.8rem; height: 1.6rem; padding: 0; justify-content: center; border-radius: 6px; }
 .folien-werkzeuge .stift-dicke:hover { background: #e3ebee; }
 .stift-dicke span { width: var(--d); height: var(--d); border-radius: 50%; background: var(--farbe, #1b1f24);
   box-shadow: 0 0 0 1px rgba(0,0,0,.3); }
 .stift-dicke.radierer span { border: 1.5px dashed #0f3d4a; box-shadow: none; box-sizing: border-box; }
+.stift-dicke.marker span { border-radius: 3px; height: calc(var(--d) + 2px); width: calc(var(--d) * .7 + 3px); }
+.folien-werkzeuge .stift-farbe:disabled { opacity: .25; cursor: default; transform: none; }
 .folien-werkzeuge .stift-dicke[aria-pressed=true] { background: #d3e0e5; box-shadow: inset 0 0 0 2px #0f3d4a; }
 
 /* --- Eigene Folie (art "eigen"): Block fuellt die Folie, Inhalt baut das Skript der Stunde --- */
@@ -1607,11 +1621,11 @@ body.folien-modus { display: flex; flex-direction: column; background: #f7f8fa; 
     <button type="button" role="tab" aria-controls="folie-3" data-folie="2" title="Rangliste">Rangliste</button>
   </nav>
   <div class="folien-werkzeuge">
-    <button type="button" class="folien-laser" title="Laserpointer (L)" aria-label="Laserpointer" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 9.5 4 20"/><path d="M16.8 11.8 6.3 22.3"/><path d="M14.5 9.5l2.3 2.3"/><path d="M4 20l2.3 2.3"/><path d="M19 2.5v2M21.5 5h-2M16.3 2.8l1.2 1.2M21.2 7.7 20 6.5"/></g><circle cx="18.3" cy="6.2" r="2.1" fill="#ef4444"/></svg></button>
     <div class="stift-gruppe">
-      <button type="button" class="folien-stift" title="Stift (S)" aria-label="Stift" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M16.5 3.5l4 4L8 20l-5 1 1-5z"/><path d="M14 6l4 4"/></g></svg></button>
       <div class="stift-palette" role="toolbar" aria-label="Stiftfarbe" hidden></div>
+      <button type="button" class="folien-stift" title="Stift (S)" aria-label="Stift" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M16.5 3.5l4 4L8 20l-5 1 1-5z"/><path d="M14 6l4 4"/></g></svg></button>
     </div>
+    <button type="button" class="folien-laser" title="Laserpointer (L)" aria-label="Laserpointer" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 9.5 4 20"/><path d="M16.8 11.8 6.3 22.3"/><path d="M14.5 9.5l2.3 2.3"/><path d="M4 20l2.3 2.3"/><path d="M19 2.5v2M21.5 5h-2M16.3 2.8l1.2 1.2M21.2 7.7 20 6.5"/></g><circle cx="18.3" cy="6.2" r="2.1" fill="#ef4444"/></svg></button>
     <button type="button" class="folien-vollbild" title="Vollbild (F)" aria-label="Vollbild">⛶</button>
   </div>
 </header>
@@ -1722,7 +1736,9 @@ async (block, konfig) => {
   // Simulationen ohne Graph (Rucksack, Damen, Affen) auf die freie Flaeche vergroessern; sonst nur die Bedienteile
   const ENTWURF = {rucksack: 820, damen: 440, affen: 700};
   function zoomen(folie) {
-    document.documentElement.style.setProperty('--ui-zoom', Math.min(2, Math.max(1, innerWidth / 1200)).toFixed(2));
+    // Layoutbreite statt innerWidth: Safari (iPad) meldet beim Pinch-Zoom als innerWidth nur den sichtbaren Ausschnitt
+    const breite = document.documentElement.clientWidth || innerWidth;
+    document.documentElement.style.setProperty('--ui-zoom', Math.min(2, Math.max(1, breite / 1200)).toFixed(2));
     const root = folie && folie.querySelector('.optimierung.ohne-graph');
     if (!root) return;
     const feld = root.querySelector('.opt-feld');
@@ -1887,11 +1903,22 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   const HALTEN = 500, VERBLASSEN = 700;          // ms nach dem letzten Absetzen: erst stehen lassen, dann ausblenden
   let an = false, punkt = null, striche = [], strich = null, laeuft = false, letztesEnde = 0;
 
+  // Pinch-Zoom (iPad): Spur und Punkt behalten auf dem Bildschirm ihre Groesse (k = 1 / Zoom), die Flaeche wird
+  // schaerfer gezeichnet (hoechstens ~12 Mio. Pixel).
+  const vv = window.visualViewport;
+  const zoom = () => (vv && vv.scale > 1 ? vv.scale : 1);
+  // Zeichenkoordinaten = CSS-Groesse der Flaeche (W x H), nie innerWidth/innerHeight: Safari auf dem iPad meldet
+  // beim Pinch-Zoom dort nur den sichtbaren Ausschnitt - die Flaeche war dann gestreckt, die Spur versetzt und zu dick.
+  let k = 1, W = 1, H = 1;
   function groesse() {
-    const r = window.devicePixelRatio || 1;
-    flaeche.width = Math.round(innerWidth * r); flaeche.height = Math.round(innerHeight * r);
+    W = flaeche.clientWidth || document.documentElement.clientWidth || 1;
+    H = flaeche.clientHeight || document.documentElement.clientHeight || 1;
+    const r = Math.min((window.devicePixelRatio || 1) * zoom(), Math.max(1, Math.sqrt(12e6 / (W * H))));
+    flaeche.width = Math.round(W * r); flaeche.height = Math.round(H * r);
     ctx.setTransform(r, 0, 0, r, 0, 0);
+    k = 1 / zoom();
   }
+  if (vv) vv.addEventListener('resize', () => { if (an) { groesse(); starten(); } });
 
   // iPad (iPadOS meldet sich als Mac, verraet sich aber durch den Touchscreen): Safari beendet das Vollbild bei
   // schnellen Wischgesten selbst. Darum den Vollbildmodus beim Einschalten des Lasers vorher verlassen und beim
@@ -1899,25 +1926,34 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   const IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let vollbildVorher = false;
 
-  function schalten(neu) {
-    if (IPAD && neu !== an) {
+  // Direkt zwischen Laser und Stift umschalten: Der Stift-Knopf liegt (wie der Laser-Knopf) ueber der Laser-Flaeche.
+  // Beim Wechsel gibt das eine Werkzeug sein "Vollbild vorher" ans andere weiter, statt es zwischendurch
+  // wiederherzustellen (iPad).
+  function schalten(neu, uebergabe) {
+    if (neu === an) return false;
+    const erbe = neu && window.TafelStift && window.TafelStift.an() ? window.TafelStift.schalten(false, true) : false;
+    let vorher = false;
+    if (IPAD) {
       if (neu) {
-        vollbildVorher = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-        if (vollbildVorher) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-      } else if (vollbildVorher) {
+        const voll = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        vollbildVorher = voll || erbe;
+        if (voll) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else if (uebergabe) { vorher = vollbildVorher; vollbildVorher = false; }
+      else if (vollbildVorher) {
         vollbildVorher = false;
         const el = document.documentElement, rf = el.requestFullscreen || el.webkitRequestFullscreen;
         if (rf) { const p = rf.call(el); if (p && p.catch) p.catch(() => {}); }
       }
     }
-    if (neu && window.TafelStift) window.TafelStift.schalten(false);   // Laser und Stift nie gleichzeitig
-    an = neu;
+    an = neu;                                 // Laser und Stift nie gleichzeitig (siehe oben)
     flaeche.hidden = !an;
     knopf.setAttribute('aria-pressed', String(an));
+    document.body.classList.toggle('laser-an', an);
     punkt = null; striche = []; strich = null;
     if (an) { groesse(); starten(); }
+    return vorher;
   }
-  window.TafelLaser = {schalten, an: () => an};
+  window.TafelLaser = {schalten, an: () => an, striche: () => striche.length};
 
   function starten() { if (!laeuft) { laeuft = true; requestAnimationFrame(malen); } }
 
@@ -1933,14 +1969,14 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     const l = pkte[pkte.length - 1]; ctx.lineTo(l.x, l.y);
     ctx.globalAlpha = alpha;
     ctx.shadowColor = 'rgba(255, 40, 40, .9)'; ctx.shadowBlur = 18;
-    ctx.strokeStyle = 'rgba(255, 60, 60, .55)'; ctx.lineWidth = 12; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 60, 60, .55)'; ctx.lineWidth = 12 * k; ctx.stroke();
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = '#ffe4e4'; ctx.lineWidth = 3.5; ctx.stroke();
+    ctx.strokeStyle = '#ffe4e4'; ctx.lineWidth = 3.5 * k; ctx.stroke();
     ctx.restore();
   }
 
   function malen(jetzt) {
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.clearRect(0, 0, W, H);
     const alpha = strich ? 1 : Math.min(1, 1 - (jetzt - letztesEnde - HALTEN) / VERBLASSEN);
     if (alpha <= 0) striche = [];
     striche.forEach(s => linie(s.pkte, alpha));
@@ -1948,37 +1984,62 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
       ctx.save();
       ctx.shadowColor = 'rgba(255, 30, 30, 1)'; ctx.shadowBlur = 22;
       ctx.fillStyle = 'rgba(255, 50, 50, .85)';
-      ctx.beginPath(); ctx.arc(punkt.x, punkt.y, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(punkt.x, punkt.y, 9 * k, 0, Math.PI * 2); ctx.fill();
       ctx.shadowBlur = 0; ctx.fillStyle = '#fff5f5';
-      ctx.beginPath(); ctx.arc(punkt.x, punkt.y, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(punkt.x, punkt.y, 3.5 * k, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
     if (an && (punkt || striche.length)) requestAnimationFrame(malen); else laeuft = false;
   }
 
-  const pos = e => ({x: e.clientX, y: e.clientY});
+  const pos = e => {                         // relativ zur Flaeche, umgerechnet auf ihre Zeichenkoordinaten
+    const r = flaeche.getBoundingClientRect();
+    return {x: (e.clientX - r.left) * W / (r.width || 1), y: (e.clientY - r.top) * H / (r.height || 1)};
+  };
+  // Zwei Finger zoomen/verschieben auch mit Laser an (touch-action: pinch-zoom, wie beim Stift); ein angefangener
+  // Finger-Strich verschwindet dann.
+  const finger = new Set();
+  let mehrfinger = false;
+  function verwerfen() {
+    if (strich) striche = striche.filter(s => s !== strich);
+    strich = null; punkt = null; starten();
+  }
+  const fingerWeg = e => { if (e.pointerType === 'touch') { finger.delete(e.pointerId); if (!finger.size) mehrfinger = false; } };
   flaeche.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') {
+      finger.add(e.pointerId);
+      if (finger.size > 1) mehrfinger = true;
+      if (mehrfinger) { if (strich && strich.finger) verwerfen(); return; }
+    }
     e.preventDefault();
     flaeche.setPointerCapture(e.pointerId);
-    punkt = pos(e); strich = {pkte: [punkt]}; striche.push(strich); starten();
+    punkt = pos(e); strich = {pkte: [punkt], finger: e.pointerType === 'touch'}; striche.push(strich); starten();
   });
   flaeche.addEventListener('pointermove', e => {
+    if (mehrfinger && e.pointerType === 'touch') return;
     const liste = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     if (strich) (liste.length ? liste : [e]).forEach(c => strich.pkte.push(pos(c)));
     punkt = pos(e); starten();
   });
   function absetzen(e) {
+    fingerWeg(e);
     if (strich) { letztesEnde = performance.now(); strich = null; }
     if (e.pointerType !== 'mouse') punkt = null;   // Stift/Finger: Punkt verschwindet beim Absetzen
     starten();
   }
   flaeche.addEventListener('pointerup', absetzen);
-  flaeche.addEventListener('pointercancel', absetzen);
+  flaeche.addEventListener('pointercancel', e => {          // Browser uebernimmt die Geste (Zoomen): Finger-Strich weg
+    if (e.pointerType === 'touch' && strich && strich.finger) { fingerWeg(e); verwerfen(); } else absetzen(e);
+  });
   flaeche.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !strich) punkt = null; });
   flaeche.addEventListener('contextmenu', e => e.preventDefault());
-  // iPad/Safari: Touch-Gesten selbst abfangen (kein Scrollen, Zoomen, Zurueck-Wischen). Pointer-Events kommen trotzdem.
-  ['touchstart', 'touchmove', 'touchend', 'gesturestart', 'gesturechange'].forEach(t =>
-    flaeche.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, {passive: false}));
+  // iPad/Safari: ein Finger verschiebt die Seite nicht (kein Scrollen, kein Zurueck-Wischen); zwei Finger zoomen.
+  // Pointer-Events kommen trotzdem.
+  const mitStift = e => [...e.changedTouches].some(t => t.touchType === 'stylus');
+  flaeche.addEventListener('touchstart', e => { if (e.cancelable && mitStift(e)) e.preventDefault(); }, {passive: false});
+  flaeche.addEventListener('touchmove', e => {
+    if (e.cancelable && (e.touches.length === 1 && !mehrfinger || mitStift(e))) e.preventDefault();
+  }, {passive: false});
 
   knopf.addEventListener('click', () => schalten(!an));
   document.addEventListener('keydown', e => {
@@ -2005,9 +2066,22 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   flaeche.className = 'stift-flaeche';
   bereich.appendChild(flaeche);
   const ctx = flaeche.getContext('2d');
-  // Dicken: Stift = Linienbreite, Radierer = Radius, jeweils in px bei 1600 px Folienbreite (wachsen mit dem Fenster)
-  const DICKEN = {stift: [3, 5, 9], radierer: [8, 18, 36]};
-  const dicke = {stift: 1, radierer: 1};     // gewaehlte Stufe je Werkzeug (0 duenn, 1 mittel, 2 dick)
+  // Textmarker: eigene Flaeche unter der Schrift, mit mix-blend-mode: multiply ueber der Folie. Darum bleibt Text unter
+  // der Markierung schwarz und lesbar, und sich ueberlagernde Markierungen mischen sich wie echte Textmarker
+  // (Gelb ueber Blau wird gruenlich). Gezeichnet wird eine aufgehellte Farbe (MARKER_DECKUNG), ebenfalls multipliziert.
+  const markerFlaeche = document.createElement('canvas');
+  markerFlaeche.className = 'marker-flaeche';
+  bereich.insertBefore(markerFlaeche, flaeche);
+  const mctx = markerFlaeche.getContext('2d');
+  const MARKER_DECKUNG = .5;
+  const markerFarbe = hex => {
+    const n = parseInt(hex.slice(1), 16), k = [n >> 16, (n >> 8) & 255, n & 255];
+    return `rgb(${k.map(c => Math.round(255 - MARKER_DECKUNG * (255 - c))).join(',')})`;
+  };
+  // Dicken: Stift = Linienbreite, Radierer = Radius, Marker = Linienbreite (= Durchmesser des Radierers),
+  // jeweils in px bei 1600 px Folienbreite (wachsen mit dem Fenster)
+  const DICKEN = {stift: [3, 5, 9], radierer: [8, 18, 36], marker: [16, 36, 72]};
+  const dicke = {stift: 1, radierer: 1, marker: 1};   // gewaehlte Stufe je Werkzeug (0 duenn, 1 mittel, 2 dick)
   let an = false, farbe = FARBEN[0][1], werkzeug = 'stift', strich = null, W = 1, H = 1, zeiger = null;
   const seiten = {};                         // Folie -> Liste von Strichen {farbe, breite, pkte: [[x, y] relativ]}
   const striche = () => (seiten[window.TafelFolien.aktuell()] ||= []);
@@ -2041,7 +2115,10 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     `<button type="button" class="stift-dicke" data-dicke="${i}" title="${name}" aria-label="${name}">` +
     `<span style="--d:${[5, 9, 15][i]}px"></span></button>`).join(''));
   palette.insertAdjacentHTML('beforeend',
-    '<hr><button type="button" class="stift-werkzeug" data-werkzeug="radierer" title="Radierer: Striche wegwischen" aria-label="Radierer">' +
+    '<hr><button type="button" class="stift-werkzeug" data-werkzeug="marker" title="Textmarker (M): durchscheinend, Farben mischen sich" aria-label="Textmarker">' +
+    '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">' +
+    '<path d="m9 15 7.5-7.5a2.1 2.1 0 0 1 3 3L12 18z"/><path d="m9 15-2.5 2.5 3 3L12 18"/><path d="M3 21h4.5" stroke-linecap="round"/></g></svg></button>' +
+    '<button type="button" class="stift-werkzeug" data-werkzeug="radierer" title="Radierer: Striche wegwischen" aria-label="Radierer">' +
     '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">' +
     '<path d="M3.5 15.5 13 6l6 6-8 8H8z"/><path d="M8.5 10.5l6 6"/><path d="M11 20h9"/></g></svg></button>' +
     '<button type="button" class="stift-werkzeug" data-werkzeug="loeschen" title="Alles auf dieser Folie löschen" aria-label="Folie leeren">' +
@@ -2054,15 +2131,24 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
     '<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></g></svg></button>');
 
+  function waehlen(w) {                     // Radierer/Marker umschalten; erneut gedrueckt = zurueck zum Stift
+    werkzeug = werkzeug === w ? 'stift' : w;
+    if (werkzeug === 'marker' && farbe === '#ffffff') farbe = '#facc15';
+    markieren();
+  }
   function markieren() {
-    palette.querySelectorAll('.stift-farbe').forEach(b =>
-      b.setAttribute('aria-pressed', String(werkzeug === 'stift' && b.dataset.farbe === farbe)));
-    palette.querySelector('[data-werkzeug="radierer"]').setAttribute('aria-pressed', String(werkzeug === 'radierer'));
+    palette.querySelectorAll('.stift-farbe').forEach(b => {
+      b.setAttribute('aria-pressed', String(werkzeug !== 'radierer' && b.dataset.farbe === farbe));
+      b.disabled = werkzeug === 'marker' && b.dataset.farbe === '#ffffff';   // weisser Marker waere unsichtbar
+    });
+    ['radierer', 'marker'].forEach(w =>
+      palette.querySelector(`[data-werkzeug="${w}"]`).setAttribute('aria-pressed', String(werkzeug === w)));
     palette.querySelectorAll('.stift-dicke').forEach(b => {
       b.setAttribute('aria-pressed', String(Number(b.dataset.dicke) === dicke[werkzeug]));
       b.classList.toggle('radierer', werkzeug === 'radierer');
-      b.style.setProperty('--farbe', werkzeug === 'radierer' ? 'transparent' : farbe);
-      b.title = ['dünn', 'mittel', 'dick'][b.dataset.dicke] + (werkzeug === 'radierer' ? ' (Radierer)' : ' (Stift)');
+      b.classList.toggle('marker', werkzeug === 'marker');
+      b.style.setProperty('--farbe', werkzeug === 'radierer' ? 'transparent' : werkzeug === 'marker' ? markerFarbe(farbe) : farbe);
+      b.title = ['dünn', 'mittel', 'dick'][b.dataset.dicke] + ({radierer: ' (Radierer)', marker: ' (Textmarker)'}[werkzeug] || ' (Stift)');
     });
     knopf.style.setProperty('--farbe', farbe);
     flaeche.classList.toggle('radiert', werkzeug === 'radierer');
@@ -2070,9 +2156,9 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   palette.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.farbe) { farbe = b.dataset.farbe; werkzeug = 'stift'; }
+    if (b.dataset.farbe) { farbe = b.dataset.farbe; if (werkzeug === 'radierer') werkzeug = 'stift'; }   // Marker bleibt Marker
     else if (b.dataset.dicke) dicke[werkzeug] = Number(b.dataset.dicke);   // gilt fuer das gerade gewaehlte Werkzeug
-    else if (b.dataset.werkzeug === 'radierer') werkzeug = werkzeug === 'radierer' ? 'stift' : 'radierer';
+    else if (b.dataset.werkzeug === 'radierer' || b.dataset.werkzeug === 'marker') waehlen(b.dataset.werkzeug);
     else if (b.dataset.werkzeug === 'loeschen') {
       if (striche().length) { merken(striche()); seiten[window.TafelFolien.aktuell()] = []; malen(); }
     }
@@ -2081,19 +2167,23 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     markieren();
   });
 
+  // Aufloesung: beim Hineinzoomen (iPad: Pinch-Zoom) schaerfer, aber hoechstens ~12 Mio. Pixel je Flaeche (iOS-Grenze)
+  const vv = window.visualViewport;
+  const zoom = () => (vv && vv.scale > 1 ? vv.scale : 1);
   function groesse() {
-    const r = window.devicePixelRatio || 1;
     W = bereich.clientWidth || 1; H = bereich.clientHeight || 1;
-    flaeche.width = Math.round(W * r); flaeche.height = Math.round(H * r);
-    ctx.setTransform(r, 0, 0, r, 0, 0);
+    const r = Math.min((window.devicePixelRatio || 1) * zoom(), Math.max(1, Math.sqrt(12e6 / (W * H))));
+    flaeche.width = markerFlaeche.width = Math.round(W * r); flaeche.height = markerFlaeche.height = Math.round(H * r);
+    ctx.setTransform(r, 0, 0, r, 0, 0); mctx.setTransform(r, 0, 0, r, 0, 0);
     malen();
   }
   function zeichne(s) {
     const p = s.pkte;
     if (!p.length) return;
-    ctx.strokeStyle = ctx.fillStyle = s.farbe;
+    const ctx = s.marker ? mctx : flaeche.getContext('2d');
+    ctx.strokeStyle = ctx.fillStyle = s.marker ? markerFarbe(s.farbe) : s.farbe;
     ctx.lineWidth = s.breite * W;
-    if (s.farbe === '#ffffff') { ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 2; } else ctx.shadowBlur = 0;
+    if (s.farbe === '#ffffff' && !s.marker) { ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 2; } else ctx.shadowBlur = 0;
     if (p.length === 1) {                    // Punkt
       ctx.beginPath(); ctx.arc(p[0][0] * W, p[0][1] * H, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill(); return;
     }
@@ -2106,9 +2196,11 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     ctx.stroke();
   }
   function malen() {
-    ctx.clearRect(0, 0, W, H);
+    ctx.clearRect(0, 0, W, H); mctx.clearRect(0, 0, W, H);
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    mctx.save(); mctx.lineCap = 'round'; mctx.lineJoin = 'round'; mctx.globalCompositeOperation = 'multiply';
     striche().forEach(zeichne);
+    mctx.restore();
     if (an && werkzeug === 'radierer' && zeiger) {          // Radierer-Kreis zeigt, wie viel er erwischt
       ctx.shadowBlur = 0; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
       ctx.strokeStyle = '#0f3d4a'; ctx.fillStyle = 'rgba(255,255,255,.35)';
@@ -2120,30 +2212,38 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   // iPad: Vollbild waehrend des Schreibens verlassen und danach wiederherstellen (wie beim Laser, siehe dort)
   const IPAD = /iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let vollbildVorher = false;
-  function schalten(neu) {
-    if (neu === an) return;
+  function schalten(neu, uebergabe) {         // uebergabe: der Laser uebernimmt direkt (siehe Laser)
+    if (neu === an) return false;
+    const erbe = neu && window.TafelLaser && window.TafelLaser.an() ? window.TafelLaser.schalten(false, true) : false;
+    let vorher = false;
     if (IPAD) {
       if (neu) {
-        vollbildVorher = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-        if (vollbildVorher) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
-      } else if (vollbildVorher) {
+        const voll = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        vollbildVorher = voll || erbe;
+        if (voll) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else if (uebergabe) { vorher = vollbildVorher; vollbildVorher = false; }
+      else if (vollbildVorher) {
         vollbildVorher = false;
         const el = document.documentElement, rf = el.requestFullscreen || el.webkitRequestFullscreen;
         if (rf) { const pr = rf.call(el); if (pr && pr.catch) pr.catch(() => {}); }
       }
     }
-    if (neu && window.TafelLaser && window.TafelLaser.an()) window.TafelLaser.schalten(false);
     an = neu; strich = null; zeiger = null;
     flaeche.classList.toggle('aktiv', an);
     palette.hidden = !an;
     knopf.setAttribute('aria-pressed', String(an));
     knopf.closest('.stift-gruppe').classList.toggle('offen', an);
+    document.querySelector('.folien-kopf').classList.toggle('stift-an', an);   // Leiste ersetzt die Reiter
+    if (vv) schweben();
     if (an) groesse(); else malen();
+    return vorher;
   }
   window.TafelStift = {schalten, an: () => an, striche: () => striche().length, rueckgaengig, wiederholen,
+    werkzeug: () => werkzeug,
     breite: () => striche().length ? striche()[striche().length - 1].breite * 1600 : null};
 
-  const pos = e => { const r = flaeche.getBoundingClientRect(); return [(e.clientX - r.left) / W, (e.clientY - r.top) / H]; };
+  const pos = e => { const r = flaeche.getBoundingClientRect();
+    return [(e.clientX - r.left) / (r.width || W), (e.clientY - r.top) / (r.height || H)]; };
   const radius = () => DICKEN.radierer[dicke.radierer] * W / 1600;
   function radieren(e) {
     const [x, y] = pos(e), r = radius();
@@ -2152,14 +2252,34 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
       !s.pkte.some(([px, py]) => Math.hypot((px - x) * W, (py - y) * H) < r + s.breite * W / 2));
     if (seiten[window.TafelFolien.aktuell()].length !== vorher) malen();
   }
+  // Zoomen mit zwei Fingern bleibt auch mit Stift moeglich (touch-action: pinch-zoom, siehe CSS): Ein Finger oder der
+  // Apple Pencil schreibt; kommt ein zweiter Finger dazu oder bricht der Browser den Finger-Strich fuer die Geste ab,
+  // wird der angefangene Strich verworfen.
+  const finger = new Set();
+  let mehrfinger = false;
+  function verwerfen() {
+    if (!strich) return;
+    if (strich.radierer) seiten[window.TafelFolien.aktuell()] = strich.vorher;
+    else { seiten[window.TafelFolien.aktuell()] = verlauf().zurueck.pop() || []; verlaufKnoepfe(); }
+    strich = null; zeiger = null; malen();
+  }
+  const fingerWeg = e => { if (e.pointerType === 'touch') { finger.delete(e.pointerId); if (!finger.size) mehrfinger = false; } };
   flaeche.addEventListener('pointerdown', e => {
     if (!an || e.button > 0) return;
+    if (e.pointerType === 'touch') {
+      finger.add(e.pointerId);
+      if (finger.size > 1) mehrfinger = true;
+      if (mehrfinger) { if (strich && strich.finger) verwerfen(); return; }
+    }
     e.preventDefault();
     flaeche.setPointerCapture(e.pointerId);
     if (werkzeug === 'radierer') {          // ein Wischen = ein Schritt fuers Rueckgaengigmachen (siehe absetzen)
-      strich = {radierer: true, vorher: striche().slice()}; zeiger = pos(e); radieren(e); malen(); return;
+      strich = {radierer: true, vorher: striche().slice(), finger: e.pointerType === 'touch'};
+      zeiger = pos(e); radieren(e); malen(); return;
     }
-    strich = {farbe, breite: DICKEN.stift[dicke.stift] / 1600, pkte: [pos(e)]};
+    strich = werkzeug === 'marker' ? {farbe, marker: true, breite: DICKEN.marker[dicke.marker] / 1600, pkte: [pos(e)]}
+      : {farbe, breite: DICKEN.stift[dicke.stift] / 1600, pkte: [pos(e)]};
+    if (e.pointerType === 'touch') strich.finger = true;
     merken(striche().slice());
     striche().push(strich);
     malen();
@@ -2173,14 +2293,44 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     malen();
   });
   const absetzen = e => {
+    fingerWeg(e);
     if (strich && strich.radierer && strich.vorher.length !== striche().length) merken(strich.vorher);
     strich = null; if (e.pointerType !== 'mouse') { zeiger = null; malen(); } };
   flaeche.addEventListener('pointerup', absetzen);
   flaeche.addEventListener('pointerleave', () => { if (!strich) { zeiger = null; malen(); } });
-  flaeche.addEventListener('pointercancel', absetzen);
+  flaeche.addEventListener('pointercancel', e => {          // Browser uebernimmt die Geste (Zoomen): Finger-Strich weg
+    if (e.pointerType === 'touch' && strich && strich.finger) { fingerWeg(e); verwerfen(); } else absetzen(e);
+  });
   flaeche.addEventListener('contextmenu', e => { if (an) e.preventDefault(); });
-  ['touchstart', 'touchmove', 'touchend', 'gesturestart', 'gesturechange'].forEach(t =>
-    flaeche.addEventListener(t, e => { if (an && e.cancelable) e.preventDefault(); }, {passive: false}));
+  // Touch: ein Finger darf die Seite nicht verschieben; zwei Finger zoomen/verschieben (Browser). Der Apple Pencil
+  // loest nie eine Geste aus.
+  const mitStift = e => [...e.changedTouches].some(t => t.touchType === 'stylus');
+  flaeche.addEventListener('touchstart', e => { if (an && e.cancelable && mitStift(e)) e.preventDefault(); }, {passive: false});
+  flaeche.addEventListener('touchmove', e => {
+    if (an && e.cancelable && (e.touches.length === 1 && !mehrfinger || mitStift(e))) e.preventDefault();
+  }, {passive: false});
+
+  // Hineingezoomt (Pinch-Zoom): Die Werkzeuge (Stift samt Leiste, Laser, Vollbild) schweben oben rechts im sichtbaren
+  // Ausschnitt und behalten ihre normale Groesse, damit man Stift, Farbe, Radierer und Laser auch beim Zoomen erreicht.
+  const gruppe = knopf.closest('.folien-werkzeuge');
+  let aufloesungTimer = null, letzterZoom = 1;
+  function schweben() {
+    const z = zoom(), gross = z > 1.05;
+    gruppe.classList.toggle('schwebt', gross);
+    if (!gross) { gruppe.style.left = gruppe.style.top = gruppe.style.transform = ''; }
+    else {
+      const k = 1 / z;
+      gruppe.style.transform = `scale(${k})`;
+      gruppe.style.left = (vv.offsetLeft + vv.width - gruppe.offsetWidth * k - 10 * k) + 'px';
+      gruppe.style.top = (vv.offsetTop + 10 * k) + 'px';
+    }
+    if (Math.abs(z - letzterZoom) > .2 || (z === 1) !== (letzterZoom === 1)) {   // schaerfer zeichnen, wenn fertig gezoomt
+      clearTimeout(aufloesungTimer);
+      aufloesungTimer = setTimeout(() => { letzterZoom = zoom(); groesse(); }, 200);
+    }
+  }
+  if (vv) { vv.addEventListener('resize', schweben); vv.addEventListener('scroll', schweben); }
+  window.TafelStift.zoom = zoom;
 
   knopf.addEventListener('click', () => schalten(!an));
   document.addEventListener('keydown', e => {
@@ -2190,6 +2340,7 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     }
     if (e.ctrlKey || e.altKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     if (e.key === 's' || e.key === 'S') schalten(!an);
+    else if ((e.key === 'm' || e.key === 'M') && an) waehlen('marker');
     else if (e.key === 'Escape' && an) schalten(false);
   });
   document.addEventListener('tafel-folie', () => { strich = null; malen(); verlaufKnoepfe(); });
