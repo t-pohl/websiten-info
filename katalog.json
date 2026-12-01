@@ -96,6 +96,13 @@
               "art": "tafelbild"
             },
             {
+              "id": "schatzkiste-vorrat-n",
+              "titel": "Schatzkiste mit Vorrat",
+              "beschreibung": "Rucksackproblem mit beliebig vielen Schätzen: die Tabelle beste(c)",
+              "datum": "2026-12-01",
+              "art": "simulation"
+            },
+            {
               "id": "affenpuzzle",
               "titel": "Das Affenpuzzle",
               "beschreibung": "Affenpuzzle zum Selberlösen: Größe 2×2 bis 5×5 wählen, Zeit stoppen",
