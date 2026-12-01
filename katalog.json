@@ -108,6 +108,13 @@
               "beschreibung": "Affenpuzzle zum Selberlösen: Größe 2×2 bis 5×5 wählen, Zeit stoppen",
               "datum": "2026-12-02",
               "art": "simulation"
+            },
+            {
+              "id": "waffenschmiede",
+              "titel": "Die Waffenschmiede der Erdverteidigung",
+              "beschreibung": "Scheduling Problem",
+              "datum": "2026-12-03",
+              "art": "tafelbild"
             }
           ]
         }
