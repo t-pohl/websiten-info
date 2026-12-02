@@ -1587,19 +1587,33 @@ body.laser-an .stift-gruppe { z-index: 3001; }
 .folie-blatt .blatt .blatt-text p:last-child { margin-bottom: 0; }
 /* Mehrere Auftraege zum Wischen ("texte"): alle liegen uebereinander (Hoehe = laengster, nichts springt), einer sichtbar;
    rechts kleine Pfeile und Punkte. Wischen mit Finger, Maus oder Pencil (touch-action: pan-y laesst senkrecht scrollen). */
-.folie-blatt .blatt .blatt-texte { display: flex; align-items: center; gap: .6em; touch-action: pan-y; user-select: none;
+.blatt-texte { display: flex; align-items: center; gap: .6em; touch-action: pan-y; user-select: none;
   cursor: grab; overflow: hidden; }
-.folie-blatt .blatt .blatt-texte-stapel { flex: 1 1 auto; min-width: 0; display: grid; }
-.folie-blatt .blatt .blatt-text-seite { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateX(var(--von, 2em));
+.blatt-texte-stapel { flex: 1 1 auto; min-width: 0; display: grid; }
+.blatt-text-seite { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateX(var(--von, 2em));
   transition: opacity .25s, transform .25s, visibility 0s .25s; }
-.folie-blatt .blatt .blatt-text-seite.aktiv { visibility: visible; opacity: 1; transform: none; transition: opacity .25s, transform .25s; }
-.folie-blatt .blatt .blatt-texte-nav { flex: none; display: flex; align-items: center; gap: .3em; }
-.folie-blatt .blatt .blatt-texte-nav button { border: 0; background: #e6eef2; color: #0f3d4a; border-radius: 50%; width: 1.6em;
+.blatt-text-seite.aktiv { visibility: visible; opacity: 1; transform: none; transition: opacity .25s, transform .25s; }
+.blatt-texte-nav { flex: none; display: flex; align-items: center; gap: .3em; }
+.blatt-texte-nav button { border: 0; background: #e6eef2; color: #0f3d4a; border-radius: 50%; width: 1.6em;
   height: 1.6em; font: inherit; font-weight: 700; line-height: 1; cursor: pointer; }
-.folie-blatt .blatt .blatt-texte-nav button:disabled { opacity: .3; cursor: default; }
-.folie-blatt .blatt .blatt-texte-punkte { display: flex; gap: .25em; }
-.folie-blatt .blatt .blatt-texte-punkt { width: .45em; height: .45em; border-radius: 50%; background: #c5d6e3; }
-.folie-blatt .blatt .blatt-texte-punkt.aktiv { background: #0f3d4a; }
+.blatt-texte-nav button:disabled { opacity: .3; cursor: default; }
+.blatt-texte-punkte { display: flex; gap: .25em; }
+.blatt-texte-punkt { width: .45em; height: .45em; border-radius: 50%; background: #c5d6e3; }
+.blatt-texte-punkt.aktiv { background: #0f3d4a; }
+/* Einklapp-Knopf oben rechts im Banner; eingeklappt bleibt nur ein schmaler Streifen mit "Auftrag" und dem Knopf. */
+.blatt-texte .blatt-texte-klappe { flex: none; align-self: flex-start; border: 0; background: #e6eef2; color: #0f3d4a;
+  border-radius: 50%; width: 1.25em; height: 1.25em; font-size: .75em; line-height: 1; cursor: pointer; padding: 0;
+  margin: -.15em -.35em 0 0; }
+.blatt-texte .blatt-texte-klappe:hover { background: #d3e2ea; }
+.blatt-texte.eingeklappt { cursor: default; padding-top: .15em; padding-bottom: .15em; }
+.blatt-texte.eingeklappt .blatt-texte-stapel, .blatt-texte.eingeklappt .blatt-texte-nav { display: none; }
+.blatt-texte.eingeklappt::before { content: 'Auftrag'; flex: 1 1 auto; font-size: .6em; color: #6b7c86; letter-spacing: .04em; }
+.blatt-texte.eingeklappt .blatt-texte-klappe { align-self: center; margin: 0 -.35em 0 0; }
+/* Banner auf eigenen Folien ("texte"): wie der Auftrag auf dem Blatt, oben ueber dem Inhalt */
+.block-eigen > .blatt-text { flex: none; background: #fff; color: #1f2937; font-size: clamp(1.1rem, 1.9vw, 2.2rem); line-height: 1.4;
+  margin: 0 0 1vh; padding: .35em .7em; border-left: 5px solid #0f3d4a; border-radius: 3px; box-shadow: 0 1px 3px rgba(15, 61, 74, .15); }
+.block-eigen > .blatt-text p { margin: 0 0 .4em; }
+.block-eigen > .blatt-text p:last-child { margin-bottom: 0; }
 /* Tabelle ("tabelle") unter dem Auftrag: gross, weiss, links buendig; rechts und darunter bleibt Platz zum Schreiben. */
 .folie-blatt .blatt .blatt-tabelle { align-self: flex-start; width: calc(100% - var(--kaestchen) * 7); max-width: none; table-layout: fixed; border-collapse: collapse; background: #fff; font-size: clamp(1.2rem, 2.1vw, 2.4rem);
   margin: calc(var(--kaestchen) * 1) calc(var(--kaestchen) * 1) 0; box-shadow: 0 1px 3px rgba(15, 61, 74, .15); }
@@ -1625,6 +1639,19 @@ body.laser-an .stift-gruppe { z-index: 3001; }
 .folie-blatt .blatt .blatt-tabelle .zusatz { background: #e3f4e8; }
 /* neue Spalten (z. B. "Summe") etwas breiter, damit die Ueberschrift passt (table-layout: fixed nimmt die erste Zeile) */
 .folie-blatt .blatt .blatt-tabelle tr:first-child > td.zusatz { width: 4.4em; }
+
+/* Bilder auf dem Blatt ("bilder", z. B. Aufgabenzeilen eines ABs): jedes beginnt und endet auf einer Kaestchenlinie,
+   darunter "abstand" Kaestchen frei zum Schreiben. Weisses Papier des Bildes wird durchsichtig (multiply), Karos bleiben sichtbar. */
+/* das Blatt hat 1.5rem Innenabstand (content-block), das Raster beginnt am Rand: abziehen */
+.folie-blatt .blatt .blatt-bilder { margin: calc(var(--kaestchen) * (1 + var(--frei-oben, 0)) - 1.5rem) 0 0 calc(var(--kaestchen) * 1 - 1.5rem); }
+.folie-blatt .blatt .blatt-text + .blatt-bilder, .folie-blatt .blatt .blatt-tabelle + .blatt-bilder { margin-top: var(--kaestchen); }
+.folie-blatt .blatt .blatt-bild { height: calc(var(--kaestchen) * var(--hoehe)); margin-bottom: calc(var(--kaestchen) * var(--abstand));
+  display: flex; align-items: center; }
+.folie-blatt .blatt .blatt-bild img { width: calc(var(--kaestchen) * var(--bild-breite)); height: auto; max-width: none;
+  mix-blend-mode: multiply; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+/* Aufzaehlungen im Auftrag/Banner: Punkte innerhalb des Kastens */
+.blatt-text ul { margin: 0 0 .4em; padding-left: 1.4em; }
+.blatt-text ul:last-child { margin-bottom: 0; }
 
   </style>
   <script type="application/json" id="tafelbild-quelle">{"titel": "Die Waffenschmiede", "folien": [{"art": "eigen", "reiter": "Aufgabe 1", "skript": "waffenschmiede.js", "stil": "waffenschmiede.css", "test": "waffenschmiede.test.js", "daten": {"rohr": 40, "auftraege": [{"id": "A", "dauer": 5, "farbe": "#f9dbc3", "bild": "A"}, {"id": "B", "dauer": 9, "farbe": "#d4edef", "bild": "B"}, {"id": "C", "dauer": 3, "farbe": "#e8dbf4", "bild": "C"}, {"id": "D", "dauer": 11, "farbe": "#fbefc3", "bild": "D"}, {"id": "E", "dauer": 6, "farbe": "#f6d6d6", "bild": "E"}, {"id": "F", "dauer": 13, "farbe": "#dbebcf", "bild": "F"}, {"id": "G", "dauer": 5, "farbe": "#f6d8ed", "bild": "G"}, {"id": "H", "dauer": 8, "farbe": "#dde6f4", "bild": "H"}, {"id": "I", "dauer": 10, "farbe": "#fde2c8", "bild": "I"}, {"id": "J", "dauer": 5, "farbe": "#e2ebef", "bild": "J"}], "reihen": [["A", "B", "C", "D", "E"], ["F", "G", "H", "I", "J"]]}, "bilder": {"A": "Images/waffe_a.png", "B": "Images/waffe_b.png", "C": "Images/waffe_c.png", "D": "Images/waffe_d.png", "E": "Images/waffe_e.png", "F": "Images/waffe_f.png", "G": "Images/waffe_g.png", "H": "Images/waffe_h.png", "I": "Images/waffe_i.png", "J": "Images/waffe_j.png"}}, {"art": "blatt", "reiter": "Aufgabe 2", "titel": "Aufgabe 2 – Heuristiken", "muster": "kariert"}, {"art": "blatt", "reiter": "Aufgabe 3.1", "muster": "kariert", "text": "**Aufgabe 3.1** Wie viele ZE Arbeit passen bis zum Zeitpunkt 20 höchstens in die drei Anlagen? Wie viele ZE müssen also mindestens gestrichen werden? Welche Aufträge würdet ihr streichen, um dabei möglichst wenige Punkte zu verlieren?", "tabelle": [["Auftrag", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J"], ["Dauer (ZE)", 5, 9, 3, 11, 6, 13, 5, 8, 10, 5], ["Punkte", 5, 5, 5, 9, 4, 10, 6, 9, 9, 7]], "frei_oben": 1, "erweiterung": {"knopf": "Tabelle erweitern", "zurueck": "Tabelle verkleinern", "zeilen": [["Punkte / ZE", "1,00", "0,56", "1,67", "0,82", "0,67", "0,77", "1,20", "1,13", "0,90", "1,40"]], "spalten": [["Summe", 75, 69, "0,92"]]}}, {"art": "eigen", "reiter": "Aufgabe 3.2", "skript": "waffenschmiede.js", "stil": "waffenschmiede.css", "test": "waffenschmiede.test.js", "daten": {"rohr": 40, "deadline": 20, "auftraege": [{"id": "A", "dauer": 5, "punkte": 5, "farbe": "#f9dbc3", "bild": "A"}, {"id": "B", "dauer": 9, "punkte": 5, "farbe": "#d4edef", "bild": "B"}, {"id": "C", "dauer": 3, "punkte": 5, "farbe": "#e8dbf4", "bild": "C"}, {"id": "D", "dauer": 11, "punkte": 9, "farbe": "#fbefc3", "bild": "D"}, {"id": "E", "dauer": 6, "punkte": 4, "farbe": "#f6d6d6", "bild": "E"}, {"id": "F", "dauer": 13, "punkte": 10, "farbe": "#dbebcf", "bild": "F"}, {"id": "G", "dauer": 5, "punkte": 6, "farbe": "#f6d8ed", "bild": "G"}, {"id": "H", "dauer": 8, "punkte": 9, "farbe": "#dde6f4", "bild": "H"}, {"id": "I", "dauer": 10, "punkte": 9, "farbe": "#fde2c8", "bild": "I"}, {"id": "J", "dauer": 5, "punkte": 7, "farbe": "#e2ebef", "bild": "J"}], "reihen": [["A", "B", "C", "D", "E"], ["F", "G", "H", "I", "J"]]}, "bilder": {"A": "Images/waffe_a.png", "B": "Images/waffe_b.png", "C": "Images/waffe_c.png", "D": "Images/waffe_d.png", "E": "Images/waffe_e.png", "F": "Images/waffe_f.png", "G": "Images/waffe_g.png", "H": "Images/waffe_h.png", "I": "Images/waffe_i.png", "J": "Images/waffe_j.png"}}, {"art": "blatt", "reiter": "Aufgabe 3.3", "muster": "kariert", "text": "**Aufgabe 3.3** Passt eure Heuristik aus Aufgabe 2.1 an die neue Lage an. Sie muss jetzt auch entscheiden, welche Aufträge gestrichen werden. Schreibt die neue Regel auf, führt sie aus und notiert die erreichten Punkte."}, {"art": "blatt", "reiter": "Aufgabe 3.4 a) + b)", "muster": "kariert", "texte": ["**Aufgabe 3.4 (Knobelaufgabe)** Der Kommandant verlangt: „Wir brauchen mindestens 60 Punkte!“\n**a)** Erklärt: Wenn bis zum Zeitpunkt 20 mindestens 60 Punkte fertig sein sollen, dann müssen genau die Aufträge B und E gestrichen werden.", "**Aufgabe 3.4 (Knobelaufgabe)** Der Kommandant verlangt: „Wir brauchen mindestens 60 Punkte!“\n**b)** Lassen sich die übrigen Aufträge so in die Anlagen legen, dass alle bis zum Zeitpunkt 20 fertig sind? Begründet."], "tabelle": [["Auftrag", "A", "B", "C", "D", "E", "F", "G", "H", "I", "J"], ["Dauer (ZE)", 5, 9, 3, 11, 6, 13, 5, 8, 10, 5], ["Punkte", 5, 5, 5, 9, 4, 10, 6, 9, 9, 7]], "erweiterung": {"knopf": "Tabelle erweitern", "zurueck": "Tabelle verkleinern", "zeilen": [["Punkte / ZE", "1,00", "0,56", "1,67", "0,82", "0,67", "0,77", "1,20", "1,13", "0,90", "1,40"]], "spalten": [["Summe", 75, 69, "0,92"]]}, "frei_oben": 1}, {"art": "eigen", "reiter": "Aufgabe 3.4 c)", "skript": "waffenschmiede.js", "stil": "waffenschmiede.css", "test": "waffenschmiede.test.js", "daten": {"rohr": 40, "deadline": 20, "auftraege": [{"id": "A", "dauer": 5, "punkte": 5, "farbe": "#f9dbc3", "bild": "A"}, {"id": "B", "dauer": 9, "punkte": 5, "farbe": "#d4edef", "bild": "B"}, {"id": "C", "dauer": 3, "punkte": 5, "farbe": "#e8dbf4", "bild": "C"}, {"id": "D", "dauer": 11, "punkte": 9, "farbe": "#fbefc3", "bild": "D"}, {"id": "E", "dauer": 6, "punkte": 4, "farbe": "#f6d6d6", "bild": "E"}, {"id": "F", "dauer": 13, "punkte": 10, "farbe": "#dbebcf", "bild": "F"}, {"id": "G", "dauer": 5, "punkte": 6, "farbe": "#f6d8ed", "bild": "G"}, {"id": "H", "dauer": 8, "punkte": 9, "farbe": "#dde6f4", "bild": "H"}, {"id": "I", "dauer": 10, "punkte": 9, "farbe": "#fde2c8", "bild": "I"}, {"id": "J", "dauer": 5, "punkte": 7, "farbe": "#e2ebef", "bild": "J"}], "reihen": [["A", "B", "C", "D", "E"], ["F", "G", "H", "I", "J"]]}, "bilder": {"A": "Images/waffe_a.png", "B": "Images/waffe_b.png", "C": "Images/waffe_c.png", "D": "Images/waffe_d.png", "E": "Images/waffe_e.png", "F": "Images/waffe_f.png", "G": "Images/waffe_g.png", "H": "Images/waffe_h.png", "I": "Images/waffe_i.png", "J": "Images/waffe_j.png"}}]}</script>
@@ -1973,7 +2000,7 @@ async (block, konfig) => {
   <div class="content-block blatt blatt-kariert" aria-label="Blatt zum Beschreiben mit dem Stift"><div class="blatt-text"><p><strong>Aufgabe 3.3</strong> Passt eure Heuristik aus Aufgabe 2.1 an die neue Lage an. Sie muss jetzt auch entscheiden, welche Aufträge gestrichen werden. Schreibt die neue Regel auf, führt sie aus und notiert die erreichten Punkte.</p></div></div>
 </section>
 <section class="folie folie-blatt" role="tabpanel" id="folie-6">
-  <div class="content-block blatt blatt-kariert" style="--frei-oben: 1" aria-label="Blatt zum Beschreiben mit dem Stift"><div class="blatt-text blatt-texte" title="Wischen oder Pfeil: nächster Auftrag"><div class="blatt-texte-stapel"><div class="blatt-text-seite aktiv" aria-hidden="false"><p><strong>Aufgabe 3.4 (Knobelaufgabe)</strong> Der Kommandant verlangt: „Wir brauchen mindestens 60 Punkte!“<br><strong>a)</strong> Erklärt: Wenn bis zum Zeitpunkt 20 mindestens 60 Punkte fertig sein sollen, dann müssen genau die Aufträge B und E gestrichen werden.</p></div><div class="blatt-text-seite" aria-hidden="true"><p><strong>Aufgabe 3.4 (Knobelaufgabe)</strong> Der Kommandant verlangt: „Wir brauchen mindestens 60 Punkte!“<br><strong>b)</strong> Lassen sich die übrigen Aufträge so in die Anlagen legen, dass alle bis zum Zeitpunkt 20 fertig sind? Begründet.</p></div></div><div class="blatt-texte-nav"><button type="button" class="blatt-texte-zurueck" aria-label="vorheriger Auftrag" disabled>‹</button><span class="blatt-texte-punkte"><span class="blatt-texte-punkt aktiv"></span><span class="blatt-texte-punkt"></span></span><button type="button" class="blatt-texte-vor" aria-label="nächster Auftrag">›</button></div></div><div class="blatt-tabelle-zeile"><table class="blatt-tabelle" style="--neu-spalten: 1"><tbody><tr><th scope="row">Auftrag</th><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td class="zusatz">Summe</td></tr><tr><th scope="row">Dauer (ZE)</th><td>5</td><td>9</td><td>3</td><td>11</td><td>6</td><td>13</td><td>5</td><td>8</td><td>10</td><td>5</td><td class="zusatz">75</td></tr><tr><th scope="row">Punkte</th><td>5</td><td>5</td><td>5</td><td>9</td><td>4</td><td>10</td><td>6</td><td>9</td><td>9</td><td>7</td><td class="zusatz">69</td></tr><tr class="zusatz"><th scope="row" class="zusatz">Punkte / ZE</th><td class="zusatz">1,00</td><td class="zusatz">0,56</td><td class="zusatz">1,67</td><td class="zusatz">0,82</td><td class="zusatz">0,67</td><td class="zusatz">0,77</td><td class="zusatz">1,20</td><td class="zusatz">1,13</td><td class="zusatz">0,90</td><td class="zusatz">1,40</td><td class="zusatz">0,92</td></tr></tbody></table><button type="button" class="btn btn-primary blatt-erweitern" data-knopf="Tabelle erweitern" data-zurueck="Tabelle verkleinern" aria-pressed="false">Tabelle erweitern</button></div></div>
+  <div class="content-block blatt blatt-kariert" style="--frei-oben: 1" aria-label="Blatt zum Beschreiben mit dem Stift"><div class="blatt-text blatt-texte" title="Wischen oder Pfeil: nächster Auftrag"><div class="blatt-texte-stapel"><div class="blatt-text-seite aktiv" aria-hidden="false"><p><strong>Aufgabe 3.4 (Knobelaufgabe)</strong> Der Kommandant verlangt: „Wir brauchen mindestens 60 Punkte!“<br><strong>a)</strong> Erklärt: Wenn bis zum Zeitpunkt 20 mindestens 60 Punkte fertig sein sollen, dann müssen genau die Aufträge B und E gestrichen werden.</p></div><div class="blatt-text-seite" aria-hidden="true"><p><strong>Aufgabe 3.4 (Knobelaufgabe)</strong> Der Kommandant verlangt: „Wir brauchen mindestens 60 Punkte!“<br><strong>b)</strong> Lassen sich die übrigen Aufträge so in die Anlagen legen, dass alle bis zum Zeitpunkt 20 fertig sind? Begründet.</p></div></div><div class="blatt-texte-nav"><button type="button" class="blatt-texte-zurueck" aria-label="vorheriger Auftrag" disabled>‹</button><span class="blatt-texte-punkte"><span class="blatt-texte-punkt aktiv"></span><span class="blatt-texte-punkt"></span></span><button type="button" class="blatt-texte-vor" aria-label="nächster Auftrag">›</button></div><button type="button" class="blatt-texte-klappe" aria-expanded="true" aria-label="Auftrag einklappen" title="Auftrag einklappen">▴</button></div><div class="blatt-tabelle-zeile"><table class="blatt-tabelle" style="--neu-spalten: 1"><tbody><tr><th scope="row">Auftrag</th><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>I</td><td>J</td><td class="zusatz">Summe</td></tr><tr><th scope="row">Dauer (ZE)</th><td>5</td><td>9</td><td>3</td><td>11</td><td>6</td><td>13</td><td>5</td><td>8</td><td>10</td><td>5</td><td class="zusatz">75</td></tr><tr><th scope="row">Punkte</th><td>5</td><td>5</td><td>5</td><td>9</td><td>4</td><td>10</td><td>6</td><td>9</td><td>9</td><td>7</td><td class="zusatz">69</td></tr><tr class="zusatz"><th scope="row" class="zusatz">Punkte / ZE</th><td class="zusatz">1,00</td><td class="zusatz">0,56</td><td class="zusatz">1,67</td><td class="zusatz">0,82</td><td class="zusatz">0,67</td><td class="zusatz">0,77</td><td class="zusatz">1,20</td><td class="zusatz">1,13</td><td class="zusatz">0,90</td><td class="zusatz">1,40</td><td class="zusatz">0,92</td></tr></tbody></table><button type="button" class="btn btn-primary blatt-erweitern" data-knopf="Tabelle erweitern" data-zurueck="Tabelle verkleinern" aria-pressed="false">Tabelle erweitern</button></div></div>
 </section>
 <section class="folie folie-eigen" role="tabpanel" id="folie-7">
   <div class="content-block block-eigen" data-eigen="waffenschmiede">
@@ -2765,11 +2792,21 @@ document.querySelectorAll('.blatt-texte').forEach(box => {
     seiten[i].classList.remove('aktiv'); seiten[i].setAttribute('aria-hidden', 'true');
     seiten[n].classList.add('aktiv'); seiten[n].setAttribute('aria-hidden', 'false');
     punkte.forEach((p, k) => p.classList.toggle('aktiv', k === n));
-    i = n; zurueck.disabled = i === 0; vor.disabled = i === seiten.length - 1;
+    i = n; if (zurueck) zurueck.disabled = i === 0; if (vor) vor.disabled = i === seiten.length - 1;
   };
-  zurueck.addEventListener('click', () => zeige(i - 1));
-  vor.addEventListener('click', () => zeige(i + 1));
-  box.addEventListener('pointerdown', e => { if (!e.target.closest('button')) start = {x: e.clientX, y: e.clientY}; });
+  if (zurueck) zurueck.addEventListener('click', () => zeige(i - 1));
+  if (vor) vor.addEventListener('click', () => zeige(i + 1));
+  // Knopf oben rechts: Banner senkrecht einklappen (nur ein schmaler Streifen bleibt) und wieder ausklappen
+  const klappe = box.querySelector('.blatt-texte-klappe');
+  if (klappe) klappe.addEventListener('click', () => {
+    const zu = box.classList.toggle('eingeklappt');
+    klappe.setAttribute('aria-expanded', String(!zu));
+    klappe.textContent = zu ? '▾' : '▴';
+    klappe.title = zu ? 'Auftrag ausklappen' : 'Auftrag einklappen';
+    klappe.setAttribute('aria-label', klappe.title);
+    window.dispatchEvent(new Event('resize'));   // Inhalte darunter (Simulationen) passen sich an
+  });
+  box.addEventListener('pointerdown', e => { if (!e.target.closest('button') && !box.classList.contains('eingeklappt')) start = {x: e.clientX, y: e.clientY}; });
   box.addEventListener('pointerup', e => {
     if (!start) return;
     const dx = e.clientX - start.x, dy = e.clientY - start.y; start = null;
