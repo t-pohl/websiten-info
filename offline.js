@@ -1,4 +1,6 @@
 /* Offline-Modus, Teil der Seite: meldet den Service Worker (sw.js) an und zeigt, was offline bereit ist.
+ * Gemeinsame Datei aller Websiten (websiten-info, websiten-mathe). Quelle: Repo schule, websiten/gemeinsam/.
+ * `websiten bauen` kopiert sie unveraendert in jede Site; nie im Site-Repo aendern (`websiten pruefen` meldet das).
  *
  * Jede Seite (per werkzeug/seite.py bauen eingesetzt):
  *   - Hinweis "Neue Version · Neu laden", wenn der Abgleich eine neuere Fassung dieser Seite gespeichert hat
@@ -12,7 +14,9 @@
   const skript = document.currentScript;
   if (!skript) return;
   const BASIS = new URL('./', skript.src).href;
-  const SPEICHER = 'informatik-offline-v1';
+  // Speicher je Site: alle Sites liegen auf derselben Domain (t-pohl.github.io) und teilen sich den Cache-Speicher;
+  // der Abgleich loescht, was nicht in der eigenen offline.json steht - mit gemeinsamem Namen loeschte jede Site die andere.
+  const SPEICHER = 'offline-' + (new URL(BASIS).pathname.split('/').filter(Boolean).join('-') || 'wurzel') + '-v1';
   const LISTE = BASIS + 'offline.json';
   const STAND = BASIS + '__offline-stand';
   const uebersicht = document.body.hasAttribute('data-uebersicht');

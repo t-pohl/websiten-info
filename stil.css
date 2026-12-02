@@ -1,4 +1,6 @@
-/* Uebersichtsseiten der Sammlung. Optik angelehnt an informatik-buch.info (Stufen-/Feld-Kacheln). */
+/* Uebersichtsseiten der Sammlung. Optik angelehnt an informatik-buch.info (Stufen-/Feld-Kacheln).
+   Gemeinsame Datei aller Websiten (websiten-info, websiten-mathe). Quelle: Repo schule, websiten/gemeinsam/.
+   `websiten bauen` kopiert sie unveraendert in jede Site; nie im Site-Repo aendern (`websiten pruefen` meldet das). */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f7f8fa; color: #1a1a2e; line-height: 1.6; }
 a { color: #2563eb; }

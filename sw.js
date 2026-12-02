@@ -1,16 +1,20 @@
 /* Offline-Modus der Sammlung: speichert alle Seiten aus offline.json auf dem Geraet.
+ * Gemeinsame Datei aller Websiten (websiten-info, websiten-mathe). Quelle: Repo schule, websiten/gemeinsam/.
+ * `websiten bauen` kopiert sie unveraendert in jede Site; nie im Site-Repo aendern (`websiten pruefen` meldet das).
  *
  * - Seiten kommen immer zuerst aus dem Speicher (sofort, egal wie das WLAN ist).
  * - Abgleich: offline.json am HTTP-Cache vorbei holen, geaenderte Dateien laden, SHA-256 nachrechnen,
  *   nur vollstaendige Dateien speichern, Veraltetes entfernen. Laeuft beim Aktivieren, bei Seitenaufrufen
  *   (hoechstens einmal pro Minute) und auf Bitte einer Seite ({typ: 'abgleichen'}).
  * - Meldungen an die Seiten: {typ: 'status', ...} und {typ: 'neue-version', url}.
- * Von Hand gepflegt; offline.json erzeugt werkzeug/seite.py bauen.
+ * offline.json erzeugt `websiten bauen`.
  */
 'use strict';
 
-const SPEICHER = 'informatik-offline-v1';
 const BASIS = new URL('./', self.registration.scope).href;
+// Speicher je Site: alle Sites liegen auf derselben Domain (t-pohl.github.io) und teilen sich den Cache-Speicher;
+// der Abgleich loescht, was nicht in der eigenen offline.json steht - mit gemeinsamem Namen loeschte jede Site die andere.
+const SPEICHER = 'offline-' + (new URL(BASIS).pathname.split('/').filter(Boolean).join('-') || 'wurzel') + '-v1';
 const LISTE = BASIS + 'offline.json';
 const STAND = BASIS + '__offline-stand';
 const PAUSE_MS = 60 * 1000;
@@ -75,12 +79,26 @@ async function ausliefern(req, key, seite) {
   try {
     return await fetch(req);
   } catch (fehler) {
-    if (seite) return ersatzseite();
+    if (seite) return await ersatzseite();
     return Response.error();
   }
 }
 
-function ersatzseite() {
+/* Name der Sammlung (z. B. "Informatik") aus dem gespeicherten Manifest; so bleibt diese Datei fuer alle Sites gleich */
+async function sammlungName() {
+  try {
+    const r = await caches.match(BASIS + 'manifest.webmanifest', {cacheName: SPEICHER});
+    if (r) return (await r.json()).short_name || '';
+  } catch (fehler) { /* ohne Manifest: kein Name */ }
+  return '';
+}
+
+function ohneHtml(t) {
+  return String(t).replace(/[&<>"]/g, z => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[z]);
+}
+
+async function ersatzseite() {
+  const name = ohneHtml(await sammlungName());
   const html = `<!DOCTYPE html>
 <html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Noch nicht offline gespeichert</title>
@@ -92,7 +110,7 @@ main { max-width: 40rem; margin: 3rem auto; padding: 0 1.5rem; line-height: 1.6;
 a { display: inline-block; margin-top: 1rem; background: #135e66; color: #fff; padding: .6rem 1.2rem;
     border-radius: 999px; text-decoration: none; font-weight: 700; }
 </style></head>
-<body><header>Informatik<span>.</span></header>
+<body><header>${name}<span>.</span></header>
 <main><h1>Keine Verbindung</h1>
 <p>Diese Seite ist auf diesem Gerät noch nicht offline gespeichert, und gerade gibt es kein Internet.</p>
 <p>Sobald wieder Internet da ist, wird sie beim nächsten Öffnen der Startseite automatisch gespeichert.</p>

@@ -1,0 +1,13 @@
+{
+  "id": "info",
+  "repo": "t-pohl/websiten-info",
+  "basis_url": "https://t-pohl.github.io/websiten-info/",
+  "titel": "Informatik im Unterricht",
+  "app_name": "Informatik",
+  "untertitel": "Tafelbilder, Simulationen und Programme aus dem Unterricht",
+  "fach_ordner": "Informatik",
+  "lizenzen": [
+    "`7/entwurf-und-blockbasierte-implementierung/maehroboter-lab/` basiert auf dem Open Roberta Lab (Apache License 2.0, https://github.com/OpenRoberta/openroberta-lab), Hinweise in der Seite.",
+    "Tafelbilder enthalten Darstellung und Simulationen des Interaktiven Lehrbuchs (informatik-buch.info)."
+  ]
+}

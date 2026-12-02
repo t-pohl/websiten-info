@@ -1,5 +1,5 @@
 {
- "version": "cccc82e73828d992",
+ "version": "da286f47f958579f",
  "dateien": [
   {
    "url": "",
@@ -141,20 +141,20 @@
   },
   {
    "url": "manifest.webmanifest",
-   "hash": "2c917b734a226a26",
-   "bytes": 498,
+   "hash": "9f41ded1ce5e72b9",
+   "bytes": 546,
    "art": "datei"
   },
   {
    "url": "offline.js",
-   "hash": "ff4e1f5f0a1194f3",
-   "bytes": 9721,
+   "hash": "9d548133c712c434",
+   "bytes": 10263,
    "art": "datei"
   },
   {
    "url": "stil.css",
-   "hash": "88e640e26c380325",
-   "bytes": 4690,
+   "hash": "f3b6db7c0c95e0d1",
+   "bytes": 4917,
    "art": "datei"
   }
  ]
