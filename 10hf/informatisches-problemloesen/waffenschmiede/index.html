@@ -2786,30 +2786,61 @@ document.querySelectorAll('.blatt-texte').forEach(box => {
     f.scrollTop += e.deltaY * k;
     if (f.scrollTop !== vorher && e.cancelable) e.preventDefault();
   };
-  // Ein Finger senkrecht ueber Stift- oder Laserflaeche: Folie scrollen (nur ungezoomt; gezoomt verschiebt der Finger
-  // wie bisher den Ausschnitt). Der Pencil (touchType "stylus") scrollt nie.
-  let finger = null;
-  const vv = window.visualViewport, ungezoomt = () => !vv || vv.scale <= 1.02;
-  const start = e => {
-    const t = e.touches[0];
-    finger = e.touches.length === 1 && t.touchType !== 'stylus' && aktivesBlatt() && ungezoomt() ? {y: t.clientY, x: t.clientX, senkrecht: null} : null;
+  // Finger: ein Finger senkrecht scrollt das Blatt selbst (nicht der Browser) - immer, auch hineingezoomt, in der
+  // Web-App vom Home-Bildschirm und bei Stift/Laser an (deren Flaechen liegen ueber der Folie). Safari scrollt
+  // verschachtelte Bereiche je nach Zoom und Modus unterschiedlich zuverlaessig; so ist es ueberall gleich.
+  // Ist das Blatt in Wischrichtung schon am Ende (oben/unten), bleibt die Geste beim Browser (gezoomten Ausschnitt
+  // verschieben). Waagrecht, zwei Finger (Zoomen) und der Pencil (touchType "stylus") gehoeren immer dem Browser.
+  // Nach dem Loslassen laeuft das Blatt mit der letzten Geschwindigkeit aus.
+  let finger = null, auslauf = 0;
+  const maxScroll = f => f.scrollHeight - f.clientHeight;
+  const zustaendig = e => {
+    const f = aktivesBlatt();
+    if (!f) return null;
+    const ziel = e.target;
+    return ziel instanceof Element && (f.contains(ziel) || ziel.matches('.stift-flaeche, .laser-flaeche')) ? f : null;
   };
-  const bewegen = e => {
-    if (!finger || e.touches.length !== 1) { finger = null; return; }
-    const t = e.touches[0], dy = t.clientY - finger.y, dx = t.clientX - finger.x;
-    if (finger.senkrecht === null) { if (Math.hypot(dx, dy) < 6) return; finger.senkrecht = Math.abs(dy) > Math.abs(dx); }
-    if (!finger.senkrecht) return;
-    aktivesBlatt().scrollTop -= dy; finger.y = t.clientY; finger.x = t.clientX;
+  document.addEventListener('touchstart', e => {
+    cancelAnimationFrame(auslauf);
+    const t = e.touches[0], f = zustaendig(e);
+    // Pencil: scrollt nur, solange weder Stift noch Laser an sind (sonst schreibt bzw. zeigt er)
+    const pencilFrei = !(window.TafelStift && window.TafelStift.an()) && !(window.TafelLaser && window.TafelLaser.an());
+    finger = e.touches.length === 1 && (t.touchType !== 'stylus' || pencilFrei) && f
+      ? {f, x: t.clientX, y: t.clientY, modus: null, v: 0, zeit: e.timeStamp} : null;
+  }, {passive: false});
+  document.addEventListener('touchmove', e => {
+    if (!finger) return;
+    if (e.touches.length !== 1) { finger = null; return; }
+    const t = e.touches[0], dx = t.clientX - finger.x, dy = t.clientY - finger.y;
+    if (finger.modus === null) {
+      if (!dx && !dy) return;
+      const f = finger.f, kann = dy < 0 ? f.scrollTop < maxScroll(f) - 1 : f.scrollTop > 0;
+      finger.modus = Math.abs(dy) >= Math.abs(dx) && kann ? 'blatt' : 'browser';
+    }
+    if (finger.modus !== 'blatt') return;
     if (e.cancelable) e.preventDefault();
+    finger.f.scrollTop -= dy;
+    const dt = Math.max(1, e.timeStamp - finger.zeit);
+    finger.v = .8 * (-dy / dt) + .2 * finger.v;            // px pro ms, geglaettet
+    finger.x = t.clientX; finger.y = t.clientY; finger.zeit = e.timeStamp;
+  }, {passive: false});
+  const ende = e => {
+    if (!finger) return;
+    const {f, modus} = finger;
+    let v = modus === 'blatt' && e.timeStamp - finger.zeit < 80 ? finger.v : 0;
+    finger = null;
+    let vorher = performance.now();
+    const schritt = jetzt => {
+      const dt = Math.min(40, jetzt - vorher); vorher = jetzt;
+      f.scrollTop += v * dt; v *= Math.pow(.995, dt);
+      if (Math.abs(v) > .02 && f.scrollTop > 0 && f.scrollTop < maxScroll(f) - 1) auslauf = requestAnimationFrame(schritt);
+    };
+    if (Math.abs(v) > .05) auslauf = requestAnimationFrame(schritt);
   };
-  document.querySelectorAll('.stift-flaeche, .laser-flaeche').forEach(el => {
-    el.addEventListener('wheel', rad, {passive: false});
-    el.addEventListener('touchstart', start, {passive: true});
-    el.addEventListener('touchmove', bewegen, {passive: false});
-    el.addEventListener('touchend', () => { finger = null; });
-    el.addEventListener('touchcancel', () => { finger = null; });
-  });
-  window.TafelBlatt = {aktiv: aktivesBlatt};
+  document.addEventListener('touchend', ende);
+  document.addEventListener('touchcancel', () => { finger = null; });
+  document.querySelectorAll('.stift-flaeche, .laser-flaeche').forEach(el => el.addEventListener('wheel', rad, {passive: false}));
+  window.TafelBlatt = {aktiv: aktivesBlatt, stopp: () => cancelAnimationFrame(auslauf)};
 }());
 
 </script>
