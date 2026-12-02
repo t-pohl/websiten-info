@@ -43,6 +43,11 @@ FARBEN = ['daten', 'systeme', 'algorithmen', 'ki', 'sicherheit', 'theorie']
 ICONS = [('apple-touch-icon', '<link rel="apple-touch-icon" sizes="180x180" href="{vor}images/apple-touch-icon.png">'),
          ('favicon.svg', '<link rel="icon" type="image/svg+xml" href="{vor}images/favicon.svg">'),
          ('favicon-32.png', '<link rel="icon" type="image/png" sizes="32x32" href="{vor}images/favicon-32.png">')]
+# Offline-Modus: offline.js meldet den Service Worker (sw.js) an; offline.json listet, was er speichert
+OFFLINE_SKRIPT = ('offline.js" defer', '<script src="{vor}offline.js" defer></script>')
+KOPF = ICONS + [OFFLINE_SKRIPT]
+OFFLINE_LISTE = REPO / 'offline.json'
+OFFLINE_DATEIEN = ['stil.css', 'offline.js', 'manifest.webmanifest']   # dazu alles aus images/
 
 
 class Fehler(Exception):
@@ -254,28 +259,47 @@ def seite_html(tiefe, titel, krumen, inhalt):
   <title>{e(kopf)}</title>
   <link rel="stylesheet" href="{vor}stil.css">
   {icon_link(vor)}
+  <link rel="manifest" href="{vor}manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Informatik">
+  <meta name="theme-color" content="#1b1f24">
+  {OFFLINE_SKRIPT[1].format(vor=vor)}
 </head>
-<body>
+<body data-uebersicht>
   <header class="leiste"><a class="marke" href="{vor}"><span class="marke-name">Informatik</span><span class="marke-punkt">.</span><span class="marke-zusatz">Unterricht</span></a></header>
   <main>
     {leiste}
     <h1>{e(titel)}</h1>
-{inhalt}
+    <p class="offline-status" role="status" hidden></p>
+{inhalt}{APP_EINRICHTEN if not krumen else ''}
   </main>
 </body>
 </html>
 '''
 
 
+APP_EINRICHTEN = '''
+    <details class="app-einrichten">
+      <summary>Auf dem iPad als App einrichten (auch ohne Internet nutzbar)</summary>
+      <ol>
+        <li>Diese Startseite in Safari öffnen.</li>
+        <li>Teilen-Knopf <span aria-hidden="true">(□↑)</span> → <b>Zum Home-Bildschirm</b> → <b>Als Web-App öffnen</b> eingeschaltet lassen → <b>Hinzufügen</b>.</li>
+        <li>Die App <b>„Informatik“</b> einmal mit Internet öffnen und warten, bis oben <b>„✓ Offline bereit“</b> steht.</li>
+      </ol>
+      <p>Danach laufen alle Seiten in der App auch ohne Internet. Vor der Stunde die App kurz mit Internet öffnen:
+        Geänderte Seiten werden dann nachgeladen. Safari und die App speichern getrennt; offline zählt, was die App gespeichert hat.</p>
+    </details>'''
+
+
 def icon_link(vor, einzug='\n  '):
     return einzug.join(link.format(vor=vor) for _, link in ICONS)
 
 
-def icon_einsetzen(datei, tiefe):
-    """Setzt fehlende Symbol-Links (App-Symbol, Favicon) in eine fertige Seite (Tafelbild, Programm ...).
-    Relative Pfade, weil die Seite unter /websiten-schule/ liegt und /images/... dort ins Leere ginge."""
+def kopf_einsetzen(datei, tiefe):
+    """Setzt fehlende Kopfzeilen in eine fertige Seite (Tafelbild, Programm ...): Symbol-Links (App-Symbol,
+    Favicon) und das Skript fuer den Offline-Modus. Relative Pfade, weil die Seite unter /websiten-schule/
+    liegt und /images/... dort ins Leere ginge."""
     text = datei.read_text(encoding='utf-8')
-    fehlend = [link.format(vor='../' * tiefe) for merkmal, link in ICONS if merkmal not in text]
+    fehlend = [link.format(vor='../' * tiefe) for merkmal, link in KOPF if merkmal not in text]
     if not fehlend:
         return False
     m = (re.search(r'<link rel="apple-touch-icon"[^>]*>', text)
@@ -344,9 +368,54 @@ def bauen():
             gebaut += 1
             for s in r['seiten']:
                 seite = REPO / k['id'] / r['id'] / s['id'] / 'index.html'
-                if seite.exists() and icon_einsetzen(seite, 3):
-                    print(f'Symbole eingesetzt: {k["id"]}/{r["id"]}/{s["id"]}/')
+                if seite.exists() and kopf_einsetzen(seite, 3):
+                    print(f'Symbole/Offline-Skript eingesetzt: {k["id"]}/{r["id"]}/{s["id"]}/')
     print(f'Uebersichten gebaut: {gebaut}')
+    liste = offline_liste(kat)
+    neu = json.dumps(liste, ensure_ascii=False, indent=1) + '\n'
+    if not OFFLINE_LISTE.exists() or OFFLINE_LISTE.read_text(encoding='utf-8') != neu:
+        OFFLINE_LISTE.write_text(neu, encoding='utf-8')
+        print(f'offline.json: {len(liste["dateien"])} Dateien, Version {liste["version"]}')
+
+
+# ---------------------------------------------------------------- Offline-Liste
+
+def kurz_hash(daten):
+    return hashlib.sha256(daten).hexdigest()[:16]
+
+
+def offline_liste(kat=None):
+    """Alles, was der Service Worker (sw.js) auf dem Geraet speichert: Uebersichten, Seiten, Stil, Symbole.
+    url relativ zur Wurzel ('' = Startseite, Ordner mit '/'), hash = erste 16 Hex-Zeichen von SHA-256.
+    Kein Zeitstempel: dieselben Dateien ergeben dieselbe Liste (kein Diff)."""
+    kat = kat or katalog_lesen()
+    eintraege = []
+
+    def dazu(url, datei, art):
+        daten = datei.read_bytes()
+        eintraege.append({'url': url, 'hash': kurz_hash(daten), 'bytes': len(daten), 'art': art})
+
+    dazu('', REPO / 'index.html', 'uebersicht')
+    for k in kat['klassen']:
+        reihen = [r for r in k['reihen'] if r['seiten']]
+        if not reihen:
+            continue
+        dazu(f"{k['id']}/", REPO / k['id'] / 'index.html', 'uebersicht')
+        for r in reihen:
+            dazu(f"{k['id']}/{r['id']}/", REPO / k['id'] / r['id'] / 'index.html', 'uebersicht')
+            for s in r['seiten']:
+                seite = REPO / k['id'] / r['id'] / s['id'] / 'index.html'
+                if seite.exists():
+                    dazu(f"{k['id']}/{r['id']}/{s['id']}/", seite, 'seite')
+    for name in OFFLINE_DATEIEN:
+        if (REPO / name).exists():
+            dazu(name, REPO / name, 'datei')
+    for bild in sorted((REPO / 'images').glob('*')):
+        if bild.is_file():
+            dazu(f'images/{bild.name}', bild, 'datei')
+    eintraege.sort(key=lambda e: e['url'])
+    version = kurz_hash(json.dumps(eintraege, sort_keys=True).encode())
+    return {'version': version, 'dateien': eintraege}
 
 
 # ---------------------------------------------------------------- pruefen
@@ -362,6 +431,15 @@ def pruefen():
                 bekannt.add(rel)
                 if not (REPO / rel / 'index.html').exists():
                     fehler.append(f'{rel}/index.html fehlt (steht im Katalog).')
+                elif OFFLINE_SKRIPT[0] not in (REPO / rel / 'index.html').read_text(encoding='utf-8', errors='replace'):
+                    hinweise.append(f'{rel}/index.html hat kein offline.js (seite.py bauen setzt es ein).')
+    for name in ('sw.js', 'offline.js', 'manifest.webmanifest'):
+        if not (REPO / name).exists():
+            fehler.append(f'{name} fehlt (Offline-Modus).')
+    if not OFFLINE_LISTE.exists():
+        fehler.append('offline.json fehlt: seite.py bauen.')
+    elif json.loads(OFFLINE_LISTE.read_text(encoding='utf-8')) != offline_liste(kat):
+        fehler.append('offline.json passt nicht zu den Dateien: seite.py bauen.')
     for f in REPO.glob('*/*/*/index.html'):
         rel = str(f.parent.relative_to(REPO))
         if rel not in bekannt and not rel.startswith(('.git', 'werkzeug')):

@@ -60,3 +60,19 @@ h1 { font-size: 2rem; letter-spacing: -.01em; margin-bottom: .4rem; }
   .stufen-kachel, .feld-kachel { transition: none; }
   .stufen-kachel:hover, .feld-kachel:hover { transform: none; }
 }
+
+/* Offline-Modus (offline.js): Statuszeile, Merkmal an Kacheln, Einrichtungs-Hinweis auf der Startseite */
+.offline-status { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; color: #0f5132;
+  background: #e6f4ee; border-radius: 10px; padding: .45rem .9rem; margin: .6rem 0 .2rem; font-size: .92rem; }
+.offline-status[hidden] { display: none; }
+.offline-aktualisieren { border: 1px solid #0f5132; background: transparent; color: #0f5132; border-radius: 999px;
+  padding: .15rem .75rem; font: inherit; font-size: .85rem; cursor: pointer; }
+.offline-aktualisieren:hover { background: #0f5132; color: #fff; }
+.offline-marke { position: absolute; top: .7rem; right: .8rem; font-size: .72rem; font-weight: 700;
+  color: #1b1f24; background: #4fe0dc; border-radius: 999px; padding: .1rem .55rem; }
+.app-einrichten { margin: 1rem 0 2rem; background: #fff; border: 1px solid #dbe2ea; border-radius: 12px; padding: .8rem 1.1rem; }
+.app-einrichten summary { cursor: pointer; font-weight: 700; color: #1e3348; }
+.app-einrichten ol { margin: .7rem 0 .5rem 1.4rem; }
+.app-einrichten li { margin: .25rem 0; }
+.app-einrichten p { color: #475569; font-size: .92rem; }
+@media (display-mode: standalone) { .app-einrichten { display: none; } }

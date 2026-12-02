@@ -1,0 +1,161 @@
+{
+ "version": "cccc82e73828d992",
+ "dateien": [
+  {
+   "url": "",
+   "hash": "998b1c173bfdb09b",
+   "bytes": 2590,
+   "art": "uebersicht"
+  },
+  {
+   "url": "10hf/",
+   "hash": "8c7e8d1f9716139c",
+   "bytes": 1557,
+   "art": "uebersicht"
+  },
+  {
+   "url": "10hf/informatisches-problemloesen/",
+   "hash": "860077795f76892f",
+   "bytes": 3524,
+   "art": "uebersicht"
+  },
+  {
+   "url": "10hf/informatisches-problemloesen/affenpuzzle/",
+   "hash": "26612a270a5509b3",
+   "bytes": 214430,
+   "art": "seite"
+  },
+  {
+   "url": "10hf/informatisches-problemloesen/minimaler-spannbaum/",
+   "hash": "aa76032340dec08d",
+   "bytes": 340035,
+   "art": "seite"
+  },
+  {
+   "url": "10hf/informatisches-problemloesen/schatzkiste-vorrat-n/",
+   "hash": "b9e18a7479ad7caa",
+   "bytes": 174876,
+   "art": "seite"
+  },
+  {
+   "url": "10hf/informatisches-problemloesen/schatzkiste/",
+   "hash": "d75404bfc1e04057",
+   "bytes": 6661141,
+   "art": "seite"
+  },
+  {
+   "url": "10hf/informatisches-problemloesen/tsp-wettbewerb/",
+   "hash": "349d8f3c5c9b1def",
+   "bytes": 746061,
+   "art": "seite"
+  },
+  {
+   "url": "10hf/informatisches-problemloesen/waffenschmiede/",
+   "hash": "b14374cbff130fa4",
+   "bytes": 3102991,
+   "art": "seite"
+  },
+  {
+   "url": "7/",
+   "hash": "8d0ac20fc21d535e",
+   "bytes": 1568,
+   "art": "uebersicht"
+  },
+  {
+   "url": "7/entwurf-und-blockbasierte-implementierung/",
+   "hash": "90dcfd145e6033ed",
+   "bytes": 1742,
+   "art": "uebersicht"
+  },
+  {
+   "url": "7/entwurf-und-blockbasierte-implementierung/maehroboter-lab/",
+   "hash": "700e1f43d9a83536",
+   "bytes": 2965413,
+   "art": "seite"
+  },
+  {
+   "url": "9/",
+   "hash": "76e272c05addb2df",
+   "bytes": 1551,
+   "art": "uebersicht"
+  },
+  {
+   "url": "9/datenbankentwurf-und-abfragen/",
+   "hash": "a3829c20057689bb",
+   "bytes": 3082,
+   "art": "uebersicht"
+  },
+  {
+   "url": "9/datenbankentwurf-und-abfragen/distinct/",
+   "hash": "75db9436b77b1d02",
+   "bytes": 225019,
+   "art": "seite"
+  },
+  {
+   "url": "9/datenbankentwurf-und-abfragen/merkkarte-ii/",
+   "hash": "ac0b7af000c68439",
+   "bytes": 252842,
+   "art": "seite"
+  },
+  {
+   "url": "9/datenbankentwurf-und-abfragen/order-by/",
+   "hash": "6bfe612a3a81afc0",
+   "bytes": 205137,
+   "art": "seite"
+  },
+  {
+   "url": "9/datenbankentwurf-und-abfragen/primaerschluessel/",
+   "hash": "dfb0d30931490bf1",
+   "bytes": 207727,
+   "art": "seite"
+  },
+  {
+   "url": "9/datenbankentwurf-und-abfragen/rechnen/",
+   "hash": "184e732ba9590374",
+   "bytes": 206859,
+   "art": "seite"
+  },
+  {
+   "url": "images/apple-touch-icon.png",
+   "hash": "70c8d8f1186ea406",
+   "bytes": 12574,
+   "art": "datei"
+  },
+  {
+   "url": "images/apple-touch-icon.svg",
+   "hash": "d14a9cdcf0049f18",
+   "bytes": 1906,
+   "art": "datei"
+  },
+  {
+   "url": "images/favicon-32.png",
+   "hash": "5f87bf957c84b830",
+   "bytes": 1111,
+   "art": "datei"
+  },
+  {
+   "url": "images/favicon.svg",
+   "hash": "c46d88712299eb1b",
+   "bytes": 768,
+   "art": "datei"
+  },
+  {
+   "url": "manifest.webmanifest",
+   "hash": "2c917b734a226a26",
+   "bytes": 498,
+   "art": "datei"
+  },
+  {
+   "url": "offline.js",
+   "hash": "ff4e1f5f0a1194f3",
+   "bytes": 9721,
+   "art": "datei"
+  },
+  {
+   "url": "stil.css",
+   "hash": "88e640e26c380325",
+   "bytes": 4690,
+   "art": "datei"
+  }
+ ]
+}
