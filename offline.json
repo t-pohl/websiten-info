@@ -1,5 +1,5 @@
 {
- "version": "6c1ce7981af875a5",
+ "version": "8430fdf23979e2d4",
  "dateien": [
   {
    "url": "",
@@ -147,8 +147,8 @@
   },
   {
    "url": "offline.js",
-   "hash": "648010b6ecefd453",
-   "bytes": 13761,
+   "hash": "b1ac85df5652eb0f",
+   "bytes": 15884,
    "art": "datei"
   },
   {
