@@ -1,5 +1,5 @@
 {
- "version": "c132054dce638848",
+ "version": "6c1ce7981af875a5",
  "dateien": [
   {
    "url": "",
@@ -21,14 +21,14 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/affenpuzzle/",
-   "hash": "42e8cad718828670",
-   "bytes": 220000,
+   "hash": "2aeb60e3195578fc",
+   "bytes": 220579,
    "art": "seite"
   },
   {
    "url": "10hf/informatisches-problemloesen/minimaler-spannbaum/",
-   "hash": "adbc204d0e16aefb",
-   "bytes": 345605,
+   "hash": "acfe3817eb7809d3",
+   "bytes": 346184,
    "art": "seite"
   },
   {
@@ -39,8 +39,8 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/schatzkiste/",
-   "hash": "f19fbf84c7838942",
-   "bytes": 6666719,
+   "hash": "f1f260b8a8ad6532",
+   "bytes": 6667298,
    "art": "seite"
   },
   {
@@ -51,8 +51,8 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/waffenschmiede/",
-   "hash": "03129ef59d6740f4",
-   "bytes": 3108569,
+   "hash": "d4652ad009598fab",
+   "bytes": 3109148,
    "art": "seite"
   },
   {
@@ -87,32 +87,32 @@
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/distinct/",
-   "hash": "f8271672246c0b49",
-   "bytes": 230589,
+   "hash": "36bbeae4bdda0c6a",
+   "bytes": 231168,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/merkkarte-ii/",
-   "hash": "d6d3997c1234eb97",
-   "bytes": 258412,
+   "hash": "b22ce98801af62aa",
+   "bytes": 258991,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/order-by/",
-   "hash": "f9627d6716815455",
-   "bytes": 210707,
+   "hash": "bd3c903f32834340",
+   "bytes": 211286,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/primaerschluessel/",
-   "hash": "c6d1ca563e8e5068",
-   "bytes": 213297,
+   "hash": "7a0095191b02f6ab",
+   "bytes": 213876,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/rechnen/",
-   "hash": "58a3295e3b3f936c",
-   "bytes": 212429,
+   "hash": "ec6b2993bd440657",
+   "bytes": 213008,
    "art": "seite"
   },
   {
@@ -147,8 +147,8 @@
   },
   {
    "url": "offline.js",
-   "hash": "488457c5f2bfeaaf",
-   "bytes": 13530,
+   "hash": "648010b6ecefd453",
+   "bytes": 13761,
    "art": "datei"
   },
   {
