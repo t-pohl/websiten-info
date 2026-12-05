@@ -2993,7 +2993,9 @@ body.laser-an .folien-werkzeuge .folien-neu { position: relative; z-index: 3001;
 .folie-blatt.gescrollt::-webkit-scrollbar-thumb { background: #8fa6b3; }
 /* Blatt dreimal so hoch wie der sichtbare Bereich: nach unten scrollen gibt mehr Platz */
 .folie-blatt > .blatt { height: 300%; }
-.folie-blatt > .blatt { --kaestchen: max(22px, 2.4vw); background-color: #fff; border-radius: 4px;
+/* Ein Kaestchen = 1 cm am Lineal = 1/32 der Folienbreite (--cm setzt folien.js aus der Breite von main.folien,
+   ohne Skript die Fensterbreite). Das Blatt ist so etwa 31 Kaestchen breit. */
+.folie-blatt > .blatt { --kaestchen: var(--cm, calc(100vw / 32)); background-color: #fff; border-radius: 4px;
   box-shadow: 0 1px 3px rgba(15, 61, 74, .18), 0 6px 18px rgba(15, 61, 74, .08); background-position: -1px -1px; }
 .folie-blatt > .blatt-kariert { background-image:
   linear-gradient(to right, #c5d6e3 1px, transparent 1px), linear-gradient(to bottom, #c5d6e3 1px, transparent 1px);
@@ -3877,6 +3879,7 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     markerFlaeche.width = Math.round(W * mr); markerFlaeche.height = Math.round(H * mr);
     markerEbenen.forEach(markerGroesse);
     lr = r;
+    bereich.style.setProperty('--cm', W * LINEAL_CM / 1600 + 'px');   // Kaestchen der Blatt-Folien = 1 cm am Lineal
     malen();
   }
   function stil(ctx, s) {
