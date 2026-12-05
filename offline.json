@@ -1,5 +1,5 @@
 {
- "version": "03c5a5bdf55bcee8",
+ "version": "f58d9d3e402f527e",
  "dateien": [
   {
    "url": "",
@@ -21,14 +21,14 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/affenpuzzle/",
-   "hash": "1ff11f41263451f2",
-   "bytes": 317035,
+   "hash": "3ec791e5c6fca148",
+   "bytes": 317372,
    "art": "seite"
   },
   {
    "url": "10hf/informatisches-problemloesen/minimaler-spannbaum/",
-   "hash": "9908cc97658eec57",
-   "bytes": 442640,
+   "hash": "5a387381914dc99c",
+   "bytes": 442977,
    "art": "seite"
   },
   {
@@ -39,8 +39,8 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/schatzkiste/",
-   "hash": "67172ede13cb01c6",
-   "bytes": 6749793,
+   "hash": "2875dc2bfc391e29",
+   "bytes": 6750130,
    "art": "seite"
   },
   {
@@ -51,8 +51,8 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/waffenschmiede/",
-   "hash": "ad1c0ed681c7b4ca",
-   "bytes": 3188612,
+   "hash": "7576b6799069f3c7",
+   "bytes": 3188949,
    "art": "seite"
   },
   {
@@ -87,32 +87,32 @@
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/distinct/",
-   "hash": "15d51575890944a8",
-   "bytes": 327624,
+   "hash": "7f60f5b61c4d4b78",
+   "bytes": 327961,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/merkkarte-ii/",
-   "hash": "2cee4aedf4fafecc",
-   "bytes": 355447,
+   "hash": "4da330d0eb75edc0",
+   "bytes": 355784,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/order-by/",
-   "hash": "e56ac4055488c5c5",
-   "bytes": 307742,
+   "hash": "223064bc96076b09",
+   "bytes": 308079,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/primaerschluessel/",
-   "hash": "5f2737b047fa7e18",
-   "bytes": 310332,
+   "hash": "d7a5eaeb031f5168",
+   "bytes": 310669,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/rechnen/",
-   "hash": "ebc0a25d90e2fad1",
-   "bytes": 309464,
+   "hash": "4a5c9541eda9c162",
+   "bytes": 309801,
    "art": "seite"
   },
   {
