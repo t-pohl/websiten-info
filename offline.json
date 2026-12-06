@@ -1,5 +1,5 @@
 {
- "version": "452c7cc1fe248820",
+ "version": "4bbc7889a7c994ad",
  "dateien": [
   {
    "url": "",
@@ -21,14 +21,14 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/affenpuzzle/",
-   "hash": "46e4abb57661cb32",
-   "bytes": 380969,
+   "hash": "ba587157a29bfb34",
+   "bytes": 392888,
    "art": "seite"
   },
   {
    "url": "10hf/informatisches-problemloesen/minimaler-spannbaum/",
-   "hash": "e9f74d2b61a63813",
-   "bytes": 506574,
+   "hash": "db0dc098ca2d06ac",
+   "bytes": 518493,
    "art": "seite"
   },
   {
@@ -39,8 +39,8 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/schatzkiste/",
-   "hash": "ab0429a4b2aed55f",
-   "bytes": 6813727,
+   "hash": "68d762e1f6048f30",
+   "bytes": 6825646,
    "art": "seite"
   },
   {
@@ -51,8 +51,8 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/waffenschmiede/",
-   "hash": "43faedde0338fd11",
-   "bytes": 3252546,
+   "hash": "9e38476f3b5ddd82",
+   "bytes": 3264465,
    "art": "seite"
   },
   {
@@ -87,32 +87,32 @@
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/distinct/",
-   "hash": "1ba1ad00d9eca51e",
-   "bytes": 391558,
+   "hash": "99edac07a6c4f3d5",
+   "bytes": 403477,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/merkkarte-ii/",
-   "hash": "6e608ac5fcd16b65",
-   "bytes": 419381,
+   "hash": "5a869a074cbd48a0",
+   "bytes": 431300,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/order-by/",
-   "hash": "37c0bc7f2c91a504",
-   "bytes": 371676,
+   "hash": "d10d1be4dbad498c",
+   "bytes": 383595,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/primaerschluessel/",
-   "hash": "ae9a2c208884a2ec",
-   "bytes": 374266,
+   "hash": "b152ba663153fdfa",
+   "bytes": 386185,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/rechnen/",
-   "hash": "025ecf34a088030c",
-   "bytes": 373398,
+   "hash": "03114b6988dc353e",
+   "bytes": 385317,
    "art": "seite"
   },
   {
@@ -153,8 +153,8 @@
   },
   {
    "url": "stil.css",
-   "hash": "d22fa05aeecaca6a",
-   "bytes": 5886,
+   "hash": "52f5d627a6d6d5d1",
+   "bytes": 6229,
    "art": "datei"
   }
  ]
