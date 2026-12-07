@@ -1,9 +1,9 @@
 {
- "version": "4bbc7889a7c994ad",
+ "version": "bf3fcdea59a51b59",
  "dateien": [
   {
    "url": "",
-   "hash": "998b1c173bfdb09b",
+   "hash": "8fea6248284f1fd3",
    "bytes": 2590,
    "art": "uebersicht"
   },
@@ -75,20 +75,26 @@
   },
   {
    "url": "9/",
-   "hash": "76e272c05addb2df",
+   "hash": "729a18b7db3f8dcd",
    "bytes": 1551,
    "art": "uebersicht"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/",
-   "hash": "a3829c20057689bb",
-   "bytes": 3082,
+   "hash": "f2ad1f80b1d4b4f4",
+   "bytes": 3501,
    "art": "uebersicht"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/distinct/",
    "hash": "99edac07a6c4f3d5",
    "bytes": 403477,
+   "art": "seite"
+  },
+  {
+   "url": "9/datenbankentwurf-und-abfragen/fremdschluessel/",
+   "hash": "92ea5087748d8475",
+   "bytes": 443875,
    "art": "seite"
   },
   {

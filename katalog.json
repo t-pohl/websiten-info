@@ -61,6 +61,13 @@
               "beschreibung": "SQL-Simulation zur Musik-Datenbank und Besprechung des Übungsblatts",
               "datum": "2026-12-01",
               "art": "tafelbild"
+            },
+            {
+              "id": "fremdschluessel",
+              "titel": "Redundanz und Fremdschlüssel",
+              "beschreibung": "terra-Tabellen zu Redundanz, Inkonsistenz und Fremdschlüssel mit Übungsaufgaben zur Besprechung",
+              "datum": "2026-12-08",
+              "art": "tafelbild"
             }
           ]
         }
