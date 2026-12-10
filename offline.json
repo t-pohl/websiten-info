@@ -1,5 +1,5 @@
 {
- "version": "d8a183ffabb272e5",
+ "version": "69b83fb7b9a7cedf",
  "dateien": [
   {
    "url": "",
@@ -21,14 +21,14 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/affenpuzzle/",
-   "hash": "8acfdb89f4155242",
-   "bytes": 427164,
+   "hash": "36074a3f4a5da695",
+   "bytes": 427179,
    "art": "seite"
   },
   {
    "url": "10hf/informatisches-problemloesen/minimaler-spannbaum/",
-   "hash": "9a4728c383ef0bcb",
-   "bytes": 552769,
+   "hash": "0451968bbce739f0",
+   "bytes": 552784,
    "art": "seite"
   },
   {
@@ -39,8 +39,8 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/schatzkiste/",
-   "hash": "9d0027f5a1a65d8a",
-   "bytes": 6859922,
+   "hash": "3c29f31599e564e8",
+   "bytes": 6859937,
    "art": "seite"
   },
   {
@@ -51,8 +51,8 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/waffenschmiede/",
-   "hash": "902568385dab694f",
-   "bytes": 3298741,
+   "hash": "641a5bf43b05ecfd",
+   "bytes": 3298756,
    "art": "seite"
   },
   {
@@ -87,38 +87,38 @@
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/distinct/",
-   "hash": "161ee4b361be4a18",
-   "bytes": 437753,
+   "hash": "6ea16b2bf25bb0e7",
+   "bytes": 437768,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/fremdschluessel/",
-   "hash": "a9776ab1d15a0ec6",
-   "bytes": 477069,
+   "hash": "9d8faa71ca38e8f7",
+   "bytes": 477084,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/merkkarte-ii/",
-   "hash": "a11a447641d02153",
-   "bytes": 465576,
+   "hash": "1a80843fcbbf1a9a",
+   "bytes": 465591,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/order-by/",
-   "hash": "3ca4f0f0a99bf766",
-   "bytes": 417871,
+   "hash": "e1a9ae8c4315017e",
+   "bytes": 417886,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/primaerschluessel/",
-   "hash": "ecd35f9525c12aae",
-   "bytes": 420461,
+   "hash": "5e351c8a82169dd6",
+   "bytes": 420476,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/rechnen/",
-   "hash": "a88e89bb4349c8cd",
-   "bytes": 419593,
+   "hash": "69f4149074e314fb",
+   "bytes": 419608,
    "art": "seite"
   },
   {
