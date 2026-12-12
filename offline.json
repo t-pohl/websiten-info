@@ -1,16 +1,16 @@
 {
- "version": "57dcdb79c33c0f9e",
+ "version": "e1546c1d63f31417",
  "dateien": [
   {
    "url": "",
-   "hash": "8fea6248284f1fd3",
-   "bytes": 2590,
+   "hash": "a570c647c3b6a120",
+   "bytes": 2591,
    "art": "uebersicht"
   },
   {
    "url": "10hf/",
-   "hash": "8c7e8d1f9716139c",
-   "bytes": 1557,
+   "hash": "ccadf529f72c56d2",
+   "bytes": 1882,
    "art": "uebersicht"
   },
   {
@@ -53,6 +53,18 @@
    "url": "10hf/informatisches-problemloesen/waffenschmiede/",
    "hash": "3e47a132de7075b9",
    "bytes": 3305239,
+   "art": "seite"
+  },
+  {
+   "url": "10hf/physical-computing/",
+   "hash": "ef179bc2f109057a",
+   "bytes": 1657,
+   "art": "uebersicht"
+  },
+  {
+   "url": "10hf/physical-computing/schleifen/",
+   "hash": "248236070ac89fc4",
+   "bytes": 24319,
    "art": "seite"
   },
   {
@@ -120,6 +132,162 @@
    "hash": "8efd85b68f50cf70",
    "bytes": 426091,
    "art": "seite"
+  },
+  {
+   "url": "bibliothek/pyeditor-9e43a25a3806/bibliothek.json",
+   "hash": "402f08fbeb34e83d",
+   "bytes": 389,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/pyeditor-9e43a25a3806/engine.zip",
+   "hash": "1169cc1da6e04314",
+   "bytes": 26113,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/pyeditor-9e43a25a3806/pyeditor-lib.js",
+   "hash": "4adc60a43826dd97",
+   "bytes": 835010,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/pyeditor-9e43a25a3806/pyeditor.css",
+   "hash": "05c6bb30822ca318",
+   "bytes": 215640,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/pyeditor-9e43a25a3806/pyodide-lock.json.gz",
+   "hash": "1075b323a53a4c25",
+   "bytes": 24908,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/pyeditor-9e43a25a3806/pyodide.asm.js.gz",
+   "hash": "9bac3239fc2259fa",
+   "bytes": 235105,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/pyeditor-9e43a25a3806/pyodide.asm.wasm.gz",
+   "hash": "e73599a37b51f2f5",
+   "bytes": 3137210,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/pyeditor-9e43a25a3806/python_stdlib.zip.gz",
+   "hash": "2ef42c8cfac32137",
+   "bytes": 2320619,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/pyeditor-9e43a25a3806/worker.js",
+   "hash": "bd51513bcad2c6c3",
+   "bytes": 17695,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/tafelbild-86e3185a9a55/bibliothek.json",
+   "hash": "125c82f320a45c2d",
+   "bytes": 120,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/tafelbild-86e3185a9a55/tafelbild.css",
+   "hash": "560e1fd8aeb1a05c",
+   "bytes": 39691,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/tafelbild-86e3185a9a55/tafelbild.js",
+   "hash": "554f98bb874a26c7",
+   "bytes": 228232,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/072be19808ca.css",
+   "hash": "072be19808cab7a1",
+   "bytes": 10892,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/0def29878904.js",
+   "hash": "0def2987890421ab",
+   "bytes": 59323,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/3476a1c9243d.js",
+   "hash": "3476a1c9243d51a1",
+   "bytes": 13032,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/6026867511c9.js",
+   "hash": "6026867511c9e63d",
+   "bytes": 28961,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/6c944dc1e5fc.css",
+   "hash": "6c944dc1e5fca4ab",
+   "bytes": 9200,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/79ebf2d9eca1.js",
+   "hash": "79ebf2d9eca1c348",
+   "bytes": 20684,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/845c8cf4a0aa.css",
+   "hash": "845c8cf4a0aa8221",
+   "bytes": 803,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/857171e9171c.js",
+   "hash": "857171e9171c540f",
+   "bytes": 6411,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/a74f7443c98c.css",
+   "hash": "a74f7443c98c9e23",
+   "bytes": 83588,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/a96b92a3af67.js",
+   "hash": "a96b92a3af67390b",
+   "bytes": 3880,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/aa5b03c7db61.css",
+   "hash": "aa5b03c7db61f0c3",
+   "bytes": 5645,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/bibliothek.json",
+   "hash": "b72320fa8cfbe3a9",
+   "bytes": 379,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/c78c89dc369a.js",
+   "hash": "c78c89dc369a38f1",
+   "bytes": 7644,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/vorlage-7813435cd043/d2c2ecfbbf8d.js",
+   "hash": "d2c2ecfbbf8d1b32",
+   "bytes": 2252,
+   "art": "bibliothek"
   },
   {
    "url": "images/apple-touch-icon.png",

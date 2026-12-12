@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+<link rel="apple-touch-icon" sizes="180x180" href="../../../images/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="../../../images/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../images/favicon-32.png">
+<script src="../../../offline.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Schleifen in Python</title>
+  <link rel="stylesheet" href="../../../bibliothek/vorlage-7813435cd043/a74f7443c98c.css">
+  <link rel="stylesheet" href="../../../bibliothek/vorlage-7813435cd043/072be19808ca.css">
+<link rel="stylesheet" href="../../../bibliothek/vorlage-7813435cd043/845c8cf4a0aa.css">
+  <script type="application/json" id="offline-daten">{}</script>
+  <script>window.OFFLINE_BUCH = {schluessel: "tafelbild:schleifen-in-python"};</script>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Schleifen in Python">
+  <meta name="generator" content="tafelbild (schule/tafelbild_via_claude)">
+  <!-- tafelbild-werkzeug: stile geteilt -->
+  <meta name="tafel-bibliothek" content="bibliothek/tafelbild-86e3185a9a55/">
+  <meta name="tafel-bibliothek" content="bibliothek/vorlage-7813435cd043/">
+  <link rel="stylesheet" href="../../../bibliothek/tafelbild-86e3185a9a55/tafelbild.css">
+  <script type="application/json" id="tafelbild-quelle">{"titel": "Schleifen in Python", "folien": [{"art": "eigen", "reiter": "#1", "skript": "pyeditor.js", "bibliothek": "pyeditor-bibliothek", "test": "pyeditor.test.js", "daten": {"code": "for i in range(5):\n    print(i)\n", "palette": {"funktionen": ["print"], "bausteine": ["for"]}, "erwartet": "0\n1\n2\n3\n4\n"}}]}</script>
+  <meta name="tafel-bibliothek" content="bibliothek/pyeditor-9e43a25a3806/">
+  <link rel="stylesheet" href="../../../bibliothek/pyeditor-9e43a25a3806/pyeditor.css">
+</head>
+<body class="offline-buch folien-modus">
+<header class="folien-kopf">
+  <nav class="folien-reiter" role="tablist" aria-label="Folien">
+    <button type="button" role="tab" aria-controls="folie-1" data-folie="0" title="#1">#1</button>
+  </nav>
+  <div class="folien-werkzeuge">
+    <!-- tafelbild-werkzeug: knoepfe (tafelbild erneuern ersetzt bis zur Ende-Marke) -->
+    <div class="stift-gruppe">
+      <div class="stift-palette" role="toolbar" aria-label="Stiftfarbe" hidden></div>
+      <button type="button" class="folien-stift" title="Stift (S)" aria-label="Stift" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M16.5 3.5l4 4L8 20l-5 1 1-5z"/><path d="M14 6l4 4"/></g></svg></button>
+    </div>
+    <button type="button" class="folien-laser" title="Laserpointer (L)" aria-label="Laserpointer" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.5 9.5 4 20"/><path d="M16.8 11.8 6.3 22.3"/><path d="M14.5 9.5l2.3 2.3"/><path d="M4 20l2.3 2.3"/><path d="M19 2.5v2M21.5 5h-2M16.3 2.8l1.2 1.2M21.2 7.7 20 6.5"/></g><circle cx="18.3" cy="6.2" r="2.1" fill="#ef4444"/></svg></button>
+    <button type="button" class="folien-neu" title="Leere karierte Folie nach dieser einfügen, quer oder hoch (nur auf diesem Gerät)" aria-label="Leere Folie einfügen"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    <!-- tafelbild-werkzeug: knoepfe ende -->
+    <button type="button" class="folien-vollbild" title="Vollbild (F)" aria-label="Vollbild">⛶</button>
+  </div>
+</header>
+<canvas class="laser-flaeche" hidden></canvas>
+<main class="folien">
+<section class="folie folie-eigen" role="tabpanel" id="folie-1">
+  <div class="content-block block-eigen" data-eigen="pyeditor">
+    <script type="application/json" class="eigen-konfig">{"daten": {"code": "for i in range(5):\n    print(i)\n", "palette": {"funktionen": ["print"], "bausteine": ["for"]}, "erwartet": "0\n1\n2\n3\n4\n"}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der Folie "pyeditor" (tafelbild bau/test fuehrt ihn aus). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+  const bis = async (fn, ms) => { const ende = Date.now() + ms; while (Date.now() < ende) { if (fn()) return true; await warte(100); } return !!fn(); };
+  const erg = [];
+  const P = block.pyed;
+  const $ = s => block.querySelector(s);
+  const d = konfig.daten;
+  const status = () => $('.ov-python-status').textContent;
+
+  erg.push(['Editor zeigt den Startcode', P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+  erg.push(['Kein "Code laden", keine Welt/Turtle', !block.querySelector('.ov-lehrer-leiste, .cv-buehne, .ov-welt'), '']);
+  const ok = await bis(() => status() === 'Python bereit', 90000);
+  erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
+  if (!ok) return erg;
+
+  // Ausfuehren: dasselbe Ergebnis wie Python (gerechnet von der Engine im Worker), Zeile 2 laeuft mit
+  $('.ov-ausfuehren').click();
+  let lief = false;
+  await bis(() => { lief = lief || !!block.querySelector('.python-line.run-line'); return false; }, 600);
+  const erwartet = d.erwartet;
+  const fertig = await bis(() => !block.querySelector('.python-line.run-line') && $('.ov-konsole').textContent !== 'Noch keine Ausgabe.', 15000);
+  const ausgabe = $('.ov-konsole').textContent;
+  erg.push(['Ausführen zeigt die Ausgabe' + (erwartet ? ' (wie erwartet)' : ''), fertig && (erwartet ? ausgabe === erwartet : ausgabe.length > 0), JSON.stringify(ausgabe)]);
+  erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
+
+  // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
+  P.textEditor.setCode('for i in range(5)\n    print(i)\n');
+  $('.ov-ausfuehren').click();
+  await bis(() => !$('.ov-codefehler').hidden, 5000);
+  erg.push(['Syntaxfehler: verständliche Meldung mit Zeile', /Zeile 1/.test($('.ov-codefehler').textContent) && !!block.querySelector('.python-line.error-line'),
+            $('.ov-codefehler').textContent]);
+  // Endlosschleife: Zeitlimit oder Grenze der Engine, die Folie bleibt bedienbar
+  P.textEditor.setCode('while True:\n    print(1)\n');
+  $('.ov-ausfuehren').click();
+  const zuEnde = await bis(() => !$('.ov-ausfuehren').disabled, 15000);
+  erg.push(['Endlosschleife hängt nichts auf', zuEnde, $('.ov-codefehler').textContent.slice(0, 120)]);
+  await warte(300);
+  P.textEditor.setCode(d.code);
+  $('.ov-ausfuehren').click();
+  await bis(() => !block.querySelector('.python-line.run-line') && /\n/.test($('.ov-konsole').textContent), 15000);
+
+  // Text | Bloecke
+  if (d.bloecke !== false) {
+    block.querySelector('[data-editor="block"]').click();
+    await warte(400);
+    const bloecke = P.blockEditor && P.blockEditor.ws ? P.blockEditor.ws.getAllBlocks(false).length : 0;
+    const svg = $('.cv-blockeditor svg.blocklySvg');
+    const r = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
+    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && P.editor.getCode().trim() === d.code.trim(),
+              `${bloecke} Blöcke, ${Math.round(r.width)}x${Math.round(r.height)}`]);
+    const bilder = [...block.querySelectorAll('.cv-blockeditor image')].map(i => i.getAttribute('xlink:href') || i.getAttribute('href') || '').filter(Boolean);   // leer: Platzhalter von Blockly
+    erg.push(['Blockly-Bilder eingebettet', bilder.every(h => h.startsWith('data:')), bilder.filter(h => !h.startsWith('data:')).join(', ')]);
+    block.querySelector('[data-editor="text"]').click();
+    await warte(200);
+    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+  }
+  return erg;
+}
+</script>
+  </div>
+</section>
+</main>
+<!-- tafelbild-werkzeug: skripte geteilt -->
+<script src="../../../bibliothek/tafelbild-86e3185a9a55/tafelbild.js"></script>
+<script>
+window.TafelBibliothek = (function () {
+  'use strict';
+  // Name -> Adresse des geteilten Ordners (veroeffentlicht) oder null (alles eingebettet, siehe script.tafel-datei)
+  const BASIS = {"pyeditor": "../../../bibliothek/pyeditor-9e43a25a3806/"};
+  function eingebettet(b, d) {
+    for (const el of document.querySelectorAll('script.tafel-datei')) if (el.dataset.bibliothek === b && el.dataset.datei === d) return el;
+    return null;
+  }
+  async function datei(b, d) {
+    const el = eingebettet(b, d);
+    if (el) {
+      const s = atob(el.textContent.trim());
+      const a = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+      return a;
+    }
+    if (!BASIS[b]) throw new Error(`Bibliothek ${b}: ${d} fehlt`);
+    const r = await fetch(BASIS[b] + d);
+    if (!r.ok) throw new Error(`${BASIS[b] + d}: HTTP ${r.status}`);
+    return new Uint8Array(await r.arrayBuffer());
+  }
+  const text = async (b, d) => new TextDecoder().decode(await datei(b, d));
+  return { datei, text, basis: BASIS };
+}());
+</script>
+<script src="../../../bibliothek/pyeditor-9e43a25a3806/pyeditor-lib.js"></script>
+<script>
+/* pyeditor.js – GEBAUT von python-editor/bauen.py aus python-editor/folie.js. */
+/* Folie "pyeditor": die Code-Spalte einer ProgVenture-Aufgabe (codeventure/aufgabe.html) als Tafelbild-Folie –
+ * Datei-Reiter main.py, "Text | Blöcke", Editor, Ausführen, Ausgabe. Ohne Aufgabe, Welt (Turtle), Palette und
+ * "Code laden". Markup, Texte und Ablauf wie im Buch (cv-aufgabe.js: ausfuehren, zeichne, zeigeEditorWahl).
+ *
+ * konfig.daten: {code, modus: "text"|"block", bloecke: true, palette: {funktionen, bausteine}, modul: 10,
+ *                stil: "natuerlich"|"python", hoehe: 480}
+ *   hoehe = Hoehe des Editors in Buch-Pixeln, die die Folie fuellt (kleiner = alles groesser). */
+(function () {
+  'use strict';
+  const MEDIA_DATEN = window.PYED_MEDIA;   // aus pyeditor-lib.js (Bibliothek)
+  const Kern = window.PythonEditorCore;
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  const BASIS_MS = 500;              // oop-game-core.js: ein Frame mit dauer 1 dauert 500 ms bei Tempo 1
+  const MAX_ABSPIELEN_MS = 8000;     // lange Ausgaben (Endlosschleife) laufen schneller durch
+
+  // ---------------------------------------------------------------- Python: ein Worker fuer alle Folien
+  // Dateien kommen aus der Bibliothek "pyeditor": eingebettet (lokale Datei) oder aus bibliothek/ der Site.
+  let lauf = null;
+  let status = ['laedt', ''];
+  const hoerer = new Set();
+  const melde = (art, text) => { status = [art, text]; hoerer.forEach(f => f(art, text)); };
+  function python() {
+    if (!lauf) {
+      const B = window.TafelBibliothek;
+      const holen = d => B.datei('pyeditor', d);
+      lauf = Promise.all([B.text('pyeditor', 'worker.js'), holen('pyodide.asm.js.gz'), holen('pyodide.asm.wasm.gz'),
+        holen('python_stdlib.zip.gz'), holen('pyodide-lock.json.gz'), holen('engine.zip')])
+        .then(([worker, asm, wasm, stdlib, lock, engine]) => {
+          const url = URL.createObjectURL(new Blob([worker], { type: 'text/javascript' }));
+          return new window.CvPython.PythonLauf({ worker: url, pyodide: { asm, wasm, stdlib, lock, engine }, engine: null }, melde);
+        });
+      lauf.catch(e => melde('kaputt', e.message));
+    }
+    return lauf;
+  }
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // Blockly-Bilder (Muelleimer, Zoom, Pfeile) liegen eingebettet vor: Verweise auf #pyed-media/... ersetzen
+  const MEDIA = '#pyed-media/';
+  function bilderErsetzen(wurzel) {
+    const pruefe = el => {
+      for (const attr of ['href', 'xlink:href']) {
+        const wert = el.getAttribute && el.getAttribute(attr);
+        if (wert && wert.startsWith(MEDIA) && MEDIA_DATEN[wert.slice(MEDIA.length)]) {
+          el.setAttribute(attr, MEDIA_DATEN[wert.slice(MEDIA.length)]);
+        }
+      }
+    };
+    new MutationObserver(liste => {
+      for (const m of liste) {
+        if (m.type === 'attributes') pruefe(m.target);
+        else m.addedNodes.forEach(n => { if (n.nodeType === 1) { pruefe(n); n.querySelectorAll('image, img').forEach(pruefe); } });
+      }
+    }).observe(wurzel, { subtree: true, childList: true, attributes: true, attributeFilter: ['href', 'xlink:href'] });
+  }
+
+  window.TafelEigen.registrieren('pyeditor', (block, konfig) => {
+    const d = konfig.daten || {};
+    const start = (d.code || '').replace(/\n?$/, '\n');
+    const ED = { modus: d.modus === 'block' ? 'block' : 'text', stil: d.stil || 'natuerlich', blockfaehig: d.bloecke !== false };
+    let vollePalette = false;
+    block.classList.add('block-pyed');
+    block.insertAdjacentHTML('beforeend', `
+<div class="pyed">
+ <div class="ov-level cv-level">
+  <div class="ov-arbeitsbereich">
+   <section class="ov-spalte-code">
+    <div class="ov-code-kopf">
+      <div class="ov-datei-tabs" role="tablist">
+        <button type="button" role="tab" class="ist-aktiv" aria-selected="true">main.py</button>
+      </div>
+      <span class="cv-zeilen"></span>
+      <span class="cv-editor-wahl"></span>
+    </div>
+    <section class="python-editor ov-editor" data-python-editor="manual">
+      <div class="python-code-shell">
+        <pre class="python-code-input" contenteditable="true" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off"
+             role="textbox" aria-label="Python-Code" aria-multiline="true" data-initial-code="${esc(JSON.stringify(start))}"></pre>
+      </div>
+    </section>
+    <div class="cv-blockbereich" hidden><div class="cv-blockeditor" aria-label="Programm aus Blöcken"></div></div>
+    <div class="ov-code-fuss">
+      <button type="button" class="ov-ausfuehren">▶ Ausführen</button>
+      <span class="ov-tastenhinweis">${MAC ? '⌘' : 'Strg'} + Enter</span>
+      <span class="ov-python-status">Python wird geladen …</span>
+    </div>
+    <section class="ov-shell" aria-label="Ausgabe des Programms">
+      <div class="ov-shell-reiter" role="tablist">
+        <button type="button" role="tab" class="ist-aktiv" aria-selected="true">Ausgabe</button>
+      </div>
+      <div class="ov-shell-inhalt">
+        <pre class="ov-konsole">Noch keine Ausgabe.</pre>
+        <div class="ov-codefehler" role="alert" hidden></div>
+      </div>
+    </section>
+   </section>
+  </div>
+ </div>
+</div>`);
+    const $ = s => block.querySelector(s);
+    const pyed = $('.pyed');
+    const bereich = $('.ov-arbeitsbereich');
+    const editorElement = $('.ov-editor');
+    const blockBereich = $('.cv-blockbereich');
+    const blockElement = $('.cv-blockeditor');
+    const knopf = $('.ov-ausfuehren');
+    const konsole = $('.ov-konsole');
+    const textEditor = window.PythonEditor.setup(editorElement);
+    let blockEditor = null;
+    let massstab = 1;
+    const imBlockmodus = () => ED.modus === 'block';
+    const editor = {
+      getCode: () => (imBlockmodus() ? blockEditor.getCode() : textEditor.getCode()),
+      markLine: z => (imBlockmodus() ? blockEditor.markLine(z) : textEditor.markLine(z)),
+      markRunLine: z => (imBlockmodus() ? blockEditor.markRunLine(z) : textEditor.markRunLine(z)),
+    };
+    bilderErsetzen(blockBereich);
+
+    // ---------------------------------------------------------------- Status von Python (wie cv-aufgabe.js)
+    const statusEl = $('.ov-python-status');
+    const zeigeStatus = (art, text) => {
+      statusEl.textContent = { laedt: 'Python wird geladen …', bereit: 'Python bereit', kaputt: `Python konnte nicht geladen werden: ${text || ''}` }[art];
+      statusEl.classList.toggle('ist-fehler', art === 'kaputt');
+    };
+    hoerer.add(zeigeStatus);
+    python();
+    zeigeStatus(...status);
+
+    // ---------------------------------------------------------------- Groesse: Buch-Pixel -> Folie
+    function skaliere() {
+      const h = block.clientHeight - (block.querySelector('.sim-titel') || { offsetHeight: 0 }).offsetHeight;
+      const w = block.clientWidth;
+      if (!h || !w) return;
+      massstab = Math.max(0.6, Math.min(h / (d.hoehe || 480), w / 640));
+      pyed.style.setProperty('--pp', `${massstab}px`);
+      pyed.style.setProperty('--pr', `${15 * massstab}px`);
+      if (blockEditor && imBlockmodus()) { blockEditor.groesse(); blockSkala(); }
+    }
+    function blockSkala() {
+      if (blockEditor && blockEditor.ws) blockEditor.ws.setScale(0.8 * massstab);
+    }
+    new ResizeObserver(skaliere).observe(block);
+    skaliere();
+
+    // ---------------------------------------------------------------- Ausfuehren und Abspielen
+    let laeuft = false;
+    let abspielNr = 0;
+    let zeile = null;
+
+    function zeigeCodefehler(z, text) {
+      const box = $('.ov-codefehler');
+      box.hidden = !text;
+      box.innerHTML = '';
+      if (!text) { editor.markLine(null); return; }
+      const kopf = document.createElement('strong');
+      kopf.textContent = z ? (imBlockmodus() ? 'Im markierten Block: ' : `Zeile ${z}: `) : '';
+      box.append(kopf, document.createTextNode(text));
+      editor.markLine(z || null);
+    }
+
+    function laufZeile(z) {
+      if (z === zeile) return;
+      zeile = z;
+      editor.markRunLine(z);
+    }
+
+    function anhalten() {
+      abspielNr += 1;
+      laufZeile(null);
+    }
+
+    const warte = ms => new Promise(r => setTimeout(r, ms));
+    async function abspielen(frames) {
+      const nr = ++abspielNr;
+      const gesamt = frames.reduce((s, f) => s + BASIS_MS * (f.dauer || 0), 0);
+      const tempo = Math.max(1, gesamt / MAX_ABSPIELEN_MS);
+      for (const f of frames) {
+        if (nr !== abspielNr) return false;
+        konsole.textContent = f.ausgabe || '(keine Ausgabe)';
+        laufZeile(f.zeile || null);
+        const ms = (BASIS_MS * (f.dauer || 0)) / tempo;
+        if (ms > 0) await warte(ms);
+        $('.ov-shell-inhalt').scrollTop = 1e9;
+      }
+      if (nr !== abspielNr) return false;
+      laufZeile(null);
+      return true;
+    }
+
+    async function ausfuehren() {
+      if (laeuft) return;
+      anhalten();
+      const roh = editor.getCode();
+      zeigeCodefehler(null, '');
+      const offen = Kern.offenePlatzhalter(roh);
+      if (offen.length) { zeigeCodefehler(offen[0].zeile, Kern.meldungOffen(offen)); return; }
+      const code = Kern.fuelleOptionale(roh);
+      laeuft = true;
+      knopf.disabled = true;
+      let erg;
+      try {
+        erg = await (await python()).fuehreAus(code, [{}], {}, true);
+      } catch (e) {
+        konsole.textContent = 'Noch keine Ausgabe.';
+        zeigeCodefehler(null, `Python konnte das Programm nicht ausführen. ${e.message}`);
+        return;
+      } finally {
+        laeuft = false;
+        knopf.disabled = false;
+      }
+      if (erg.fehler) {                          // Syntaxfehler: nichts lief
+        konsole.textContent = 'Noch keine Ausgabe.';
+        zeigeCodefehler(erg.fehler.zeile, erg.fehler.text);
+        return;
+      }
+      const test = erg.tests[0] || { frames: [], ausgabe: '' };
+      const fertig = await abspielen(test.frames.length ? test.frames : [{ ausgabe: test.ausgabe }]);
+      if (fertig && test.fehler) zeigeCodefehler(test.fehler.zeile, test.fehler.text);
+    }
+
+    knopf.addEventListener('click', ausfuehren);
+    // Tasten im Editor gehoeren dem Editor: Ziffern, Pfeile, F, S, L wechseln sonst Folie oder Werkzeug
+    pyed.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); ausfuehren(); return; }
+      if (e.target.isContentEditable) e.stopPropagation();
+    });
+    editorElement.addEventListener('beforeinput', () => { anhalten(); zeigeCodefehler(null, ''); });
+
+    // ---------------------------------------------------------------- Text | Bloecke (wie cv-aufgabe.js)
+    function blockOptionen() {
+      return { welt: 'konsole', stil: ED.stil, namen: {}, sprache: 'en', bilder: {}, alleBilder: [],
+        palette: d.palette || { funktionen: ['print'], bausteine: ['for'] }, modul: d.modul || 10, media: MEDIA, hilfe: {},
+        beiAenderung: () => blockSkala() };
+    }
+
+    function zeigeEditor() {
+      const blockmodus = imBlockmodus();
+      editorElement.hidden = blockmodus;
+      blockBereich.hidden = !blockmodus;
+      bereich.classList.toggle('ist-blockmodus', blockmodus);
+      if (blockmodus && !blockEditor) blockEditor = window.CvBlockeditor.setup(blockElement, blockOptionen());
+      if (blockmodus) { blockEditor.groesse(); blockSkala(); }
+      zeigeEditorWahl();
+    }
+
+    function zeigeEditorWahl() {
+      let html = '';
+      if (ED.blockfaehig) {
+        html += `<span class="cv-umschalter" role="group" aria-label="Programmieren mit">
+        <button type="button" data-editor="text" class="${imBlockmodus() ? '' : 'ist-aktiv'}" aria-pressed="${!imBlockmodus()}">Text</button>
+        <button type="button" data-editor="block" class="${imBlockmodus() ? 'ist-aktiv' : ''}" aria-pressed="${imBlockmodus()}">Blöcke</button></span>`;
+      }
+      if (imBlockmodus()) {
+        html += `<span class="cv-umschalter" role="group" aria-label="Beschriftung der Blöcke">
+        <button type="button" data-blockstil="natuerlich" class="${ED.stil === 'python' ? '' : 'ist-aktiv'}" title="Blöcke in Worten beschriften">Klartext</button>
+        <button type="button" data-blockstil="python" class="${ED.stil === 'python' ? 'ist-aktiv' : ''}" title="Blöcke wie in Python beschriften">Python</button></span>`;
+        html += `<button type="button" class="cv-alle-bloecke${vollePalette ? ' ist-aktiv' : ''}" data-volle-palette aria-pressed="${vollePalette}">
+          ${vollePalette ? '◂ Blöcke der Aufgabe' : 'Alle Blöcke ▸'}</button>`;
+      }
+      $('.cv-editor-wahl').innerHTML = html;
+    }
+
+    function wechsleEditor(neu) {
+      if (neu === ED.modus) return;
+      anhalten();
+      const code = editor.getCode();
+      zeigeCodefehler(null, '');
+      if (neu === 'block') {
+        ED.modus = 'block';
+        zeigeEditor();
+        const fehler = blockEditor.setCode(code);
+        if (fehler) {
+          ED.modus = 'text';
+          zeigeEditor();
+          zeigeCodefehler(fehler.zeile || null, `Das geht so nicht als Blöcke. ${fehler.fehler}`);
+          return;
+        }
+        blockSkala();
+      } else {
+        const lose = blockEditor.lose();
+        if (lose && !window.confirm(`${lose === 1 ? 'Ein Block hängt' : `${lose} Blöcke hängen`} nicht am Programm und ${lose === 1 ? 'fällt' : 'fallen'} beim Wechsel weg. Trotzdem zum Text wechseln?`)) return;
+        ED.modus = 'text';
+        textEditor.setCode(code);
+        zeigeEditor();
+      }
+    }
+
+    $('.cv-editor-wahl').addEventListener('click', e => {
+      const wahl = e.target.closest('[data-editor]');
+      if (wahl) { wechsleEditor(wahl.dataset.editor); return; }
+      const stil = e.target.closest('[data-blockstil]');
+      if (stil && stil.dataset.blockstil !== ED.stil) {
+        ED.stil = stil.dataset.blockstil;
+        blockEditor.setze({ stil: ED.stil });
+        zeigeEditorWahl();
+        return;
+      }
+      if (e.target.closest('[data-volle-palette]')) {
+        vollePalette = !vollePalette;
+        blockEditor.setze({ voll: vollePalette });
+        zeigeEditorWahl();
+      }
+    });
+
+    zeigeEditor();
+    if (imBlockmodus()) {
+      const fehler = blockEditor.setCode(start);
+      if (fehler) { ED.modus = 'text'; textEditor.setCode(start); zeigeEditor(); }
+    }
+    // Fuer Tests und die Konsole: Zugriff auf die Folie
+    block.pyed = { editor, textEditor, get blockEditor() { return blockEditor; }, ausfuehren, wechsleEditor,
+      get modus() { return ED.modus; }, get massstab() { return massstab; } };
+  });
+}());
+
+</script>
+<script>window.TafelEigen.starten();</script>
+
+<link rel="stylesheet" href="../../../bibliothek/vorlage-7813435cd043/6c944dc1e5fc.css">
+</body>
+</html>
