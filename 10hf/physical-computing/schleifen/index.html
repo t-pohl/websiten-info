@@ -24,8 +24,8 @@
   <meta name="tafel-bibliothek" content="bibliothek/vorlage-7813435cd043/">
   <link rel="stylesheet" href="../../../bibliothek/tafelbild-ac4124e082ba/tafelbild.css">
   <script type="application/json" id="tafelbild-quelle">{"titel": "Schleifen in Python", "folien": [{"art": "eigen", "reiter": "#1", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "daten": {"code": "for i in range(5):\n    print(i)\n", "palette": {"funktionen": ["print"], "bausteine": ["for"]}, "erwartet": "0\n1\n2\n3\n4\n"}}, {"art": "eigen", "reiter": "#2", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Ändere das Programm so, dass aus dem Quadrat ein Siebeneck wird."], "daten": {"code": "for i in range(4):\n    forward(60)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 4, "geschlossen": true}}, {"art": "eigen", "reiter": "#3", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Wie viele Striche zeichnet dieses Programm?"], "daten": {"code": "for i in range(3):\n    for j in range(4):\n        forward(50)\n        left(90)\n    left(120)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 12, "geschlossen": true}}, {"art": "eigen", "reiter": "#4", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Führe eine Funktion quadrat(seite) ein und nutze sie, um das Programm zu kürzen."], "daten": {"code": "for i in range(4):\n    forward(30)\n    left(90)\nfor i in range(4):\n    forward(60)\n    left(90)\nfor i in range(4):\n    forward(90)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for", "def"]}, "strecken": 12, "geschlossen": true}}, {"art": "eigen", "reiter": "#5", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Das Programm zeichnet ein Quadrat mit der Seitenlänge aus der Variablen breite. Füge eine zweite Variable **hoehe = 40** hinzu und ändere das Programm so, dass ein **Rechteck** entsteht: 100 breit und 40 hoch."], "daten": {"code": "breite = 100\nfor i in range(2):\n    forward(breite)\n    left(90)\n    forward(breite)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 4, "geschlossen": true}}]}</script>
-  <meta name="tafel-bibliothek" content="bibliothek/pyeditor-a3dda0c6ae0f/">
-  <link rel="stylesheet" href="../../../bibliothek/pyeditor-a3dda0c6ae0f/pyeditor.css">
+  <meta name="tafel-bibliothek" content="bibliothek/pyeditor-6c3e537a077f/">
+  <link rel="stylesheet" href="../../../bibliothek/pyeditor-6c3e537a077f/pyeditor.css">
 </head>
 <body class="offline-buch folien-modus">
 <header class="folien-kopf">
@@ -79,9 +79,11 @@ async (block, konfig) => {
     // Abspiel-Knoepfe des Buchs unter der Buehne, ganz im Fenster
     const st = $('.ov-steuerung');
     const sr = st ? st.getBoundingClientRect() : null;
-    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => k.textContent).join(' ') : '';
-    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
-              && knoepfe === '⏮ |⏴ ▶ ⏵| ⏭' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
+    // Symbole als SVG (abspiel-symbole.js), keine Schriftzeichen: auf dem iPad waeren ⏮ ⏸ ⏭ Emojis
+    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => `${k.dataset.symbol}:${k.querySelectorAll('svg.ov-symbol').length}`
+                                                                    + (k.textContent.trim() ? ':Text' : '')).join(' ') : '';
+    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne, Symbole als SVG', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
+              && knoepfe === 'anfang:1 zurueck:1 play:2 schritt:1 ende:1' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
     erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
               && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
   } else {
@@ -152,9 +154,10 @@ async (block, konfig) => {
               JSON.stringify({ amAnfang, zwei, eins, amEnde })]);
     drueck('play');                                   // am Ende: von vorn
     await warte(150);
-    const spielt = P.abspieler.laeuft && $('[data-ab="play"]').textContent === '⏸';
+    const sichtbar = () => [...$('[data-ab="play"]').querySelectorAll('svg')].filter(s => getComputedStyle(s).display !== 'none').map(s => s.getAttribute('class')).join();
+    const spielt = P.abspieler.laeuft && sichtbar() === 'ov-symbol ov-symbol-pause';
     drueck('play');
-    const steht = !P.abspieler.laeuft && $('[data-ab="play"]').textContent === '▶' && P.abspieler.index < n;
+    const steht = !P.abspieler.laeuft && sichtbar() === 'ov-symbol ov-symbol-play' && P.abspieler.index < n;
     erg.push(['Knöpfe: ▶ spielt von vorn, ⏸ hält an', spielt && steht, `Schritt ${P.abspieler.index}/${n}`]);
     drueck('ende');
   } else {
@@ -229,9 +232,11 @@ async (block, konfig) => {
     // Abspiel-Knoepfe des Buchs unter der Buehne, ganz im Fenster
     const st = $('.ov-steuerung');
     const sr = st ? st.getBoundingClientRect() : null;
-    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => k.textContent).join(' ') : '';
-    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
-              && knoepfe === '⏮ |⏴ ▶ ⏵| ⏭' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
+    // Symbole als SVG (abspiel-symbole.js), keine Schriftzeichen: auf dem iPad waeren ⏮ ⏸ ⏭ Emojis
+    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => `${k.dataset.symbol}:${k.querySelectorAll('svg.ov-symbol').length}`
+                                                                    + (k.textContent.trim() ? ':Text' : '')).join(' ') : '';
+    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne, Symbole als SVG', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
+              && knoepfe === 'anfang:1 zurueck:1 play:2 schritt:1 ende:1' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
     erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
               && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
   } else {
@@ -302,9 +307,10 @@ async (block, konfig) => {
               JSON.stringify({ amAnfang, zwei, eins, amEnde })]);
     drueck('play');                                   // am Ende: von vorn
     await warte(150);
-    const spielt = P.abspieler.laeuft && $('[data-ab="play"]').textContent === '⏸';
+    const sichtbar = () => [...$('[data-ab="play"]').querySelectorAll('svg')].filter(s => getComputedStyle(s).display !== 'none').map(s => s.getAttribute('class')).join();
+    const spielt = P.abspieler.laeuft && sichtbar() === 'ov-symbol ov-symbol-pause';
     drueck('play');
-    const steht = !P.abspieler.laeuft && $('[data-ab="play"]').textContent === '▶' && P.abspieler.index < n;
+    const steht = !P.abspieler.laeuft && sichtbar() === 'ov-symbol ov-symbol-play' && P.abspieler.index < n;
     erg.push(['Knöpfe: ▶ spielt von vorn, ⏸ hält an', spielt && steht, `Schritt ${P.abspieler.index}/${n}`]);
     drueck('ende');
   } else {
@@ -379,9 +385,11 @@ async (block, konfig) => {
     // Abspiel-Knoepfe des Buchs unter der Buehne, ganz im Fenster
     const st = $('.ov-steuerung');
     const sr = st ? st.getBoundingClientRect() : null;
-    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => k.textContent).join(' ') : '';
-    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
-              && knoepfe === '⏮ |⏴ ▶ ⏵| ⏭' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
+    // Symbole als SVG (abspiel-symbole.js), keine Schriftzeichen: auf dem iPad waeren ⏮ ⏸ ⏭ Emojis
+    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => `${k.dataset.symbol}:${k.querySelectorAll('svg.ov-symbol').length}`
+                                                                    + (k.textContent.trim() ? ':Text' : '')).join(' ') : '';
+    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne, Symbole als SVG', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
+              && knoepfe === 'anfang:1 zurueck:1 play:2 schritt:1 ende:1' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
     erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
               && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
   } else {
@@ -452,9 +460,10 @@ async (block, konfig) => {
               JSON.stringify({ amAnfang, zwei, eins, amEnde })]);
     drueck('play');                                   // am Ende: von vorn
     await warte(150);
-    const spielt = P.abspieler.laeuft && $('[data-ab="play"]').textContent === '⏸';
+    const sichtbar = () => [...$('[data-ab="play"]').querySelectorAll('svg')].filter(s => getComputedStyle(s).display !== 'none').map(s => s.getAttribute('class')).join();
+    const spielt = P.abspieler.laeuft && sichtbar() === 'ov-symbol ov-symbol-pause';
     drueck('play');
-    const steht = !P.abspieler.laeuft && $('[data-ab="play"]').textContent === '▶' && P.abspieler.index < n;
+    const steht = !P.abspieler.laeuft && sichtbar() === 'ov-symbol ov-symbol-play' && P.abspieler.index < n;
     erg.push(['Knöpfe: ▶ spielt von vorn, ⏸ hält an', spielt && steht, `Schritt ${P.abspieler.index}/${n}`]);
     drueck('ende');
   } else {
@@ -529,9 +538,11 @@ async (block, konfig) => {
     // Abspiel-Knoepfe des Buchs unter der Buehne, ganz im Fenster
     const st = $('.ov-steuerung');
     const sr = st ? st.getBoundingClientRect() : null;
-    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => k.textContent).join(' ') : '';
-    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
-              && knoepfe === '⏮ |⏴ ▶ ⏵| ⏭' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
+    // Symbole als SVG (abspiel-symbole.js), keine Schriftzeichen: auf dem iPad waeren ⏮ ⏸ ⏭ Emojis
+    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => `${k.dataset.symbol}:${k.querySelectorAll('svg.ov-symbol').length}`
+                                                                    + (k.textContent.trim() ? ':Text' : '')).join(' ') : '';
+    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne, Symbole als SVG', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
+              && knoepfe === 'anfang:1 zurueck:1 play:2 schritt:1 ende:1' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
     erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
               && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
   } else {
@@ -602,9 +613,10 @@ async (block, konfig) => {
               JSON.stringify({ amAnfang, zwei, eins, amEnde })]);
     drueck('play');                                   // am Ende: von vorn
     await warte(150);
-    const spielt = P.abspieler.laeuft && $('[data-ab="play"]').textContent === '⏸';
+    const sichtbar = () => [...$('[data-ab="play"]').querySelectorAll('svg')].filter(s => getComputedStyle(s).display !== 'none').map(s => s.getAttribute('class')).join();
+    const spielt = P.abspieler.laeuft && sichtbar() === 'ov-symbol ov-symbol-pause';
     drueck('play');
-    const steht = !P.abspieler.laeuft && $('[data-ab="play"]').textContent === '▶' && P.abspieler.index < n;
+    const steht = !P.abspieler.laeuft && sichtbar() === 'ov-symbol ov-symbol-play' && P.abspieler.index < n;
     erg.push(['Knöpfe: ▶ spielt von vorn, ⏸ hält an', spielt && steht, `Schritt ${P.abspieler.index}/${n}`]);
     drueck('ende');
   } else {
@@ -679,9 +691,11 @@ async (block, konfig) => {
     // Abspiel-Knoepfe des Buchs unter der Buehne, ganz im Fenster
     const st = $('.ov-steuerung');
     const sr = st ? st.getBoundingClientRect() : null;
-    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => k.textContent).join(' ') : '';
-    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
-              && knoepfe === '⏮ |⏴ ▶ ⏵| ⏭' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
+    // Symbole als SVG (abspiel-symbole.js), keine Schriftzeichen: auf dem iPad waeren ⏮ ⏸ ⏭ Emojis
+    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => `${k.dataset.symbol}:${k.querySelectorAll('svg.ov-symbol').length}`
+                                                                    + (k.textContent.trim() ? ':Text' : '')).join(' ') : '';
+    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne, Symbole als SVG', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
+              && knoepfe === 'anfang:1 zurueck:1 play:2 schritt:1 ende:1' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
     erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
               && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
   } else {
@@ -752,9 +766,10 @@ async (block, konfig) => {
               JSON.stringify({ amAnfang, zwei, eins, amEnde })]);
     drueck('play');                                   // am Ende: von vorn
     await warte(150);
-    const spielt = P.abspieler.laeuft && $('[data-ab="play"]').textContent === '⏸';
+    const sichtbar = () => [...$('[data-ab="play"]').querySelectorAll('svg')].filter(s => getComputedStyle(s).display !== 'none').map(s => s.getAttribute('class')).join();
+    const spielt = P.abspieler.laeuft && sichtbar() === 'ov-symbol ov-symbol-pause';
     drueck('play');
-    const steht = !P.abspieler.laeuft && $('[data-ab="play"]').textContent === '▶' && P.abspieler.index < n;
+    const steht = !P.abspieler.laeuft && sichtbar() === 'ov-symbol ov-symbol-play' && P.abspieler.index < n;
     erg.push(['Knöpfe: ▶ spielt von vorn, ⏸ hält an', spielt && steht, `Schritt ${P.abspieler.index}/${n}`]);
     drueck('ende');
   } else {
@@ -807,7 +822,7 @@ async (block, konfig) => {
 window.TafelBibliothek = (function () {
   'use strict';
   // Name -> Adresse des geteilten Ordners (veroeffentlicht) oder null (alles eingebettet, siehe script.tafel-datei)
-  const BASIS = {"pyeditor": "../../../bibliothek/pyeditor-a3dda0c6ae0f/"};
+  const BASIS = {"pyeditor": "../../../bibliothek/pyeditor-6c3e537a077f/"};
   function eingebettet(b, d) {
     for (const el of document.querySelectorAll('script.tafel-datei')) if (el.dataset.bibliothek === b && el.dataset.datei === d) return el;
     return null;
@@ -829,14 +844,14 @@ window.TafelBibliothek = (function () {
   return { datei, text, basis: BASIS };
 }());
 </script>
-<script src="../../../bibliothek/pyeditor-a3dda0c6ae0f/pyeditor_lib.js"></script>
+<script src="../../../bibliothek/pyeditor-6c3e537a077f/pyeditor_lib.js"></script>
 <script>
 /* pyeditor.js – GEBAUT von Python_Editor/bauen.py aus Python_Editor/folie.js. */
 /* Folie "pyeditor": die Code-Spalte einer ProgVenture-Aufgabe (codeventure/aufgabe.html) als Tafelbild-Folie –
  * Datei-Reiter main.py, "Text | Blöcke", Editor, Ausführen, Ausgabe. Ohne Aufgabe, Palette und "Code laden".
  * Mit welt: "turtle" links die Bühne des Buchs (Turtle, Gitter, Spur), sonst nur die Code-Spalte. Unter der Bühne die
  * Abspiel-Knöpfe des Buchs (Anfang, Schritt zurück, Abspielen/Anhalten, Schritt weiter, Ende, Tempo 🐢–🐇), gesteuert vom
- * Abspieler aus oop-game-core.js wie in cv-aufgabe.js (ladeTest, zeichne, schleife).
+ * Abspieler aus oop-game-core.js wie in cv-aufgabe.js (ladeTest, zeichne, schleife), Symbole aus abspiel-symbole.js.
  * Markup, Texte und Ablauf wie im Buch (cv-aufgabe.js: ausfuehren, zeichne, zeichneTurtle, zeigeEditorWahl).
  *
  * konfig.daten: {code, modus: "text"|"block", bloecke: true, palette: {funktionen, bausteine}, modul: 10,
@@ -916,11 +931,11 @@ window.TafelBibliothek = (function () {
    <section class="ov-spalte-aufgabe pyed-weltspalte">
     <div class="ov-welt"><div class="cv-buehne" aria-label="Welt"></div></div>
     <div class="ov-steuerung">
-      <button type="button" data-ab="anfang" aria-label="Zum Anfang">⏮</button>
-      <button type="button" data-ab="zurueck" aria-label="Einen Schritt zurück">|⏴</button>
-      <button type="button" data-ab="play" class="ov-play" aria-label="Abspielen">▶</button>
-      <button type="button" data-ab="schritt" aria-label="Einen Schritt weiter">⏵|</button>
-      <button type="button" data-ab="ende" aria-label="Zum Ende">⏭</button>
+      <button type="button" data-ab="anfang" data-symbol="anfang" aria-label="Zum Anfang">⏮</button>
+      <button type="button" data-ab="zurueck" data-symbol="zurueck" aria-label="Einen Schritt zurück">|⏴</button>
+      <button type="button" data-ab="play" data-symbol="play" class="ov-play" aria-label="Abspielen">▶</button>
+      <button type="button" data-ab="schritt" data-symbol="schritt" aria-label="Einen Schritt weiter">⏵|</button>
+      <button type="button" data-ab="ende" data-symbol="ende" aria-label="Zum Ende">⏭</button>
       <label class="ov-tempo">
         <span aria-hidden="true">🐢</span>
         <input type="range" class="pyed-tempo" min="0" max="5" step="1" value="2" aria-label="Tempo">
@@ -969,6 +984,7 @@ window.TafelBibliothek = (function () {
  </div>
 </div>`);
     const $ = s => block.querySelector(s);
+    window.AbspielSymbole.einsetzen(block);   // Buch: abspiel-symbole.js (SVG statt ⏮ ⏸ ⏭, auf dem iPad sonst Emojis)
     const pyed = $('.pyed');
     const bereich = $('.ov-arbeitsbereich');
     const editorElement = $('.ov-editor');
@@ -1097,7 +1113,7 @@ window.TafelBibliothek = (function () {
     function zeigeKnoepfe() {
       if (WELT !== 'turtle') return;
       const play = $('[data-ab="play"]');
-      play.textContent = ab.laeuft ? '⏸' : '▶';
+      play.classList.toggle('ist-laeuft', ab.laeuft);   // Symbol Play/Pause: abspiel-symbole.js, ventures.css
       play.setAttribute('aria-label', ab.laeuft ? 'Anhalten' : 'Abspielen');
       $('.ov-schritt-info').textContent = ab.frames.length > 1 ? `Schritt ${ab.index}/${ab.frames.length - 1}` : '';
     }

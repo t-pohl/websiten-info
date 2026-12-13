@@ -183,6 +183,9 @@
   font-size: calc(.95 * var(--pr)); cursor: pointer; display: grid; place-items: center;}
 .pyed .ov-steuerung > button:hover {background: var(--ov-gruen-dunkel);}
 .pyed .ov-steuerung > .ov-play {width: calc(42 * var(--pp)); height: calc(42 * var(--pp)); font-size: calc(1.1 * var(--pr));}
+.pyed .ov-steuerung .ov-symbol {display: block; width: 1.25em; height: 1.25em; fill: currentColor;}
+.pyed .ov-steuerung .ov-play .ov-symbol-pause, .pyed .ov-steuerung .ov-play.ist-laeuft .ov-symbol-play {display: none;}
+.pyed .ov-steuerung .ov-play.ist-laeuft .ov-symbol-pause {display: block;}
 .pyed .ov-tempo {display: inline-flex; align-items: center; gap: calc(.35 * var(--pr)); padding: calc(.3 * var(--pr)) calc(.7 * var(--pr)); background: var(--ov-gruen-zart); border-radius: calc(999 * var(--pp)); margin-left: calc(.3 * var(--pr));}
 .pyed .ov-tempo input {width: calc(90 * var(--pp)); accent-color: var(--ov-gruen);}
 .pyed #ov-tempo-anzeige {font-variant-numeric: tabular-nums; min-width: 2.6em; font-size: calc(.85 * var(--pr)); color: var(--ov-text-leise);}

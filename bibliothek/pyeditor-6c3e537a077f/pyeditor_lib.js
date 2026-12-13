@@ -702,6 +702,47 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
 }));
 
 ;
+/* ===== Buch: ventures_kern/static/js/abspiel-symbole.js ===== */
+/* Symbole der Abspiel-Knoepfe (.ov-steuerung: Anfang, Schritt zurueck, Abspielen/Anhalten, Schritt weiter, Ende) als SVG.
+ *
+ * Bisher standen dort Schriftzeichen (⏮ |⏴ ▶ ⏸ ⏵| ⏭). iOS zeigt ⏮, ⏸ und ⏭ als bunte Emojis mit grauem Kasten,
+ * die anderen als Text - die Knoepfe sahen auf dem iPad uneinheitlich aus. SVG sieht ueberall gleich aus.
+ *
+ * Knoepfe tragen data-symbol="anfang|zurueck|play|schritt|ende"; das Zeichen im Knopf bleibt als Ersatz, falls dieses
+ * Skript fehlt. Der Play-Knopf bekommt beide Symbole; die Klasse "ist-laeuft" am Knopf zeigt Pause statt Play
+ * (Stil in ventures.css). Neue Knoepfe nach dem Laden: AbspielSymbole.einsetzen(wurzel).
+ */
+(function () {
+  'use strict';
+  // viewBox 0 0 24 24, gefuellt mit currentColor (weiss auf dem gruenen Knopf)
+  const PFADE = {
+    anfang: 'M5 6h2.2v12H5zM12.6 6v12L7.4 12zM19 6v12l-5.2-6z',
+    zurueck: 'M6.5 6h2.4v12H6.5zM17.5 6v12l-7.4-6z',
+    play: 'M8.5 5.5v13l10.5-6.5z',
+    pause: 'M7 6h3.6v12H7zM13.4 6H17v12h-3.6z',
+    schritt: 'M6.5 6v12l7.4-6zM15.1 6h2.4v12h-2.4z',
+    ende: 'M5 6v12l5.2-6zM11.4 6v12l5.2-6zM16.8 6H19v12h-2.2z',
+  };
+
+  function svg(name, klasse) {
+    return `<svg class="ov-symbol${klasse ? ` ${klasse}` : ''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">`
+      + `<path d="${PFADE[name]}"/></svg>`;
+  }
+
+  function einsetzen(wurzel) {
+    (wurzel || document).querySelectorAll('[data-symbol]').forEach(knopf => {
+      const name = knopf.dataset.symbol;
+      if (!PFADE[name]) return;
+      knopf.innerHTML = name === 'play' ? svg('play', 'ov-symbol-play') + svg('pause', 'ov-symbol-pause') : svg(name);
+    });
+  }
+
+  window.AbspielSymbole = { einsetzen, svg, PFADE };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => einsetzen());
+  else einsetzen();
+}());
+
+;
 /* ===== Buch: ventures_kern/static/js/python-editor-core.js ===== */
 /* Python-Editor – reine Logik ohne DOM (im Browser und in Node testbar).
  *

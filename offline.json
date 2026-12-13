@@ -1,5 +1,5 @@
 {
- "version": "415fe653d8d5b89e",
+ "version": "4d265812fcc99fc0",
  "dateien": [
   {
    "url": "",
@@ -63,8 +63,8 @@
   },
   {
    "url": "10hf/physical-computing/schleifen/",
-   "hash": "165a48f4bc58c5a9",
-   "bytes": 89456,
+   "hash": "cb83f2552b741284",
+   "bytes": 92150,
    "art": "seite"
   },
   {
@@ -134,55 +134,55 @@
    "art": "seite"
   },
   {
-   "url": "bibliothek/pyeditor-a3dda0c6ae0f/bibliothek.json",
+   "url": "bibliothek/pyeditor-6c3e537a077f/bibliothek.json",
    "hash": "e0fb9bfb52bbe127",
    "bytes": 389,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-a3dda0c6ae0f/engine.zip",
+   "url": "bibliothek/pyeditor-6c3e537a077f/engine.zip",
    "hash": "1169cc1da6e04314",
    "bytes": 26113,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-a3dda0c6ae0f/pyeditor.css",
-   "hash": "da69ed0ed9224f9a",
-   "bytes": 216491,
+   "url": "bibliothek/pyeditor-6c3e537a077f/pyeditor.css",
+   "hash": "5b479761297026d0",
+   "bytes": 216786,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-a3dda0c6ae0f/pyeditor_lib.js",
-   "hash": "6ebcadc602f83864",
-   "bytes": 958483,
+   "url": "bibliothek/pyeditor-6c3e537a077f/pyeditor_lib.js",
+   "hash": "ca432adf71e80ac7",
+   "bytes": 960398,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-a3dda0c6ae0f/pyodide.asm.js.gz",
+   "url": "bibliothek/pyeditor-6c3e537a077f/pyodide.asm.js.gz",
    "hash": "9bac3239fc2259fa",
    "bytes": 235105,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-a3dda0c6ae0f/pyodide.asm.wasm.gz",
+   "url": "bibliothek/pyeditor-6c3e537a077f/pyodide.asm.wasm.gz",
    "hash": "e73599a37b51f2f5",
    "bytes": 3137210,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-a3dda0c6ae0f/pyodide_lock.json.gz",
+   "url": "bibliothek/pyeditor-6c3e537a077f/pyodide_lock.json.gz",
    "hash": "1075b323a53a4c25",
    "bytes": 24908,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-a3dda0c6ae0f/python_stdlib.zip.gz",
+   "url": "bibliothek/pyeditor-6c3e537a077f/python_stdlib.zip.gz",
    "hash": "2ef42c8cfac32137",
    "bytes": 2320619,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-a3dda0c6ae0f/worker.js",
+   "url": "bibliothek/pyeditor-6c3e537a077f/worker.js",
    "hash": "bd51513bcad2c6c3",
    "bytes": 17695,
    "art": "bibliothek"
