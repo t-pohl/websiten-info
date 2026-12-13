@@ -24,8 +24,8 @@
   <meta name="tafel-bibliothek" content="bibliothek/vorlage-7813435cd043/">
   <link rel="stylesheet" href="../../../bibliothek/tafelbild-ac4124e082ba/tafelbild.css">
   <script type="application/json" id="tafelbild-quelle">{"titel": "Schleifen in Python", "folien": [{"art": "eigen", "reiter": "#1", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "daten": {"code": "for i in range(5):\n    print(i)\n", "palette": {"funktionen": ["print"], "bausteine": ["for"]}, "erwartet": "0\n1\n2\n3\n4\n"}}, {"art": "eigen", "reiter": "#2", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Ändere das Programm so, dass aus dem Quadrat ein Siebeneck wird."], "daten": {"code": "for i in range(4):\n    forward(60)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 4, "geschlossen": true}}, {"art": "eigen", "reiter": "#3", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Wie viele Striche zeichnet dieses Programm?"], "daten": {"code": "for i in range(3):\n    for j in range(4):\n        forward(50)\n        left(90)\n    left(120)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 12, "geschlossen": true}}, {"art": "eigen", "reiter": "#4", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Führe eine Funktion quadrat(seite) ein und nutze sie, um das Programm zu kürzen."], "daten": {"code": "for i in range(4):\n    forward(30)\n    left(90)\nfor i in range(4):\n    forward(60)\n    left(90)\nfor i in range(4):\n    forward(90)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for", "def"]}, "strecken": 12, "geschlossen": true}}, {"art": "eigen", "reiter": "#5", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Das Programm zeichnet ein Quadrat mit der Seitenlänge aus der Variablen breite. Füge eine zweite Variable **hoehe = 40** hinzu und ändere das Programm so, dass ein **Rechteck** entsteht: 100 breit und 40 hoch."], "daten": {"code": "breite = 100\nfor i in range(2):\n    forward(breite)\n    left(90)\n    forward(breite)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 4, "geschlossen": true}}]}</script>
-  <meta name="tafel-bibliothek" content="bibliothek/pyeditor-6f1e6a7ce341/">
-  <link rel="stylesheet" href="../../../bibliothek/pyeditor-6f1e6a7ce341/pyeditor.css">
+  <meta name="tafel-bibliothek" content="bibliothek/pyeditor-39dc9cb0431a/">
+  <link rel="stylesheet" href="../../../bibliothek/pyeditor-39dc9cb0431a/pyeditor.css">
 </head>
 <body class="offline-buch folien-modus">
 <header class="folien-kopf">
@@ -93,9 +93,9 @@ async (block, konfig) => {
   erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
   if (!ok) return erg;
 
-  // Code im Editor 2 Buch-Pixel groesser als im Buch (16 statt 14, mal Massstab)
+  // Code im Editor 6 Buch-Pixel groesser als im Buch (20 statt 14, mal Massstab)
   const px = parseFloat(getComputedStyle($('.python-code-input')).fontSize);
-  erg.push(['Code-Schrift 16 Buch-Pixel', Math.abs(px - 16 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
+  erg.push(['Code-Schrift 20 Buch-Pixel', Math.abs(px - 20 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
   // Turtle: schnellstes Tempo (8×), damit der Test nicht wartet
   const tempo = $('.pyed-tempo');
   if (tempo) { tempo.value = '5'; tempo.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -171,22 +171,25 @@ async (block, konfig) => {
     const reiter = n => $(`[data-shell-reiter="${n}"]`);
     const seite = n => $(`[data-shell="${n}"]`);
     reiter('variablen').click();
+    // Erwartet: die Namen, die der Startcode zuweist (x = ..., for x in ...); die erste Schleifenvariable wird je Schritt geprueft
+    const erwarteteNamen = [...new Set([...d.code.matchAll(/^\s*(?:for\s+)?([A-Za-z_]\w*)\s*(?:=(?!=)|\s+in\b)/gm)].map(m => m[1]))];
+    const schleifenVar = (d.code.match(/^\s*for\s+([A-Za-z_]\w*)\s+in\b/m) || [])[1];
     const namen = [...block.querySelectorAll('.cv-variablen-tabelle th:not([colspan])')].map(t => t.textContent);
     const v = seite('variablen').getBoundingClientRect();
     const gewechselt = !seite('variablen').hidden && seite('ausgabe').hidden && reiter('variablen').classList.contains('ist-aktiv') && v.height > 20;
     let schritt0 = '';
-    if (turtle) {                                       // Anfang: noch nichts, sobald i auftaucht: i = 0
+    if (turtle && schleifenVar) {                       // Anfang: noch nichts, sobald i auftaucht: i = 0
       $('[data-ab="anfang"]').click();
       const leer = !!$('.cv-variablen .ov-inspektor-leer');
       // weiter, bis i auftaucht (Folie 5: zuerst nur breite)
-      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === schleifenVar);
       for (let k = 0; k < 6 && !zeileI(); k += 1) $('[data-ab="schritt"]').click();
-      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
-      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, i: ${zeile && zeile.querySelector('td').textContent}`;
+      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === schleifenVar);
+      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, ${schleifenVar}: ${zeile && zeile.querySelector('td').textContent}`;
       $('[data-ab="ende"]').click();
     }
-    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && namen.includes('i') && (!turtle || schritt0 === 'ok'),
-              `${namen.join(', ')}; ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
+    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && erwarteteNamen.length > 0 && erwarteteNamen.every(n => namen.includes(n)) && (!turtle || !schleifenVar || schritt0 === 'ok'),
+              `${namen.join(', ')} (erwartet ${erwarteteNamen.join(', ')}); ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
     reiter('ausgabe').click();
     erg.push(['Reiter Ausgabe zeigt wieder die Ausgabe', !seite('ausgabe').hidden && seite('variablen').hidden, '']);
   }
@@ -281,9 +284,9 @@ async (block, konfig) => {
   erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
   if (!ok) return erg;
 
-  // Code im Editor 2 Buch-Pixel groesser als im Buch (16 statt 14, mal Massstab)
+  // Code im Editor 6 Buch-Pixel groesser als im Buch (20 statt 14, mal Massstab)
   const px = parseFloat(getComputedStyle($('.python-code-input')).fontSize);
-  erg.push(['Code-Schrift 16 Buch-Pixel', Math.abs(px - 16 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
+  erg.push(['Code-Schrift 20 Buch-Pixel', Math.abs(px - 20 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
   // Turtle: schnellstes Tempo (8×), damit der Test nicht wartet
   const tempo = $('.pyed-tempo');
   if (tempo) { tempo.value = '5'; tempo.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -359,22 +362,25 @@ async (block, konfig) => {
     const reiter = n => $(`[data-shell-reiter="${n}"]`);
     const seite = n => $(`[data-shell="${n}"]`);
     reiter('variablen').click();
+    // Erwartet: die Namen, die der Startcode zuweist (x = ..., for x in ...); die erste Schleifenvariable wird je Schritt geprueft
+    const erwarteteNamen = [...new Set([...d.code.matchAll(/^\s*(?:for\s+)?([A-Za-z_]\w*)\s*(?:=(?!=)|\s+in\b)/gm)].map(m => m[1]))];
+    const schleifenVar = (d.code.match(/^\s*for\s+([A-Za-z_]\w*)\s+in\b/m) || [])[1];
     const namen = [...block.querySelectorAll('.cv-variablen-tabelle th:not([colspan])')].map(t => t.textContent);
     const v = seite('variablen').getBoundingClientRect();
     const gewechselt = !seite('variablen').hidden && seite('ausgabe').hidden && reiter('variablen').classList.contains('ist-aktiv') && v.height > 20;
     let schritt0 = '';
-    if (turtle) {                                       // Anfang: noch nichts, sobald i auftaucht: i = 0
+    if (turtle && schleifenVar) {                       // Anfang: noch nichts, sobald i auftaucht: i = 0
       $('[data-ab="anfang"]').click();
       const leer = !!$('.cv-variablen .ov-inspektor-leer');
       // weiter, bis i auftaucht (Folie 5: zuerst nur breite)
-      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === schleifenVar);
       for (let k = 0; k < 6 && !zeileI(); k += 1) $('[data-ab="schritt"]').click();
-      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
-      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, i: ${zeile && zeile.querySelector('td').textContent}`;
+      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === schleifenVar);
+      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, ${schleifenVar}: ${zeile && zeile.querySelector('td').textContent}`;
       $('[data-ab="ende"]').click();
     }
-    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && namen.includes('i') && (!turtle || schritt0 === 'ok'),
-              `${namen.join(', ')}; ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
+    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && erwarteteNamen.length > 0 && erwarteteNamen.every(n => namen.includes(n)) && (!turtle || !schleifenVar || schritt0 === 'ok'),
+              `${namen.join(', ')} (erwartet ${erwarteteNamen.join(', ')}); ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
     reiter('ausgabe').click();
     erg.push(['Reiter Ausgabe zeigt wieder die Ausgabe', !seite('ausgabe').hidden && seite('variablen').hidden, '']);
   }
@@ -469,9 +475,9 @@ async (block, konfig) => {
   erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
   if (!ok) return erg;
 
-  // Code im Editor 2 Buch-Pixel groesser als im Buch (16 statt 14, mal Massstab)
+  // Code im Editor 6 Buch-Pixel groesser als im Buch (20 statt 14, mal Massstab)
   const px = parseFloat(getComputedStyle($('.python-code-input')).fontSize);
-  erg.push(['Code-Schrift 16 Buch-Pixel', Math.abs(px - 16 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
+  erg.push(['Code-Schrift 20 Buch-Pixel', Math.abs(px - 20 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
   // Turtle: schnellstes Tempo (8×), damit der Test nicht wartet
   const tempo = $('.pyed-tempo');
   if (tempo) { tempo.value = '5'; tempo.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -547,22 +553,25 @@ async (block, konfig) => {
     const reiter = n => $(`[data-shell-reiter="${n}"]`);
     const seite = n => $(`[data-shell="${n}"]`);
     reiter('variablen').click();
+    // Erwartet: die Namen, die der Startcode zuweist (x = ..., for x in ...); die erste Schleifenvariable wird je Schritt geprueft
+    const erwarteteNamen = [...new Set([...d.code.matchAll(/^\s*(?:for\s+)?([A-Za-z_]\w*)\s*(?:=(?!=)|\s+in\b)/gm)].map(m => m[1]))];
+    const schleifenVar = (d.code.match(/^\s*for\s+([A-Za-z_]\w*)\s+in\b/m) || [])[1];
     const namen = [...block.querySelectorAll('.cv-variablen-tabelle th:not([colspan])')].map(t => t.textContent);
     const v = seite('variablen').getBoundingClientRect();
     const gewechselt = !seite('variablen').hidden && seite('ausgabe').hidden && reiter('variablen').classList.contains('ist-aktiv') && v.height > 20;
     let schritt0 = '';
-    if (turtle) {                                       // Anfang: noch nichts, sobald i auftaucht: i = 0
+    if (turtle && schleifenVar) {                       // Anfang: noch nichts, sobald i auftaucht: i = 0
       $('[data-ab="anfang"]').click();
       const leer = !!$('.cv-variablen .ov-inspektor-leer');
       // weiter, bis i auftaucht (Folie 5: zuerst nur breite)
-      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === schleifenVar);
       for (let k = 0; k < 6 && !zeileI(); k += 1) $('[data-ab="schritt"]').click();
-      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
-      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, i: ${zeile && zeile.querySelector('td').textContent}`;
+      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === schleifenVar);
+      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, ${schleifenVar}: ${zeile && zeile.querySelector('td').textContent}`;
       $('[data-ab="ende"]').click();
     }
-    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && namen.includes('i') && (!turtle || schritt0 === 'ok'),
-              `${namen.join(', ')}; ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
+    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && erwarteteNamen.length > 0 && erwarteteNamen.every(n => namen.includes(n)) && (!turtle || !schleifenVar || schritt0 === 'ok'),
+              `${namen.join(', ')} (erwartet ${erwarteteNamen.join(', ')}); ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
     reiter('ausgabe').click();
     erg.push(['Reiter Ausgabe zeigt wieder die Ausgabe', !seite('ausgabe').hidden && seite('variablen').hidden, '']);
   }
@@ -657,9 +666,9 @@ async (block, konfig) => {
   erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
   if (!ok) return erg;
 
-  // Code im Editor 2 Buch-Pixel groesser als im Buch (16 statt 14, mal Massstab)
+  // Code im Editor 6 Buch-Pixel groesser als im Buch (20 statt 14, mal Massstab)
   const px = parseFloat(getComputedStyle($('.python-code-input')).fontSize);
-  erg.push(['Code-Schrift 16 Buch-Pixel', Math.abs(px - 16 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
+  erg.push(['Code-Schrift 20 Buch-Pixel', Math.abs(px - 20 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
   // Turtle: schnellstes Tempo (8×), damit der Test nicht wartet
   const tempo = $('.pyed-tempo');
   if (tempo) { tempo.value = '5'; tempo.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -735,22 +744,25 @@ async (block, konfig) => {
     const reiter = n => $(`[data-shell-reiter="${n}"]`);
     const seite = n => $(`[data-shell="${n}"]`);
     reiter('variablen').click();
+    // Erwartet: die Namen, die der Startcode zuweist (x = ..., for x in ...); die erste Schleifenvariable wird je Schritt geprueft
+    const erwarteteNamen = [...new Set([...d.code.matchAll(/^\s*(?:for\s+)?([A-Za-z_]\w*)\s*(?:=(?!=)|\s+in\b)/gm)].map(m => m[1]))];
+    const schleifenVar = (d.code.match(/^\s*for\s+([A-Za-z_]\w*)\s+in\b/m) || [])[1];
     const namen = [...block.querySelectorAll('.cv-variablen-tabelle th:not([colspan])')].map(t => t.textContent);
     const v = seite('variablen').getBoundingClientRect();
     const gewechselt = !seite('variablen').hidden && seite('ausgabe').hidden && reiter('variablen').classList.contains('ist-aktiv') && v.height > 20;
     let schritt0 = '';
-    if (turtle) {                                       // Anfang: noch nichts, sobald i auftaucht: i = 0
+    if (turtle && schleifenVar) {                       // Anfang: noch nichts, sobald i auftaucht: i = 0
       $('[data-ab="anfang"]').click();
       const leer = !!$('.cv-variablen .ov-inspektor-leer');
       // weiter, bis i auftaucht (Folie 5: zuerst nur breite)
-      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === schleifenVar);
       for (let k = 0; k < 6 && !zeileI(); k += 1) $('[data-ab="schritt"]').click();
-      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
-      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, i: ${zeile && zeile.querySelector('td').textContent}`;
+      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === schleifenVar);
+      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, ${schleifenVar}: ${zeile && zeile.querySelector('td').textContent}`;
       $('[data-ab="ende"]').click();
     }
-    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && namen.includes('i') && (!turtle || schritt0 === 'ok'),
-              `${namen.join(', ')}; ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
+    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && erwarteteNamen.length > 0 && erwarteteNamen.every(n => namen.includes(n)) && (!turtle || !schleifenVar || schritt0 === 'ok'),
+              `${namen.join(', ')} (erwartet ${erwarteteNamen.join(', ')}); ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
     reiter('ausgabe').click();
     erg.push(['Reiter Ausgabe zeigt wieder die Ausgabe', !seite('ausgabe').hidden && seite('variablen').hidden, '']);
   }
@@ -845,9 +857,9 @@ async (block, konfig) => {
   erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
   if (!ok) return erg;
 
-  // Code im Editor 2 Buch-Pixel groesser als im Buch (16 statt 14, mal Massstab)
+  // Code im Editor 6 Buch-Pixel groesser als im Buch (20 statt 14, mal Massstab)
   const px = parseFloat(getComputedStyle($('.python-code-input')).fontSize);
-  erg.push(['Code-Schrift 16 Buch-Pixel', Math.abs(px - 16 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
+  erg.push(['Code-Schrift 20 Buch-Pixel', Math.abs(px - 20 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
   // Turtle: schnellstes Tempo (8×), damit der Test nicht wartet
   const tempo = $('.pyed-tempo');
   if (tempo) { tempo.value = '5'; tempo.dispatchEvent(new Event('input', { bubbles: true })); }
@@ -923,22 +935,25 @@ async (block, konfig) => {
     const reiter = n => $(`[data-shell-reiter="${n}"]`);
     const seite = n => $(`[data-shell="${n}"]`);
     reiter('variablen').click();
+    // Erwartet: die Namen, die der Startcode zuweist (x = ..., for x in ...); die erste Schleifenvariable wird je Schritt geprueft
+    const erwarteteNamen = [...new Set([...d.code.matchAll(/^\s*(?:for\s+)?([A-Za-z_]\w*)\s*(?:=(?!=)|\s+in\b)/gm)].map(m => m[1]))];
+    const schleifenVar = (d.code.match(/^\s*for\s+([A-Za-z_]\w*)\s+in\b/m) || [])[1];
     const namen = [...block.querySelectorAll('.cv-variablen-tabelle th:not([colspan])')].map(t => t.textContent);
     const v = seite('variablen').getBoundingClientRect();
     const gewechselt = !seite('variablen').hidden && seite('ausgabe').hidden && reiter('variablen').classList.contains('ist-aktiv') && v.height > 20;
     let schritt0 = '';
-    if (turtle) {                                       // Anfang: noch nichts, sobald i auftaucht: i = 0
+    if (turtle && schleifenVar) {                       // Anfang: noch nichts, sobald i auftaucht: i = 0
       $('[data-ab="anfang"]').click();
       const leer = !!$('.cv-variablen .ov-inspektor-leer');
       // weiter, bis i auftaucht (Folie 5: zuerst nur breite)
-      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === schleifenVar);
       for (let k = 0; k < 6 && !zeileI(); k += 1) $('[data-ab="schritt"]').click();
-      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
-      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, i: ${zeile && zeile.querySelector('td').textContent}`;
+      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === schleifenVar);
+      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, ${schleifenVar}: ${zeile && zeile.querySelector('td').textContent}`;
       $('[data-ab="ende"]').click();
     }
-    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && namen.includes('i') && (!turtle || schritt0 === 'ok'),
-              `${namen.join(', ')}; ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
+    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && erwarteteNamen.length > 0 && erwarteteNamen.every(n => namen.includes(n)) && (!turtle || !schleifenVar || schritt0 === 'ok'),
+              `${namen.join(', ')} (erwartet ${erwarteteNamen.join(', ')}); ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
     reiter('ausgabe').click();
     erg.push(['Reiter Ausgabe zeigt wieder die Ausgabe', !seite('ausgabe').hidden && seite('variablen').hidden, '']);
   }
@@ -997,7 +1012,7 @@ async (block, konfig) => {
 window.TafelBibliothek = (function () {
   'use strict';
   // Name -> Adresse des geteilten Ordners (veroeffentlicht) oder null (alles eingebettet, siehe script.tafel-datei)
-  const BASIS = {"pyeditor": "../../../bibliothek/pyeditor-6f1e6a7ce341/"};
+  const BASIS = {"pyeditor": "../../../bibliothek/pyeditor-39dc9cb0431a/"};
   function eingebettet(b, d) {
     for (const el of document.querySelectorAll('script.tafel-datei')) if (el.dataset.bibliothek === b && el.dataset.datei === d) return el;
     return null;
@@ -1019,7 +1034,7 @@ window.TafelBibliothek = (function () {
   return { datei, text, basis: BASIS };
 }());
 </script>
-<script src="../../../bibliothek/pyeditor-6f1e6a7ce341/pyeditor_lib.js"></script>
+<script src="../../../bibliothek/pyeditor-39dc9cb0431a/pyeditor_lib.js"></script>
 <script>
 /* pyeditor.js – GEBAUT von Python_Editor/bauen.py aus Python_Editor/folie.js. */
 /* Folie "pyeditor": die Code-Spalte einer ProgVenture-Aufgabe (codeventure/aufgabe.html) als Tafelbild-Folie –

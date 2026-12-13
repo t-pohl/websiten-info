@@ -135,6 +135,13 @@
               "beschreibung": "Wiederholung Schleifen in Python",
               "datum": "2026-12-15",
               "art": "tafelbild"
+            },
+            {
+              "id": "verzweigungen",
+              "titel": "Verzweigungen in Python",
+              "beschreibung": "Verzweigungen (if/else) in Python",
+              "datum": "2026-12-16",
+              "art": "tafelbild"
             }
           ]
         }

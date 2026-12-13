@@ -1885,7 +1885,7 @@
 .pyed .cv-blockbereich { min-height: 0; }
 .pyed .cv-blockbereich[hidden], .pyed .ov-editor[hidden] { display: none; }
 /* Code im Editor 2 Buch-Pixel groesser als im Buch (ventures.css: 14px), fuer die Tafel */
-.pyed .ov-editor .python-code-input { font-size: calc(16 * var(--pp)); }
+.pyed .ov-editor .python-code-input { font-size: calc(20 * var(--pp)); }
 /* Knoepfe in der Schrift der Seite (im Buch erben sie sie; die Stile des Tafelbilds setzen eine eigene) */
 .pyed button { font-family: inherit; }
 /* welt: "turtle": links die Buehne des Buchs, rechts die Code-Spalte (feste Breite in Buch-Pixeln, waechst mit --pp) */
