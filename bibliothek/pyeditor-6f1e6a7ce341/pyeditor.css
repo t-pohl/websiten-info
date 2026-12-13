@@ -1291,6 +1291,8 @@
 .pyed .cv-variablen-tabelle td {padding: calc(.2 * var(--pr)) calc(.5 * var(--pr)); font-family: Consolas, 'Cascadia Code', ui-monospace, Menlo, monospace; overflow-wrap: anywhere;}
 .pyed .cv-variablen-tabelle tr + tr {border-top: calc(1 * var(--pp)) solid var(--ov-rand);}
 .pyed .cv-variablen-tabelle tr.ist-neu td {background: #fff7d6;}
+.pyed .cv-variablen-tabelle tr.cv-variablen-bereich th {width: auto; padding-top: calc(.35 * var(--pr)); background: #f3f7f4; color: #475569; font: 600 calc(.75 * var(--pr)) system-ui, sans-serif; text-transform: none;}
+.pyed .cv-variablen-tabelle tr.cv-variablen-bereich code {font-size: calc(.8 * var(--pr)); color: var(--ov-gruen-dunkel);}
 .pyed .cv-zeilen {color: #86efac; font: 700 calc(.82 * var(--pr)) Consolas, 'Cascadia Code', ui-monospace, Menlo, monospace; padding-bottom: calc(.45 * var(--pr));}
 .pyed .cv-zeilen.ist-fehler {color: #fca5a5;}
 .pyed .cv-titel {margin-top: calc(1 * var(--pr)); border-radius: calc(14 * var(--pp)); overflow: hidden; border: calc(1 * var(--pp)) solid var(--ov-rand);
@@ -1893,4 +1895,8 @@
 /* Abspiel-Knoepfe des Buchs (codeventure/aufgabe.html, .ov-steuerung) unter der Buehne */
 .pyed .pyed-weltspalte .ov-steuerung { flex: none; margin-top: calc(10 * var(--pp)); }
 .pyed.pyed-mit-welt .ov-spalte-code { flex: 0 0 calc(560 * var(--pp)); }
+/* Reiter "Variablen" neben "Ausgabe" (im Buch links unter "Verfuegbare Funktionen"): etwas Rand, Schrift wie im Code */
+.pyed .pyed-variablen { padding: calc(8 * var(--pp)) calc(10 * var(--pp)); overflow: auto; }
+.pyed .pyed-variablen .cv-variablen-tabelle, .pyed .pyed-variablen .ov-inspektor-leer { font-size: calc(16 * var(--pp)); }
+.pyed .pyed-variablen .ov-inspektor-leer { color: #94a3b8; }
 

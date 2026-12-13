@@ -24,8 +24,8 @@
   <meta name="tafel-bibliothek" content="bibliothek/vorlage-7813435cd043/">
   <link rel="stylesheet" href="../../../bibliothek/tafelbild-ac4124e082ba/tafelbild.css">
   <script type="application/json" id="tafelbild-quelle">{"titel": "Schleifen in Python", "folien": [{"art": "eigen", "reiter": "#1", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "daten": {"code": "for i in range(5):\n    print(i)\n", "palette": {"funktionen": ["print"], "bausteine": ["for"]}, "erwartet": "0\n1\n2\n3\n4\n"}}, {"art": "eigen", "reiter": "#2", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Ändere das Programm so, dass aus dem Quadrat ein Siebeneck wird."], "daten": {"code": "for i in range(4):\n    forward(60)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 4, "geschlossen": true}}, {"art": "eigen", "reiter": "#3", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Wie viele Striche zeichnet dieses Programm?"], "daten": {"code": "for i in range(3):\n    for j in range(4):\n        forward(50)\n        left(90)\n    left(120)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 12, "geschlossen": true}}, {"art": "eigen", "reiter": "#4", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Führe eine Funktion quadrat(seite) ein und nutze sie, um das Programm zu kürzen."], "daten": {"code": "for i in range(4):\n    forward(30)\n    left(90)\nfor i in range(4):\n    forward(60)\n    left(90)\nfor i in range(4):\n    forward(90)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for", "def"]}, "strecken": 12, "geschlossen": true}}, {"art": "eigen", "reiter": "#5", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Das Programm zeichnet ein Quadrat mit der Seitenlänge aus der Variablen breite. Füge eine zweite Variable **hoehe = 40** hinzu und ändere das Programm so, dass ein **Rechteck** entsteht: 100 breit und 40 hoch."], "daten": {"code": "breite = 100\nfor i in range(2):\n    forward(breite)\n    left(90)\n    forward(breite)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 4, "geschlossen": true}}]}</script>
-  <meta name="tafel-bibliothek" content="bibliothek/pyeditor-6c3e537a077f/">
-  <link rel="stylesheet" href="../../../bibliothek/pyeditor-6c3e537a077f/pyeditor.css">
+  <meta name="tafel-bibliothek" content="bibliothek/pyeditor-6f1e6a7ce341/">
+  <link rel="stylesheet" href="../../../bibliothek/pyeditor-6f1e6a7ce341/pyeditor.css">
 </head>
 <body class="offline-buch folien-modus">
 <header class="folien-kopf">
@@ -166,12 +166,47 @@ async (block, konfig) => {
   beobachter.disconnect();
   erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
 
+  // Reiter "Variablen" neben "Ausgabe": Werte im aktuellen Schritt (wie im Buch links unter "Verfügbare Funktionen")
+  {
+    const reiter = n => $(`[data-shell-reiter="${n}"]`);
+    const seite = n => $(`[data-shell="${n}"]`);
+    reiter('variablen').click();
+    const namen = [...block.querySelectorAll('.cv-variablen-tabelle th:not([colspan])')].map(t => t.textContent);
+    const v = seite('variablen').getBoundingClientRect();
+    const gewechselt = !seite('variablen').hidden && seite('ausgabe').hidden && reiter('variablen').classList.contains('ist-aktiv') && v.height > 20;
+    let schritt0 = '';
+    if (turtle) {                                       // Anfang: noch nichts, sobald i auftaucht: i = 0
+      $('[data-ab="anfang"]').click();
+      const leer = !!$('.cv-variablen .ov-inspektor-leer');
+      // weiter, bis i auftaucht (Folie 5: zuerst nur breite)
+      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      for (let k = 0; k < 6 && !zeileI(); k += 1) $('[data-ab="schritt"]').click();
+      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, i: ${zeile && zeile.querySelector('td').textContent}`;
+      $('[data-ab="ende"]').click();
+    }
+    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && namen.includes('i') && (!turtle || schritt0 === 'ok'),
+              `${namen.join(', ')}; ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
+    reiter('ausgabe').click();
+    erg.push(['Reiter Ausgabe zeigt wieder die Ausgabe', !seite('ausgabe').hidden && seite('variablen').hidden, '']);
+  }
+
   // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
   P.textEditor.setCode('for i in range(5)\n    print(i)\n');
   $('.ov-ausfuehren').click();
   await bis(() => !$('.ov-codefehler').hidden, 5000);
   erg.push(['Syntaxfehler: verständliche Meldung mit Zeile', /Zeile 1/.test($('.ov-codefehler').textContent) && !!block.querySelector('.python-line.error-line'),
             $('.ov-codefehler').textContent]);
+  // Wie im Buch (Commit 7f404110): nach dem Syntaxfehler gibt es keinen Lauf, ▶ startet das Programm wie "Ausführen"
+  if (turtle) {
+    const vorschau = block.querySelectorAll('.cv-spur line').length === 0 && P.abspieler.frames.length === 1;
+    P.textEditor.setCode(d.code);
+    $('[data-ab="play"]').click();
+    await warte(300);
+    const gezeichnet = await bis(() => !P.spielt && block.querySelectorAll('.cv-spur line').length === d.strecken, 15000);
+    erg.push(['▶ ohne vorheriges Ausführen startet das Programm', vorschau && gezeichnet,
+              `Vorschau nach Fehler: ${vorschau}, ${block.querySelectorAll('.cv-spur line').length} Strecken`]);
+  }
   // Endlosschleife: Zeitlimit oder Grenze der Engine, die Folie bleibt bedienbar
   P.textEditor.setCode('while True:\n    print(1)\n');
   $('.ov-ausfuehren').click();
@@ -319,12 +354,47 @@ async (block, konfig) => {
   beobachter.disconnect();
   erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
 
+  // Reiter "Variablen" neben "Ausgabe": Werte im aktuellen Schritt (wie im Buch links unter "Verfügbare Funktionen")
+  {
+    const reiter = n => $(`[data-shell-reiter="${n}"]`);
+    const seite = n => $(`[data-shell="${n}"]`);
+    reiter('variablen').click();
+    const namen = [...block.querySelectorAll('.cv-variablen-tabelle th:not([colspan])')].map(t => t.textContent);
+    const v = seite('variablen').getBoundingClientRect();
+    const gewechselt = !seite('variablen').hidden && seite('ausgabe').hidden && reiter('variablen').classList.contains('ist-aktiv') && v.height > 20;
+    let schritt0 = '';
+    if (turtle) {                                       // Anfang: noch nichts, sobald i auftaucht: i = 0
+      $('[data-ab="anfang"]').click();
+      const leer = !!$('.cv-variablen .ov-inspektor-leer');
+      // weiter, bis i auftaucht (Folie 5: zuerst nur breite)
+      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      for (let k = 0; k < 6 && !zeileI(); k += 1) $('[data-ab="schritt"]').click();
+      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, i: ${zeile && zeile.querySelector('td').textContent}`;
+      $('[data-ab="ende"]').click();
+    }
+    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && namen.includes('i') && (!turtle || schritt0 === 'ok'),
+              `${namen.join(', ')}; ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
+    reiter('ausgabe').click();
+    erg.push(['Reiter Ausgabe zeigt wieder die Ausgabe', !seite('ausgabe').hidden && seite('variablen').hidden, '']);
+  }
+
   // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
   P.textEditor.setCode('for i in range(5)\n    print(i)\n');
   $('.ov-ausfuehren').click();
   await bis(() => !$('.ov-codefehler').hidden, 5000);
   erg.push(['Syntaxfehler: verständliche Meldung mit Zeile', /Zeile 1/.test($('.ov-codefehler').textContent) && !!block.querySelector('.python-line.error-line'),
             $('.ov-codefehler').textContent]);
+  // Wie im Buch (Commit 7f404110): nach dem Syntaxfehler gibt es keinen Lauf, ▶ startet das Programm wie "Ausführen"
+  if (turtle) {
+    const vorschau = block.querySelectorAll('.cv-spur line').length === 0 && P.abspieler.frames.length === 1;
+    P.textEditor.setCode(d.code);
+    $('[data-ab="play"]').click();
+    await warte(300);
+    const gezeichnet = await bis(() => !P.spielt && block.querySelectorAll('.cv-spur line').length === d.strecken, 15000);
+    erg.push(['▶ ohne vorheriges Ausführen startet das Programm', vorschau && gezeichnet,
+              `Vorschau nach Fehler: ${vorschau}, ${block.querySelectorAll('.cv-spur line').length} Strecken`]);
+  }
   // Endlosschleife: Zeitlimit oder Grenze der Engine, die Folie bleibt bedienbar
   P.textEditor.setCode('while True:\n    print(1)\n');
   $('.ov-ausfuehren').click();
@@ -472,12 +542,47 @@ async (block, konfig) => {
   beobachter.disconnect();
   erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
 
+  // Reiter "Variablen" neben "Ausgabe": Werte im aktuellen Schritt (wie im Buch links unter "Verfügbare Funktionen")
+  {
+    const reiter = n => $(`[data-shell-reiter="${n}"]`);
+    const seite = n => $(`[data-shell="${n}"]`);
+    reiter('variablen').click();
+    const namen = [...block.querySelectorAll('.cv-variablen-tabelle th:not([colspan])')].map(t => t.textContent);
+    const v = seite('variablen').getBoundingClientRect();
+    const gewechselt = !seite('variablen').hidden && seite('ausgabe').hidden && reiter('variablen').classList.contains('ist-aktiv') && v.height > 20;
+    let schritt0 = '';
+    if (turtle) {                                       // Anfang: noch nichts, sobald i auftaucht: i = 0
+      $('[data-ab="anfang"]').click();
+      const leer = !!$('.cv-variablen .ov-inspektor-leer');
+      // weiter, bis i auftaucht (Folie 5: zuerst nur breite)
+      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      for (let k = 0; k < 6 && !zeileI(); k += 1) $('[data-ab="schritt"]').click();
+      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, i: ${zeile && zeile.querySelector('td').textContent}`;
+      $('[data-ab="ende"]').click();
+    }
+    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && namen.includes('i') && (!turtle || schritt0 === 'ok'),
+              `${namen.join(', ')}; ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
+    reiter('ausgabe').click();
+    erg.push(['Reiter Ausgabe zeigt wieder die Ausgabe', !seite('ausgabe').hidden && seite('variablen').hidden, '']);
+  }
+
   // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
   P.textEditor.setCode('for i in range(5)\n    print(i)\n');
   $('.ov-ausfuehren').click();
   await bis(() => !$('.ov-codefehler').hidden, 5000);
   erg.push(['Syntaxfehler: verständliche Meldung mit Zeile', /Zeile 1/.test($('.ov-codefehler').textContent) && !!block.querySelector('.python-line.error-line'),
             $('.ov-codefehler').textContent]);
+  // Wie im Buch (Commit 7f404110): nach dem Syntaxfehler gibt es keinen Lauf, ▶ startet das Programm wie "Ausführen"
+  if (turtle) {
+    const vorschau = block.querySelectorAll('.cv-spur line').length === 0 && P.abspieler.frames.length === 1;
+    P.textEditor.setCode(d.code);
+    $('[data-ab="play"]').click();
+    await warte(300);
+    const gezeichnet = await bis(() => !P.spielt && block.querySelectorAll('.cv-spur line').length === d.strecken, 15000);
+    erg.push(['▶ ohne vorheriges Ausführen startet das Programm', vorschau && gezeichnet,
+              `Vorschau nach Fehler: ${vorschau}, ${block.querySelectorAll('.cv-spur line').length} Strecken`]);
+  }
   // Endlosschleife: Zeitlimit oder Grenze der Engine, die Folie bleibt bedienbar
   P.textEditor.setCode('while True:\n    print(1)\n');
   $('.ov-ausfuehren').click();
@@ -625,12 +730,47 @@ async (block, konfig) => {
   beobachter.disconnect();
   erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
 
+  // Reiter "Variablen" neben "Ausgabe": Werte im aktuellen Schritt (wie im Buch links unter "Verfügbare Funktionen")
+  {
+    const reiter = n => $(`[data-shell-reiter="${n}"]`);
+    const seite = n => $(`[data-shell="${n}"]`);
+    reiter('variablen').click();
+    const namen = [...block.querySelectorAll('.cv-variablen-tabelle th:not([colspan])')].map(t => t.textContent);
+    const v = seite('variablen').getBoundingClientRect();
+    const gewechselt = !seite('variablen').hidden && seite('ausgabe').hidden && reiter('variablen').classList.contains('ist-aktiv') && v.height > 20;
+    let schritt0 = '';
+    if (turtle) {                                       // Anfang: noch nichts, sobald i auftaucht: i = 0
+      $('[data-ab="anfang"]').click();
+      const leer = !!$('.cv-variablen .ov-inspektor-leer');
+      // weiter, bis i auftaucht (Folie 5: zuerst nur breite)
+      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      for (let k = 0; k < 6 && !zeileI(); k += 1) $('[data-ab="schritt"]').click();
+      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, i: ${zeile && zeile.querySelector('td').textContent}`;
+      $('[data-ab="ende"]').click();
+    }
+    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && namen.includes('i') && (!turtle || schritt0 === 'ok'),
+              `${namen.join(', ')}; ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
+    reiter('ausgabe').click();
+    erg.push(['Reiter Ausgabe zeigt wieder die Ausgabe', !seite('ausgabe').hidden && seite('variablen').hidden, '']);
+  }
+
   // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
   P.textEditor.setCode('for i in range(5)\n    print(i)\n');
   $('.ov-ausfuehren').click();
   await bis(() => !$('.ov-codefehler').hidden, 5000);
   erg.push(['Syntaxfehler: verständliche Meldung mit Zeile', /Zeile 1/.test($('.ov-codefehler').textContent) && !!block.querySelector('.python-line.error-line'),
             $('.ov-codefehler').textContent]);
+  // Wie im Buch (Commit 7f404110): nach dem Syntaxfehler gibt es keinen Lauf, ▶ startet das Programm wie "Ausführen"
+  if (turtle) {
+    const vorschau = block.querySelectorAll('.cv-spur line').length === 0 && P.abspieler.frames.length === 1;
+    P.textEditor.setCode(d.code);
+    $('[data-ab="play"]').click();
+    await warte(300);
+    const gezeichnet = await bis(() => !P.spielt && block.querySelectorAll('.cv-spur line').length === d.strecken, 15000);
+    erg.push(['▶ ohne vorheriges Ausführen startet das Programm', vorschau && gezeichnet,
+              `Vorschau nach Fehler: ${vorschau}, ${block.querySelectorAll('.cv-spur line').length} Strecken`]);
+  }
   // Endlosschleife: Zeitlimit oder Grenze der Engine, die Folie bleibt bedienbar
   P.textEditor.setCode('while True:\n    print(1)\n');
   $('.ov-ausfuehren').click();
@@ -778,12 +918,47 @@ async (block, konfig) => {
   beobachter.disconnect();
   erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
 
+  // Reiter "Variablen" neben "Ausgabe": Werte im aktuellen Schritt (wie im Buch links unter "Verfügbare Funktionen")
+  {
+    const reiter = n => $(`[data-shell-reiter="${n}"]`);
+    const seite = n => $(`[data-shell="${n}"]`);
+    reiter('variablen').click();
+    const namen = [...block.querySelectorAll('.cv-variablen-tabelle th:not([colspan])')].map(t => t.textContent);
+    const v = seite('variablen').getBoundingClientRect();
+    const gewechselt = !seite('variablen').hidden && seite('ausgabe').hidden && reiter('variablen').classList.contains('ist-aktiv') && v.height > 20;
+    let schritt0 = '';
+    if (turtle) {                                       // Anfang: noch nichts, sobald i auftaucht: i = 0
+      $('[data-ab="anfang"]').click();
+      const leer = !!$('.cv-variablen .ov-inspektor-leer');
+      // weiter, bis i auftaucht (Folie 5: zuerst nur breite)
+      const zeileI = () => [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      for (let k = 0; k < 6 && !zeileI(); k += 1) $('[data-ab="schritt"]').click();
+      const zeile = [...block.querySelectorAll('.cv-variablen-tabelle tr')].find(t => t.querySelector('th') && t.querySelector('th').textContent === 'i');
+      schritt0 = leer && zeile && zeile.querySelector('td').textContent === '0' ? 'ok' : `leer: ${leer}, i: ${zeile && zeile.querySelector('td').textContent}`;
+      $('[data-ab="ende"]').click();
+    }
+    erg.push(['Reiter Variablen zeigt die Variablen des Programms' + (turtle ? ', je Schritt' : ''), gewechselt && namen.includes('i') && (!turtle || schritt0 === 'ok'),
+              `${namen.join(', ')}; ${Math.round(v.height)} px hoch${turtle ? '; Schritt 1: ' + schritt0 : ''}`]);
+    reiter('ausgabe').click();
+    erg.push(['Reiter Ausgabe zeigt wieder die Ausgabe', !seite('ausgabe').hidden && seite('variablen').hidden, '']);
+  }
+
   // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
   P.textEditor.setCode('for i in range(5)\n    print(i)\n');
   $('.ov-ausfuehren').click();
   await bis(() => !$('.ov-codefehler').hidden, 5000);
   erg.push(['Syntaxfehler: verständliche Meldung mit Zeile', /Zeile 1/.test($('.ov-codefehler').textContent) && !!block.querySelector('.python-line.error-line'),
             $('.ov-codefehler').textContent]);
+  // Wie im Buch (Commit 7f404110): nach dem Syntaxfehler gibt es keinen Lauf, ▶ startet das Programm wie "Ausführen"
+  if (turtle) {
+    const vorschau = block.querySelectorAll('.cv-spur line').length === 0 && P.abspieler.frames.length === 1;
+    P.textEditor.setCode(d.code);
+    $('[data-ab="play"]').click();
+    await warte(300);
+    const gezeichnet = await bis(() => !P.spielt && block.querySelectorAll('.cv-spur line').length === d.strecken, 15000);
+    erg.push(['▶ ohne vorheriges Ausführen startet das Programm', vorschau && gezeichnet,
+              `Vorschau nach Fehler: ${vorschau}, ${block.querySelectorAll('.cv-spur line').length} Strecken`]);
+  }
   // Endlosschleife: Zeitlimit oder Grenze der Engine, die Folie bleibt bedienbar
   P.textEditor.setCode('while True:\n    print(1)\n');
   $('.ov-ausfuehren').click();
@@ -822,7 +997,7 @@ async (block, konfig) => {
 window.TafelBibliothek = (function () {
   'use strict';
   // Name -> Adresse des geteilten Ordners (veroeffentlicht) oder null (alles eingebettet, siehe script.tafel-datei)
-  const BASIS = {"pyeditor": "../../../bibliothek/pyeditor-6c3e537a077f/"};
+  const BASIS = {"pyeditor": "../../../bibliothek/pyeditor-6f1e6a7ce341/"};
   function eingebettet(b, d) {
     for (const el of document.querySelectorAll('script.tafel-datei')) if (el.dataset.bibliothek === b && el.dataset.datei === d) return el;
     return null;
@@ -844,7 +1019,7 @@ window.TafelBibliothek = (function () {
   return { datei, text, basis: BASIS };
 }());
 </script>
-<script src="../../../bibliothek/pyeditor-6c3e537a077f/pyeditor_lib.js"></script>
+<script src="../../../bibliothek/pyeditor-6f1e6a7ce341/pyeditor_lib.js"></script>
 <script>
 /* pyeditor.js – GEBAUT von Python_Editor/bauen.py aus Python_Editor/folie.js. */
 /* Folie "pyeditor": die Code-Spalte einer ProgVenture-Aufgabe (codeventure/aufgabe.html) als Tafelbild-Folie –
@@ -967,9 +1142,10 @@ window.TafelBibliothek = (function () {
     </div>
     <section class="ov-shell" aria-label="Ausgabe des Programms">
       <div class="ov-shell-reiter" role="tablist">
-        <button type="button" role="tab" class="ist-aktiv" aria-selected="true">Ausgabe</button>
+        <button type="button" role="tab" data-shell-reiter="ausgabe" class="ist-aktiv" aria-selected="true">Ausgabe</button>
+        <button type="button" role="tab" data-shell-reiter="variablen" aria-selected="false">Variablen</button>
       </div>
-      <div class="ov-shell-inhalt">
+      <div class="ov-shell-inhalt" data-shell="ausgabe">
         <pre class="ov-konsole">Noch keine Ausgabe.</pre>
         <div class="cv-eingabezeile" style="display: none">
           <label><span class="cv-eingabe-frage"></span> ↳</label>
@@ -977,6 +1153,9 @@ window.TafelBibliothek = (function () {
           <button type="button" class="ov-tastatur-knopf cv-eingabe-ok">⏎ Enter</button>
         </div>
         <div class="ov-codefehler" role="alert" hidden></div>
+      </div>
+      <div class="ov-shell-inhalt pyed-variablen" data-shell="variablen" hidden>
+        <div class="cv-variablen"><p class="ov-inspektor-leer">Noch keine Variablen.</p></div>
       </div>
     </section>
    </section>
@@ -1084,6 +1263,7 @@ window.TafelBibliothek = (function () {
       box.hidden = !text;
       box.innerHTML = '';
       if (!text) { editor.markLine(null); return; }
+      zeigeShell('ausgabe');            // Meldung steht unter der Ausgabe: nicht hinter dem Reiter Variablen verstecken
       const kopf = document.createElement('strong');
       kopf.textContent = z ? (imBlockmodus() ? 'Im markierten Block: ' : `Zeile ${z}: `) : '';
       box.append(kopf, document.createTextNode(text));
@@ -1123,6 +1303,7 @@ window.TafelBibliothek = (function () {
       if (frame.ausgabe) zeigeAusgabe(frame.ausgabe, (abErgebnis && abErgebnis.eingabe_orte) || []);
       else konsole.textContent = abErgebnis ? '(keine Ausgabe)' : 'Noch keine Ausgabe.';
       $('.ov-shell-inhalt').scrollTop = 1e9;
+      zeigeVariablen(frame, ab.frames[Math.max(0, ab.index - 1)]);
       laufZeile(ab.fertig ? null : frame.zeile || null);
       zeigeKnoepfe();
       if (ab.fertig && nachAbspielen) { const f = nachAbspielen; nachAbspielen = null; f(); }
@@ -1140,6 +1321,14 @@ window.TafelBibliothek = (function () {
       };
       requestAnimationFrame(tick);
     }
+    /** Kein gueltiger Lauf (Syntaxfehler, Platzhalter offen): zurueck zur Vorschau wie ladeTest im Buch, ▶ startet neu. */
+    function ohneErgebnis() {
+      if (WELT !== 'turtle') return;
+      ab = new Abspieler(startFrames(), tempo());
+      abErgebnis = null;
+      nachAbspielen = null;
+      zeichne();
+    }
     function spieleAb(frames, ergebnis, start, danach) {
       ab = new Abspieler(frames, tempo());
       abErgebnis = ergebnis;
@@ -1156,6 +1345,9 @@ window.TafelBibliothek = (function () {
       $('.ov-steuerung').addEventListener('click', e => {
         const k = e.target.closest('[data-ab]');
         if (!k || laeuft) return;
+        // Noch kein Lauf (oder der letzte brach mit einem Fehler ab): ▶ startet das Programm wie "Ausführen"
+        // (wie im Buch, cv-aufgabe.js und oop-game.js seit Commit 7f404110)
+        if (k.dataset.ab === 'play' && !abErgebnis) { ausfuehren(); return; }
         AKTION[k.dataset.ab]();
         zeichne();
         if (ab.laeuft) schleife();
@@ -1194,6 +1386,54 @@ window.TafelBibliothek = (function () {
       }).join('\n');
     }
 
+    // Reiter unter dem Editor: Ausgabe | Variablen (wie oop-game.js zeigeShell). Im Buch stehen die Variablen
+    // links unter "Verfügbare Funktionen"; das Tafelbild hat dafür keinen Platz, darum ein Reiter neben der Ausgabe.
+    function zeigeShell(name) {
+      block.querySelectorAll('[data-shell-reiter]').forEach(r => {
+        const an = r.dataset.shellReiter === name;
+        r.classList.toggle('ist-aktiv', an);
+        r.setAttribute('aria-selected', an ? 'true' : 'false');
+      });
+      block.querySelectorAll('[data-shell]').forEach(b => { b.hidden = b.dataset.shell !== name; });
+    }
+    block.querySelectorAll('[data-shell-reiter]').forEach(r => r.addEventListener('click', () => zeigeShell(r.dataset.shellReiter)));
+
+    // Variablen wie im Buch (cv-aufgabe.js: pyWert, zeigeVariablen): globale, dann je laufendem Funktionsaufruf die
+    // lokalen; was sich seit dem Schritt davor geaendert hat, ist gelb.
+    function pyWert(v) {
+      if (Array.isArray(v)) return '[' + v.map(pyWert).join(', ') + ']';
+      if (typeof v === 'string') return `'${v}'`;
+      if (v === true) return 'True';
+      if (v === false) return 'False';
+      return String(v);
+    }
+    function zeigeVariablen(frame, davor) {
+      const ziel = $('.cv-variablen');
+      const global = (frame && frame.variablen) || {};
+      const lokal = (frame && frame.lokal) || [];
+      const leer = !Object.keys(global).length && !lokal.some(a => Object.keys(a.variablen).length);
+      if (leer) { ziel.innerHTML = '<p class="ov-inspektor-leer">Noch keine Variablen.</p>'; return; }
+      const davorLokal = (davor && davor.lokal) || [];
+      const liste = (werte, vorher) => `<div class="cv-liste">${werte.map((w, i) => {
+        const neu = !Array.isArray(vorher) || pyWert(vorher[i]) !== pyWert(w);
+        return `<span class="cv-liste-zelle ${neu ? 'ist-neu' : ''}"><small>${i}</small>${esc(pyWert(w))}</span>`;
+      }).join('') || '<span class="cv-liste-leer">leere Liste</span>'}</div>`;
+      const zeilen = (werte, alt) => Object.keys(werte).map(n => {
+        const v = werte[n];
+        const wert = pyWert(v);
+        const inhalt = Array.isArray(v) ? liste(v, alt[n]) : esc(wert);
+        return `<tr class="${pyWert(alt[n]) !== wert ? 'ist-neu' : ''}"><th>${esc(n)}</th><td>${inhalt}</td></tr>`;
+      }).join('');
+      const kopf = text => `<tr class="cv-variablen-bereich"><th colspan="2">${text}</th></tr>`;
+      let html = (lokal.length && Object.keys(global).length ? kopf('Hauptprogramm') : '')
+        + zeilen(global, (davor && davor.variablen) || {});
+      lokal.forEach((aufruf, k) => {
+        const vorher = davorLokal[k] && davorLokal[k].funktion === aufruf.funktion ? davorLokal[k].variablen : {};
+        html += kopf(`in <code>${esc(aufruf.funktion)}(…)</code>`) + zeilen(aufruf.variablen, vorher);
+      });
+      ziel.innerHTML = '<table class="cv-variablen-tabelle">' + html + '</table>';
+    }
+
     async function abspielen(frames, ergebnis, ab = 0) {
       spielt += 1;
       try { return await abspielenNr(frames, ergebnis, ++abspielNr, ab); } finally { spielt -= 1; }
@@ -1206,6 +1446,7 @@ window.TafelBibliothek = (function () {
         const f = frames[i];
         if (nr !== abspielNr) return false;
         if (f.ausgabe) zeigeAusgabe(f.ausgabe, orte); else konsole.textContent = '(keine Ausgabe)';
+        zeigeVariablen(f, frames[Math.max(0, i - 1)]);
         laufZeile(f.zeile || null);
         const ms = (BASIS_MS * (f.dauer || 0)) / tempo;
         if (WELT === 'turtle' && f.turtle) await bewege(frames, i, ergebnis, ms, nr);
@@ -1225,6 +1466,7 @@ window.TafelBibliothek = (function () {
     function zeigeEingabe(frage) {
       eingabeZeile.style.display = frage === null ? 'none' : '';
       if (frage === null) return;
+      zeigeShell('ausgabe');
       $('.cv-eingabe-frage').textContent = frage.trim() ? frage.trim() : 'input()';
       eingabeFeld.value = '';
       eingabeFeld.focus({ preventScroll: true });
@@ -1262,7 +1504,7 @@ window.TafelBibliothek = (function () {
       const roh = editor.getCode();
       zeigeCodefehler(null, '');
       const offen = Kern.offenePlatzhalter(roh);
-      if (offen.length) { zeigeCodefehler(offen[0].zeile, Kern.meldungOffen(offen)); return; }
+      if (offen.length) { ohneErgebnis(); zeigeCodefehler(offen[0].zeile, Kern.meldungOffen(offen)); return; }
       const code = Kern.fuelleOptionale(roh);
       laeuft = true;
       knopf.disabled = true;
@@ -1272,6 +1514,7 @@ window.TafelBibliothek = (function () {
         erg = await (await python()).fuehreAus(code, [iv ? { ...basis, eingaben: iv.eingaben, interaktiv: true, seed: iv.seed } : basis], {}, true);
       } catch (e) {
         iv = null;
+        ohneErgebnis();
         konsole.textContent = 'Noch keine Ausgabe.';
         zeigeCodefehler(null, `Python konnte das Programm nicht ausführen. ${e.message}`);
         return;
@@ -1281,6 +1524,7 @@ window.TafelBibliothek = (function () {
       }
       if (erg.fehler) {                          // Syntaxfehler: nichts lief
         iv = null;
+        ohneErgebnis();
         konsole.textContent = 'Noch keine Ausgabe.';
         zeigeCodefehler(erg.fehler.zeile, erg.fehler.text);
         return;

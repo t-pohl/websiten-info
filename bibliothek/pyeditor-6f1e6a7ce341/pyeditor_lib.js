@@ -1218,10 +1218,28 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
     }
   }
 
+  /** Strg+Ruecktaste (richtung -1) bzw. Strg+Entf (+1), Mac: Wahl+Ruecktaste/-Entf: Bereich { start, end }, der
+   *  geloescht wird - genau das, worueber Strg+Pfeil in diese Richtung springt (wortSprung). In einer leeren Zeile
+   *  verschwindet so nur diese Zeile, der Cursor steht am Ende der Zeile davor. Eine Auswahl wird ganz geloescht.
+   *  Vorher loeschte der Browser selbst: Firefox nahm in einer leeren Zeile alles darunter und das letzte Wort der
+   *  Zeile davor mit, Chromium klebte Zeilen zusammen (Fehler vom 13.12.2026). Eingeklappte Zeilen zaehlen hier mit,
+   *  sonst verschwaende ein ganzer verborgener Rumpf.
+   *  Ausnahme rueckwaerts: Steht vor dem Cursor in der Zeile nur Einzug, geht nur der Einzug weg (wie in VS Code) -
+   *  Strg+Pfeil springt dort ans Ende der Zeile davor, und die Zeilen klebten zusammen. */
+  function wortLoeschen(code, start, end, richtung) {
+    if (start !== end) return { start: Math.min(start, end), end: Math.max(start, end) };
+    if (richtung < 0) {
+      const zeilenStart = start <= 0 ? 0 : code.lastIndexOf('\n', start - 1) + 1;
+      if (start > zeilenStart && /^[ \t]+$/.test(code.slice(zeilenStart, start))) return { start: zeilenStart, end: start };
+    }
+    const ziel = wortSprung(code, start, richtung);
+    return richtung < 0 ? { start: ziel, end: start } : { start, end: ziel };
+  }
+
   return {
     AUF, ZU, zeileZerlegen, offeneKommentare, klammerPaar, platzhalter, platzhalterBei, naechsterInZeile, offenePlatzhalter, meldungOffen,
     fuelleOptionale, laufvariable, Verlauf, einfacheZeichen, faltbereiche, verborgeneZeilen, alleMethoden, zeilenumbruch, aktiverBlock,
-    senkrecht, waagerecht, zeilenBereich, einfuegen, wortSprung,
+    senkrecht, waagerecht, zeilenBereich, einfuegen, wortSprung, wortLoeschen,
   };
 }));
 
@@ -1465,6 +1483,17 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
     if (zeile) zeileInsBild(zeile);
     cursorWaagerechtImBild(input);
     return true;
+  }
+
+  /** Nach einer Eingabe (Enter, Tippen, Einfuegen, Loeschen) die Zeile des Cursors ins Bild holen: render() setzt den
+   *  Cursor selbst (innerHTML + setSelectionRange), dabei scrollt kein Browser mit - Enter in der letzten sichtbaren
+   *  Zeile schob den Cursor sonst unten aus dem Editor (Bildschirmaufnahme 13.12.2026). */
+  function cursorInsBild(input) {
+    const code = codeOf(input);
+    const caret = Math.min(Number(input.dataset.caret || 0), code.length);
+    const zeile = input.querySelectorAll('.python-line')[code.slice(0, caret).split('\n').length - 1];
+    if (zeile) zeileInsBild(zeile);
+    cursorWaagerechtImBild(input);
   }
 
   /** Lange Zeilen scrollen seitlich (white-space: pre): den Cursor wie der Browser sichtbar halten. */
@@ -2095,6 +2124,13 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
         event.preventDefault();
         const caret = removeForward(input);
         render(editor, { start: caret, end: caret });
+      } else if (event.inputType === 'deleteWordBackward' || event.inputType === 'deleteWordForward') {
+        // Strg+Ruecktaste/Strg+Entf (Mac: Wahl+…) selbst: der Browser loeschte in leeren Zeilen viel zu viel
+        event.preventDefault();
+        const { start, end } = selectionRange(input);
+        const weg = Kern.wortLoeschen(codeOf(input), start, end, event.inputType === 'deleteWordBackward' ? -1 : 1);
+        const caret = replaceCode(input, weg.start, weg.end, '');
+        render(editor, { start: caret, end: caret });
       } else if (event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak') {
         event.preventDefault();
         const { start, end } = selectionRange(input);
@@ -2102,6 +2138,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
         replaceCode(input, umbruch.start, umbruch.end, umbruch.text);
         render(editor, { start: umbruch.caret, end: umbruch.caret });
       }
+      if (event.defaultPrevented) cursorInsBild(input);
     });
     input.addEventListener('click', event => {
       // Klick links neben eine Kopfzeile (Pfeil am Rand): Methode ein-/ausklappen
@@ -2129,8 +2166,8 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
       const luecke = start === end ? Kern.platzhalterBei(codeOf(input), start) : null;
       render(editor, luecke || undefined);
     });
-    // Alles, was oben nicht abgefangen wird, aendert der Browser selbst: Wort loeschen (⌥⌫),
-    // bis Zeilenanfang loeschen (⌘⌫), Autokorrektur, Akzente ueber Tottasten (^, ~, ´).
+    // Alles, was oben nicht abgefangen wird, aendert der Browser selbst: bis Zeilenanfang loeschen (⌘⌫),
+    // Autokorrektur, Akzente ueber Tottasten (^, ~, ´).
     // Danach gilt der angezeigte Text - sonst stellte das naechste Zeichnen den alten Code her.
     const uebernimmAnzeige = () => {
       const auswahl = selectionRange(input);
@@ -2150,6 +2187,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
       event.preventDefault();
       const caret = einfuegenAngepasst(input, event.clipboardData.getData('text/plain'));
       render(editor, { start: caret, end: caret });
+      cursorInsBild(input);
     });
     // Kopieren und Ausschneiden aus dem Code selbst, nicht aus dem eingefaerbten HTML.
     // Ohne das loeschte Strg+X nichts: Das naechste Zeichnen stellte den alten Code wieder her.
@@ -2216,6 +2254,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
         const umbruch = Kern.zeilenumbruch(codeOf(input), start, end);
         replaceCode(input, umbruch.start, umbruch.end, umbruch.text);
         render(editor, { start: umbruch.caret, end: umbruch.caret });
+        cursorInsBild(input);
       }
     });
     const runButton = editor.querySelector('[data-python-run]');
