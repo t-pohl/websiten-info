@@ -1,7 +1,706 @@
-/* pyeditor-lib.js – GEBAUT von python-editor/bauen.py, nicht von Hand aendern.
+/* pyeditor_lib.js – GEBAUT von Python_Editor/bauen.py, nicht von Hand aendern.
    Skripte des Interaktiven Lehrbuchs fuer die Tafelbild-Folie "pyeditor". */
 ;
 window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAkAAAEALAAAAAABAAEAAAICTAEAOw==", "delete-icon.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjQiIGZpbGw9IiMwNDFFNDkiPjxwYXRoIGQ9Ik0yODAtMTIwcS0zMyAwLTU2LjUtMjMuNVQyMDAtMjAwdi01MjBoLTQwdi04MGgyMDB2LTQwaDI0MHY0MGgyMDB2ODBoLTQwdjUyMHEwIDMzLTIzLjUgNTYuNVQ2ODAtMTIwSDI4MFptNDAwLTYwMEgyODB2NTIwaDQwMHYtNTIwWk0zNjAtMjgwaDgwdi0zNjBoLTgwdjM2MFptMTYwIDBoODB2LTM2MGgtODB2MzYwWk0yODAtNzIwdjUyMC01MjBaIi8+PC9zdmc+", "dropdown-arrow.svg": "data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMi43MSIgaGVpZ2h0PSI4Ljc5IiB2aWV3Qm94PSIwIDAgMTIuNzEgOC43OSI+PHRpdGxlPmRyb3Bkb3duLWFycm93PC90aXRsZT48ZyBvcGFjaXR5PSIwLjEiPjxwYXRoIGQ9Ik0xMi43MSwyLjQ0QTIuNDEsMi40MSwwLDAsMSwxMiw0LjE2TDguMDgsOC4wOGEyLjQ1LDIuNDUsMCwwLDEtMy40NSwwTDAuNzIsNC4xNkEyLjQyLDIuNDIsMCwwLDEsMCwyLjQ0LDIuNDgsMi40OCwwLDAsMSwuNzEuNzFDMSwwLjQ3LDEuNDMsMCw2LjM2LDBTMTEuNzUsMC40NiwxMiwuNzFBMi40NCwyLjQ0LDAsMCwxLDEyLjcxLDIuNDRaIiBmaWxsPSIjMjMxZjIwIi8+PC9nPjxwYXRoIGQ9Ik02LjM2LDcuNzlhMS40MywxLjQzLDAsMCwxLTEtLjQyTDEuNDIsMy40NWExLjQ0LDEuNDQsMCwwLDEsMC0yYzAuNTYtLjU2LDkuMzEtMC41Niw5Ljg3LDBhMS40NCwxLjQ0LDAsMCwxLDAsMkw3LjM3LDcuMzdBMS40MywxLjQzLDAsMCwxLDYuMzYsNy43OVoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=", "foldout-icon.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjQiIGZpbGw9IiMwNDFFNDkiPjxwYXRoIGQ9Ik00ODAtMzYwIDI4MC01NjBoNDAwTDQ4MC0zNjBaIi8+PC9zdmc+", "pilcrow.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAA+CAYAAABQmvmRAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAHYcAAB2HAY/l8WUAAAAYdEVYdFNvZnR3YXJlAHBhaW50Lm5ldCA0LjEuNv1OCegAAANjSURBVGhD7Zrdiw1hHMd3rXdrI6RtwwVWsrlAqZVw5aV150Jpb5Tc4Er5F4QQSV7CIhFJcoFEebmwKCU3UgiFC8r7+/p8z/M72mfOnHPmOGfGTJ1PfS525vd75ruzZ2eeec401KlTA/r6+pqwFTtwAS43u3AJLsS52I5jcIC1loXaFpyBK7DbNlcGjY04DTfhVfyAv81i5PfL7/gC7+NtvInX8BLewAf4HD/iL8yPq742i1EeihV0Nl5GDZQ0r3GkxSkNhUNwK/7A/8Ez7LQ4paFwMJ5T1z+gX1Afma+5n3y+YKkT8A17cSM2W5zSUKiPgc5sOfQReYj7cQ3Ox/E4FPULH8Mg+mfU/mZcpA0B7mCjRYkGDbOw1Fn4jAdxurWEwv4eFQeYZ7u1f6bb5NFru6ND00XXG8o9nGKlJaEu/sA0TMJiV4O72GKlZaE2kcDrXF8Bn7DdyiJBfSKBj7q+AnqsJDLqca0eNQ/8yPUVsNhKIkNPIoHfuz6PnzjaSiJDT7yBKdb1Mexi/8ZKKoK+2AMPx7DAj62kIuiLPbDucJotBXlpJRVBXyKf4Seuz0P392j39X7Qk0jgk67PQ3PTZVYSGXoSCbze9RWg+XDkpwZBfSKBJ2N+tt8f3a5XW1kkqI8/sKDpiustQFeQVRhp+kddYoE7sdj0Umf/OE7EksHZn1hgXd525dqLo7N9HnXGJ+BAa/8L25IJLGjU89yF3BDl0WXvFeoJeAfqyXot3sIg8QQWNOtWfSQ3TO2IL3AeBtGCxtPccNUTf2DBQMOwG69j2O07KskE7g+DjsOluBnPoB6dtIagRY+3mH/ED7ueJx84DA40CPVXGIFaGxuFJzBIOgKHwcEPuQweqQ58wGXwSHXgfS6DR6oD73UZPFIdeI/L4JHqwLtdBo9UB97pMnikOvB2l8Ej1YG3uQweqQ68xWXwSHVgzTWC1M9wzeDgmfsMZ+4qkbnrcObudJmbS2Rutpa5+XDmnjgy90wX+uW47db+OW6Th74aruzL8WrQwVCvvxxGvWoQRCtIWnvT6wVhq0laNT2FHTZkfHCQqXjaDlotGkOrn602fG1h4A0Ydkar5R122WFqAwOuzA0dH/p2dqwdrnoYrA01M9PSlBa5a+VZ1IsketulyQ5Xp45PQ8Mfso+5zQ0eDnMAAAAASUVORK5CYII=", "quote0.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAkCAQAAABY3hDnAAAABGdBTUEAALGPC/xhBQAAAAJiS0dEAP+Hj8y/AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH4gkXExow3xLKIAAAAiJJREFUSMe9ls1LlUEUxge5dCvqhn2YdeVCJEkaSosoLQ2tKBcihEQtQgkiKGoVLVwUBX1gi4K2EYhRGBRRCyGhFi0kCKGF0CJod+m/+LXwvjTn3Jkz46Zn/eNh3nPmed5xLiFaecZjWlyW2MA071ifBs/wB4DDWbb9/ARg3MZ284pCi2zO+LJCy7TFwQmkLpm2I/wW9KMwVmFW2dYZjpqWuYfWhRBYZUlhd9hijGBR0U/YEQL38kNg3+gxRtCuDrHCQBjc19hroWusW4PtAzaGwZo67ZC5sG18FfREDKyIadXpNW3LvBW2w3H0obA9mLi3V4TtqTg4IMATCduuRiJXdT4OVvjsgfcTtnIMr40FM+mBy7QnjE+KoXVa+13KDa9zbGLBo6ctdNQDf1FLGPeJbXTHwRaee+CHVJtyw6O/xMPu2MV3D72VrPKPYnEly9jP21jCuCpCf9VCD6mCnGOOeea5y/HmsdChYl/QM5xWTcEQcdU5K/936vu0Jr07bRoDvPHPTVtTW0t9ojXXGC5HZxxSkVsOiNyHtEI1OuOQunOmtqqjazgxXMxHz3n3eCFJXw9l30Kdc5RUwVu0Ku2Qprz1jecbdyXXN2pEpFk3/xX3+wTaJ0LyIkEPxmKtNavS16keVFKyH405BxqaMcO41+pZ37Yn69FovUXYz4zCnrI92oo1bqulvzT+PpTZwxEGGaGfrcmndomOBn2Mne5/6C/wePZF3qWi9AAAACV0RVh0ZGF0ZTpjcmVhdGUAMjAxOC0wOS0yM1QxOToyNjo0OCswMDowMBjAoqIAAAAldEVYdGRhdGU6bW9kaWZ5ADIwMTgtMDktMjNUMTk6MjY6NDgrMDA6MDBpnRoeAAAAAElFTkSuQmCC", "quote1.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAkCAQAAABY3hDnAAAAAmJLR0QA/4ePzL8AAAAJcEhZcwAACxMAAAsTAQCanBgAAAAHdElNRQffBQoVHjaJ96CTAAACc0lEQVRIx7WWz0tUURTHv28wHadMGquZfmCFlpUwElJT0gzpGBQhSrgoiIQ2QUF/QIuCIIsKEtoHUtQiimgVPGjTwn5QVJAIGbVQ0U21i+lF3xYz87z3ee89r0VndQ983vede849517gP5mnOsxgK+oRIMAM5r3f7k+ZRgcaESDAAua8sg1r5V2qNs8LbLWKruYYdbvGHSawSLMNG2U7OW2kz0XBHO02YNjbtJU+rYJJPnEIf2G7JpvgOF22exEt0G23NeEugX7MBgBIAMgLJ6ebGxVvvUDvxeaacFlAc+hWvIxAZ3CgJizbSdaF6yaRHuKKuMIpLAvXCyK9Bc0V4R8x0HS4nhXpMv5UhN/EQBdb/ysmxSy3AAnAm8SogDaA4XCZxZgonK7l+AZ8J/odgeLdwYPYQ471HHEc+vdcF+m+o5xz8EVtbDKFAkrYBOAXgBOK0gcc8WYioSSRRx+2V+kS1F/v8V7b93BGiWCKG4QdD0T3ZznHrENBcT/hm5BLdRYHrs5bjqzi+d5PZ7xJ7Ffcd44m4k6tGF1CIvQJfdgV8ZCyforPQiL60RauX+CVPYJ27TD1C/Fm+VahR1xn+r4CPqwMbofwZYV+xpV28Jh2V3cIsiWtGj128KD1cjTRu7SkXbGDvZqskAbmNFnfmgYOa7LP2eKULUbmifl5wxRHNXCCWefQOqvRU9xmBnv48R9kO/kyEm2bCVvDm5Gx53OVVbSZFyP0hHFE8fiSaXrJXjL2LpnD45aS8WrkQdXnLNipOI/GCrpWachb9hRU6Sb6IX2P7lcRB6t13RfrEstXO/KQjCb5iOfZGPN2TPC6vDPgL0FuY1v91jVtAAAAAElFTkSuQmCC", "resize-handle.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iOCIgdmlld0JveD0iMCAwIDggOCIgd2lkdGg9IjgiIGZpbGw9IiMwNDFFNDkiIHN0cm9rZT0iIzAwMCI+CjxnPjxsaW5lIHgxPSIyLjY3IiB5MT0iNyIgeDI9IjciIHkyPSIyLjY3Ij48L2xpbmU+PGxpbmUgeDE9IjUuMzMiIHkxPSI3IiB4Mj0iNyIgeTI9IjUuMzMiPjwvbGluZT48L2c+Cjwvc3ZnPgo=", "sprites.svg": "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiIHdpZHRoPSI5NnB4IiBoZWlnaHQ9IjEyNHB4Ij4KICA8c3R5bGUgdHlwZT0idGV4dC9jc3MiPgojYmFja2dyb3VuZCB7CiAgZmlsbDogbm9uZTsKfQouYXJyb3dzIHsKICBmaWxsOiAjMDAwOwogIHN0cm9rZTogbm9uZTsKfQouc2VsZWN0ZWQ+LmFycm93cyB7CiAgZmlsbDogI2ZmZjsKfQouY2hlY2ttYXJrIHsKICBmaWxsOiAjMDAwOwogIGZvbnQtZmFtaWx5OiBzYW5zLXNlcmlmOwogIGZvbnQtc2l6ZTogMTBwdDsKICB0ZXh0LWFuY2hvcjogbWlkZGxlOwp9Ci50cmFzaCB7CiAgZmlsbDogIzg4ODsKfQouem9vbSB7CiAgZmlsbDogbm9uZTsKICBzdHJva2U6ICM4ODg7CiAgc3Ryb2tlLXdpZHRoOiAyOwogIHN0cm9rZS1saW5lY2FwOiByb3VuZDsKfQouem9vbT4uY2VudGVyIHsKICBmaWxsOiAjODg4OwogIHN0cm9rZS13aWR0aDogMDsKfQogIDwvc3R5bGU+CiAgPHJlY3QgaWQ9ImJhY2tncm91bmQiIHdpZHRoPSI5NiIgaGVpZ2h0PSIxMjQiIHg9IjAiIHk9IjAiIC8+CgogIDxnPgogICAgPHBhdGggY2xhc3M9ImFycm93cyIgZD0iTSAxMywxLjUgMTMsMTQuNSAxLjc0LDggeiIgLz4KICAgIDxwYXRoIGNsYXNzPSJhcnJvd3MiIGQ9Ik0gMTcuNSwzIDMwLjUsMyAyNCwxNC4yNiB6IiAvPgogICAgPHBhdGggY2xhc3M9ImFycm93cyIgZD0iTSAzNSwxLjUgMzUsMTQuNSA0Ni4yNiw4IHoiIC8+CiAgPC9nPgogIDxnIGNsYXNzPSJzZWxlY3RlZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwgMTYpIj4KICAgIDxwYXRoIGNsYXNzPSJhcnJvd3MiIGQ9Ik0gMTMsMS41IDEzLDE0LjUgMS43NCw4IHoiIC8+CiAgICA8cGF0aCBjbGFzcz0iYXJyb3dzIiBkPSJNIDE3LjUsMyAzMC41LDMgMjQsMTQuMjYgeiIgLz4KICAgIDxwYXRoIGNsYXNzPSJhcnJvd3MiIGQ9Ik0gMzUsMS41IDM1LDE0LjUgNDYuMjYsOCB6IiAvPgogIDwvZz4KCiAgPHRleHQgY2xhc3M9ImNoZWNrbWFyayIgeD0iNTUuNSIgeT0iMjgiPiYjMTAwMDM7PC90ZXh0PgoKICA8ZyBjbGFzcz0idHJhc2giPgogICAgPHBhdGggZD0iTSAyLDQxIHYgNiBoIDQyIHYgLTYgaCAtMTAuNSBsIC0zLC0zIGggLTE1IGwgLTMsMyB6IiAvPgogICAgPHJlY3Qgd2lkdGg9IjM2IiBoZWlnaHQ9IjIwIiB4PSI1IiB5PSI1MCIgLz4KICAgIDxyZWN0IHdpZHRoPSIzNiIgaGVpZ2h0PSI0MiIgeD0iNSIgeT0iNTAiIHJ4PSI0IiByeT0iNCIgLz4KICA8L2c+CgogIDxnIGNsYXNzPSJ6b29tIj4KICAgIDxjaXJjbGUgcj0iMTEuNSIgY3g9IjE2IiBjeT0iMTA4IiAvPgogICAgPGNpcmNsZSByPSI0LjMiIGN4PSIxNiIgY3k9IjEwOCIgY2xhc3M9ImNlbnRlciIgLz4KICAgIDxwYXRoIGQ9Im0gMjgsMTA4IGgzIiAvPgogICAgPHBhdGggZD0ibSAxLDEwOCBoMyIgLz4KICAgIDxwYXRoIGQ9Im0gMTYsMTIwIHYzIiAvPgogICAgPHBhdGggZD0ibSAxNiw5MyB2MyIgLz4KICA8L2c+CgogIDxnIGNsYXNzPSJ6b29tIj4KICAgIDxjaXJjbGUgcj0iMTUiIGN4PSI0OCIgY3k9IjEwOCIgLz4KICAgIDxwYXRoIGQ9Im0gNDgsMTAxLjYgdjEyLjgiIC8+CiAgICA8cGF0aCBkPSJtIDQxLjYsMTA4IGgxMi44IiAvPgogIDwvZz4KCiAgPGcgY2xhc3M9Inpvb20iPgogICAgPGNpcmNsZSByPSIxNSIgY3g9IjgwIiBjeT0iMTA4IiAvPgogICAgPHBhdGggZD0ibSA3My42LDEwOCBoMTIuOCIgLz4KICA8L2c+Cjwvc3ZnPgo="};
+;
+/* ===== Buch: ventures_kern/static/js/oop-game-core.js ===== */
+/* OOPventure – reine Logik ohne DOM (im Browser und in Node testbar).
+ *
+ * Die Engine liefert pro Testfall einen Startzustand und eine Liste von Events.
+ * Jedes Event enthaelt den vollstaendigen Zustand aller Objekte danach. Der
+ * Abspieler blendet zwischen zwei Zustaenden ueber; die Dauer eines Events
+ * (1.0 = 500 ms) wird durch das Tempo geteilt.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.OopGameCore = api;
+}(typeof self !== 'undefined' ? self : this, function () {
+  const BASIS_MS = 500;
+
+  /** Frames aus einem Testergebnis: Frame 0 ist der Startzustand. */
+  function baueFrames(test) {
+    const frames = [{ art: 'start', dauer: 0, objekte: test.start || [] }];
+    for (const event of test.events || []) frames.push(event);
+    return frames;
+  }
+
+  function nachId(objekte) {
+    const karte = new Map();
+    for (const obj of objekte || []) karte.set(obj.id, obj);
+    return karte;
+  }
+
+  /** Zustand zwischen zwei Frames (t von 0 bis 1). */
+  function interpoliere(vorher, nachher, t) {
+    const alt = nachId(vorher);
+    const neu = nachId(nachher);
+    const ergebnis = [];
+    for (const obj of nachher || []) {
+      const a = alt.get(obj.id);
+      if (!a || typeof a.x !== 'number' || typeof obj.x !== 'number' || typeof a.y !== 'number' || typeof obj.y !== 'number') {
+        ergebnis.push({ ...obj, alpha: a ? 1 : Math.min(1, t * 2) });
+        continue;
+      }
+      // Sprunghafte Aenderungen (mehr als ein Feld) werden nicht geschoben, sondern gesetzt.
+      const weit = Math.abs(obj.x - a.x) + Math.abs(obj.y - a.y) > 1;
+      const s = weit ? (t < 0.5 ? 0 : 1) : t;
+      ergebnis.push({
+        ...obj,
+        x: a.x + (obj.x - a.x) * s,
+        y: a.y + (obj.y - a.y) * s,
+        richtung: t < 0.35 && a.richtung ? a.richtung : obj.richtung,
+        // Mitten im Schritt: zweites Laufbild (wo ein Sprite-Paket eins mitbringt)
+        laeuft: !weit && (obj.x !== a.x || obj.y !== a.y) && t > 0.25 && t < 0.75,
+        alpha: 1,
+      });
+    }
+    // Entfernte Objekte (z. B. eingesammelte Coins) blenden aus.
+    for (const obj of vorher || []) {
+      if (!neu.has(obj.id)) ergebnis.push({ ...obj, alpha: Math.max(0, 1 - t * 2) });
+    }
+    return ergebnis;
+  }
+
+  /** Ein Objekt mitten in der Bewegung auf ganze Felder gerundet (fuer Anzeigen wie den Inspektor). */
+  function aufFeld(obj) {
+    const runde = w => (typeof w === 'number' && !Number.isInteger(w) ? Math.round(w) : w);
+    return { ...obj, x: runde(obj.x), y: runde(obj.y) };
+  }
+
+  function dauerMs(frame, tempo) {
+    const dauer = typeof frame.dauer === 'number' ? frame.dauer : 1;
+    return (BASIS_MS * dauer) / Math.max(0.05, tempo || 1);
+  }
+
+  /** Abspielzustand ohne Timer: Die Oberflaeche ruft tick(ms) pro Animationsframe. */
+  class Abspieler {
+    constructor(frames, tempo = 1) {
+      this.frames = frames;
+      this.tempo = tempo;
+      this.zuruecksetzen();
+    }
+
+    zuruecksetzen() {
+      this.index = 0;        // zuletzt vollstaendig erreichter Frame
+      this.fortschritt = 1;  // 0..1 Uebergang von index-1 nach index
+      this.laeuft = false;
+    }
+
+    get fertig() {
+      return this.index >= this.frames.length - 1 && this.fortschritt >= 1;
+    }
+
+    start() {
+      if (this.fertig) this.zuruecksetzen();
+      this.laeuft = true;
+    }
+
+    pause() {
+      this.laeuft = false;
+    }
+
+    /** Einen Schritt weiter (ohne Animation abzuwarten). */
+    schritt() {
+      this.laeuft = false;
+      if (this.fortschritt < 1) this.fortschritt = 1;
+      else if (this.index < this.frames.length - 1) {
+        this.index += 1;
+        this.fortschritt = 1;
+      }
+    }
+
+    /** Einen Schritt zurueck - zum Nachvollziehen, wo es schiefging. */
+    schrittZurueck() {
+      this.laeuft = false;
+      this.index = Math.max(0, this.index - 1);
+      this.fortschritt = 1;
+    }
+
+    zumEnde() {
+      this.laeuft = false;
+      this.index = this.frames.length - 1;
+      this.fortschritt = 1;
+    }
+
+    tick(ms) {
+      if (!this.laeuft) return;
+      let rest = ms;
+      while (rest > 0 && this.laeuft) {
+        if (this.fortschritt >= 1) {
+          if (this.index >= this.frames.length - 1) {
+            this.laeuft = false;
+            break;
+          }
+          this.index += 1;
+          this.fortschritt = 0;
+        }
+        const dauer = dauerMs(this.frames[this.index], this.tempo);
+        if (dauer <= 0) {
+          this.fortschritt = 1;
+          continue;
+        }
+        const noetig = (1 - this.fortschritt) * dauer;
+        if (rest >= noetig) {
+          rest -= noetig;
+          this.fortschritt = 1;
+        } else {
+          this.fortschritt += rest / dauer;
+          rest = 0;
+        }
+      }
+      if (this.fertig) this.laeuft = false;
+    }
+
+    /** Zu zeichnende Objekte im aktuellen Moment. */
+    objekte() {
+      const aktuell = this.frames[this.index];
+      if (this.fortschritt >= 1 || this.index === 0) return interpoliere(aktuell.objekte, aktuell.objekte, 1);
+      return interpoliere(this.frames[this.index - 1].objekte, aktuell.objekte, this.fortschritt);
+    }
+
+    aktuellerFrame() {
+      return this.frames[this.index];
+    }
+
+    /** Schlag in drei Bildern (1 ausholen, 2 schlagen, 3 durchziehen) fuer ein Objekt im Zustand "angriff":
+     *  Die Engine zeigt den Angreifer in zwei Bildern - erst holt er aus (1 -> 2), dann liegt das Opfer (3). */
+    angriffsPhase(id) {
+      const vorher = this.index > 0 ? this.frames[this.index - 1] : null;
+      const war = vorher && (vorher.objekte || []).find(o => o.id === id);
+      if (war && war.zustand === 'angriff') return 3;
+      return this.fortschritt < 0.5 ? 1 : 2;
+    }
+  }
+
+  const STATUS = {
+    geloest: { symbol: '✔', klasse: 'ist-geloest', text: 'Geschafft!' },
+    ziel_erreicht_tests_fehlgeschlagen: { symbol: '⚠', klasse: 'ist-warnung', text: 'Ziel erreicht – aber interne Tests sind fehlgeschlagen.' },
+    ziel_erreicht_stil: { symbol: '⚠', klasse: 'ist-warnung', text: 'Ziel erreicht – aber so ist es nicht gemeint.' },
+    nicht_geloest: { symbol: '✘', klasse: 'ist-fehler', text: 'Noch nicht gelöst.' },
+    spielwiese: { symbol: '✎', klasse: 'ist-laeuft', text: 'Ausprobiert.' },
+    laufzeitfehler: { symbol: '✘', klasse: 'ist-fehler', text: 'Fehler im Programm.' },
+    timeout: { symbol: '⌛', klasse: 'ist-fehler', text: 'Das Programm wird nicht fertig.' },
+    trick: { symbol: '🧐', klasse: 'ist-warnung', text: 'Geschafft – aber mit einem Trick.' },
+  };
+
+  function statusInfo(status) {
+    return STATUS[status] || STATUS.nicht_geloest;
+  }
+
+  /** Pruefbefunde nach Stufen gruppieren; fehlerhafte Stufen zuerst aufklappen. */
+  function gruppiereBefunde(befunde) {
+    const reihenfolge = ['import', 'klasse', 'vererbung', 'konstruktor', 'parameter', 'attribute', 'methoden', 'unit_tests'];
+    const titel = {
+      import: 'Datei laden', klasse: 'Klasse', vererbung: 'Vererbung', konstruktor: 'Konstruktor', parameter: 'Parameter übernehmen',
+      attribute: 'Attribute', methoden: 'Methoden', unit_tests: 'Interne Tests',
+    };
+    const gruppen = new Map();
+    for (const b of befunde || []) {
+      if (!gruppen.has(b.stufe)) {
+        gruppen.set(b.stufe, { stufe: b.stufe, titel: titel[b.stufe] || b.stufe, befunde: [], ok: true, hinweise: 0 });
+      }
+      const g = gruppen.get(b.stufe);
+      g.befunde.push(b);
+      // Eine Rueckfrage (ok === 'hinweis') ist kein Fehler: Die Gruppe bleibt bestanden.
+      if (b.ok === 'hinweis') g.hinweise += 1;
+      else if (!b.ok) g.ok = false;
+    }
+    return [...gruppen.values()].sort((a, b) => reihenfolge.indexOf(a.stufe) - reihenfolge.indexOf(b.stufe));
+  }
+
+  function escapeHtml(text) {
+    return String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  /** {{sprite:name}} im Aufgabentext durch kleine Bilder ersetzen. */
+  function ersetzeSprites(html, spriteUrl) {
+    return String(html || '').replace(/\{\{sprite:([a-z0-9_]+)\}\}/g, (_, name) => {
+      const datei = SPRITE_TOKEN[name] || `${name}.png`;
+      return `<img class="ov-inline-sprite" src="${spriteUrl}${datei}" alt="${name}">`;
+    });
+  }
+
+  const SPRITE_TOKEN = {
+    held: 'held_down.png', heldin: 'held2_down.png', coin: 'coin.svg', ziel: 'ziel.svg',
+    herz: 'herz.png', baum: 'baum.png', knappe: 'knappe_down.png', monster: 'monster_down.png',
+    tuer: 'tuer.png', zettel: 'code.png', falle: 'falle.png', wegweiser: 'wegweiser_right.png',
+    teleporter: 'portal_blue_1.png', pfeilfeld: 'wind_1.png',
+  };
+
+  /** Phase des Schusses (1 spannen, 2 loslassen, 3 nachschauen) aus dem Fortschritt des Uebergangs zum Bild "schuss". */
+  function schussPhase(fortschritt) {
+    return fortschritt < 0.2 ? 1 : fortschritt < 0.65 ? 2 : 3;
+  }
+
+  /** Ork und Bogenschuetze greifen in den Bildern nach rechts an: nach links und oben wird gespiegelt, nach unten wie nach rechts. */
+  function angriffGespiegelt(obj) {
+    return ['left', 'up'].includes(obj.blick || obj.richtung);
+  }
+
+  /** Dateiname des Sprites fuer ein Objekt. */
+  function spriteFuer(obj) {
+    const blick = obj.blick || obj.richtung;
+    const richtung = ['up', 'down', 'left', 'right'].includes(blick) ? blick : 'down';
+    switch (obj.rolle) {
+      case 'Held': {
+        // Heft 20 (Level-Einstellung schwert_im_rucksack): ohne Schwert, bis es im Rucksack liegt - immer der
+        // Standard-Held, unabhaengig vom Paket (das Classic Pack und Skins haben diese Bilder nicht)
+        const basis = (obj.weiblich === true ? 'held2' : 'held') + (obj.ohne_schwert ? '_ohne_schwert' : '');
+        if (obj.ohne_schwert) return `pakete/keyart/${basis}_${obj.zustand === 'ko' ? 'ko' : richtung}.png`;
+        return obj.zustand === 'ko' ? `${basis}_ko.png` : `${basis}_${richtung}.png`;
+      }
+      case 'Knappe': return obj.zustand === 'ko' ? 'knappe_ko.png' : `knappe_${richtung}.png`;
+      case 'Monster':
+        if (obj.zustand === 'ko') return 'monster_ko.png';
+        // Pakete mit Schlag in drei Bildern (monster_att1..3, nach rechts gezeichnet) - sonst das eine Bild (Classic)
+        if (obj.zustand === 'angriff') return obj.angriffsPhase ? `monster_att${obj.angriffsPhase}.png` : 'monster_att.png';
+        return `monster_${richtung}.png`;
+      // Bogenschuetze: im Standard-Look vier Richtungen und Schuss in drei Bildern (archer_att1..3, nach rechts gezeichnet);
+      // das Classic Pack hat nur die Vorderansicht (das Spiel setzt dann blick 'down')
+      case 'Bogenschuetze':
+        if (obj.zustand === 'ko') return 'archer_ko.png';
+        if (obj.angriffsPhase) return `archer_att${obj.angriffsPhase}.png`;
+        return `archer_${richtung}.png`;
+      case 'Medusa': return `medusa_${richtung}.png`;
+      case 'Coin': return 'coin.svg';
+      case 'Herz': return 'herz.png';
+      case 'Falle': return obj.aktiv === false ? 'falle_aus.png' : 'falle.png';
+      case 'Zettel': return 'code.png';
+      case 'Wegweiser': return `wegweiser_${['up', 'down', 'left', 'right'].includes(obj.richtung) ? obj.richtung : 'right'}.png`;
+      case 'Pfeilfeld': return 'wind_1.png';
+      case 'Teleporter': return `portal_${obj.farbe || 'blue'}_1.png`;
+      case 'Tor': return obj.offen ? 'tor_offen.png' : 'tor_zu.png';
+      case 'Tuer':
+        if (obj.offen) return 'tuer_offen.png';
+        return obj.farbe ? `locked_door_${obj.farbe}.png` : 'tuer.png';
+      case 'Schluessel': return `key_${obj.farbe || 'golden'}.png`;
+      // Hefte 20-23: Gegenstaende im eigenen Rucksack (Inventarleiste) - das Bild richtet sich nach der Art
+      case 'Gegenstand': {
+        const art = String(obj.art || '').toLowerCase();
+        if (art.startsWith('schwert')) return 'schwert.png';
+        if (art.startsWith('trank')) return 'trank.png';
+        if (art.startsWith('schl')) return `key_${obj.farbe || 'golden'}.png`;
+        return 'gegenstand.png';
+      }
+      case 'Trank': return 'trank.png';
+      // Selbst erzeugte Hindernisse (Blatt 12): Baum, Berg oder Busch
+      case 'Hindernis': {
+        const art = String(obj.art || 'Baum').toLowerCase();
+        return ['baum', 'berg', 'busch'].includes(art) ? `${art}.png` : 'baum.png';
+      }
+      // Uebungsmodule
+      case 'Uhr': return 'uhr.svg';
+      case 'Zeiger': return 'zeiger.svg';
+      case 'Planer': return 'planer.svg';
+      case 'Tag': return 'tag.svg';
+      case 'Zoo': return 'zoo.svg';
+      case 'Gehege': return 'gehege.svg';
+      case 'Tier': return 'tier.svg';
+      case 'Station': return 'station.svg';
+      case 'Modul': return 'modul.svg';
+      case 'Astronaut': return 'astronaut.svg';
+      default: return null;
+    }
+  }
+
+  const ZEICHEN = {
+    p: 'Held', k: 'Knappe', o: 'Coin', h: 'Herz', x: 'Monster', y: 'Bogenschuetze',
+    c: 'Zettel', d: 'Tuer', g: 'Tor', s: 'Schluessel', u: 'Medusa', f: 'Falle',
+    r: 'Wegweiser', e: 'Teleporter', a: 'Pfeilfeld',
+  };
+  const TERRAIN = { t: 'baum', m: 'berg', b: 'busch' };
+
+  /** Markierte Felder wie in welt.py: Ein vorgeschriebenes erstes Feld der Figur
+   *  (variablen_figur.erstes_feld) erscheint als Start - wie das Ziel mit dem Stern. */
+  function markierungen(settings) {
+    const liste = (settings.markierungen || []).slice();
+    const figur = settings.variablen_figur;
+    const feld = figur && !Array.isArray(figur) ? figur.erstes_feld : null;
+    if (feld && !liste.some(m => m.art === 'start')) liste.push({ x: feld[0], y: feld[1], art: 'start', text: 'Start' });
+    return liste;
+  }
+
+  /** Startwelt direkt aus der Karte (vor dem ersten Lauf). Objekte, deren Klasse
+   *  die Schueler selbst schreiben muessen, erscheinen als Platzhalter mit "?". */
+  function vorschau(level, testIndex, weiblich) {
+    const test = level.tests[testIndex];
+    const farben = test.farben || {};
+    const settings = level.settings || {};
+    const eigene = settings.class_requirements || {};
+    const victory = settings.victory || {};
+    const objekte = [];
+    const vergeben = new Set();
+    let id = 1;
+    test.karte.forEach((zeile, y) => {
+      [...zeile].forEach((zeichen, x) => {
+        const rolle = ZEICHEN[zeichen.toLowerCase()];
+        if (!rolle) return;
+        const obj = { id: id++, rolle, x, y, richtung: (test.richtungen || {})[`${x},${y}`] || 'down', weiblich: Boolean(weiblich) };
+        if (farben[`${x},${y}`]) obj.farbe = farben[`${x},${y}`];
+        // Vom Level gestellte Variablen: Grossbuchstabe auf der Karte, der Held
+        // immer. So zeigt der Objektinspektor sie schon vor dem ersten Lauf.
+        const name = rolle.toLowerCase();
+        const gross = zeichen !== zeichen.toLowerCase();
+        if ((gross || rolle === 'Held') && !vergeben.has(name)) {
+          obj.variable = name;
+          vergeben.add(name);
+        }
+        if (eigene[rolle]) obj.fehlt = ['klasse'];
+        objekte.push(obj);
+      });
+    });
+    return {
+      welt: {
+        breite: Math.max(...test.karte.map(z => z.length)),
+        hoehe: test.karte.length,
+        terrain: test.karte.map(z => [...z].map(c => (TERRAIN[c] ? c : 'w')).join('')),
+        ziel: test.ziel ? test.ziel.slice() : victory.move_to ? [victory.move_to.x, victory.move_to.y] : null,
+        vorlagen: victory.nachbau || [],
+        markierungen: markierungen(settings),
+        nebel: settings.nebel || null,
+        schatzkarte: test.schatzkarte || null,
+        keine_kollision: Boolean(settings.keine_kollision),
+      },
+      start: objekte,
+      events: [],
+    };
+  }
+
+  /** Zeile, die im Editor als "laeuft gerade" markiert wird: nur wenn das Event
+   *  eine Zeile hat und sie in der gerade offenen Datei steht. */
+  function laufzeile(frame, dateiname) {
+    if (!frame || !frame.zeile || frame.datei !== dateiname) return null;
+    return frame.zeile;
+  }
+
+  /* Objektinspektor: didaktisch reduzierte Sicht.
+   * Gezeigt wird nur, worauf der Schueler eine Referenz hat - die Objekte, die
+   * das Level als Variable stellt, und alles, was er sich selbst geholt hat
+   * ("tuer = held.gib_objekt_vor_dir()"). Pro Rolle nur die Attribute, die im
+   * Unterricht vorkommen; "coins" und "leben" erscheinen automatisch, sobald die
+   * Engine sie mitliefert. */
+  const INSPEKTOR_FELDER = {
+    Held: ['x', 'y', 'richtung', 'weiblich', 'name', 'coins', 'leben', 'rucksack'],
+    Knappe: ['x', 'y', 'richtung', 'name', 'coins', 'rucksack'],
+    Monster: ['x', 'y', 'richtung', 'name'],
+    Bogenschuetze: ['x', 'y', 'richtung', 'name'],
+    Tuer: ['offen', 'farbe', 'richtiger_spruch'],   // richtiger_spruch nur, wo die Engine ihn mitliefert (25B)
+    Tor: ['offen'],
+    Schluessel: ['farbe'],
+    Zettel: ['x', 'y'],
+    Coin: ['x', 'y'],
+    Herz: ['x', 'y', 'wert'],
+    Wegweiser: ['x', 'y', 'richtung'],
+    Pfeilfeld: ['x', 'y', 'richtung'],
+    Wind: ['x', 'y', 'eingang', 'ausgang'],
+    Teleporter: ['x', 'y', 'ziel_x', 'ziel_y'],
+    Uhr: [],
+    Zeiger: ['art', 'winkel'],
+    Planer: [],
+    Tag: ['name', 'termine'],
+    Zoo: [],
+    Gehege: ['name'],
+    Tier: ['name', 'art', 'hungrig'],
+    Station: [],
+    Modul: ['name', 'sauerstoff'],
+    Astronaut: ['name', 'im_dienst'],
+  };
+
+  function inspektorObjekte(objekte) {
+    return (objekte || []).filter(obj => obj.variable).map(obj => ({
+      ...obj,
+      // Eigene Klassen (Uebungsmodul 3) bringen ihre oeffentlichen Attribute als Python-Text mit
+      felder: obj.attribute && typeof obj.attribute === 'object'
+        ? Object.entries(obj.attribute).map(([name, wert]) => ({ name, wert }))
+        : (INSPEKTOR_FELDER[obj.eingang ? 'Wind' : obj.rolle] || ['x', 'y'])
+        .filter(feld => obj[feld] !== undefined && obj[feld] !== null)
+        .map(feld => ({ name: feld, wert: obj[feld] })),
+    }));
+  }
+
+  /** Sichtbarer Ausschnitt. Eine offene Welt hat keine Raender: Der Ausschnitt
+   *  waechst so weit mit, dass der ganze Weg und der Ursprung hineinpassen -
+   *  genau das macht den Zufallsspaziergang anschaulich. */
+  function ausschnitt(welt, frames, rand = 2, bisIndex = Infinity, verhaeltnis = 0) {
+    if (!welt || !welt.offen) {
+      return { x0: 0, y0: 0, breite: (welt && welt.breite) || 1, hoehe: (welt && welt.hoehe) || 1 };
+    }
+    let minX = 0; let maxX = 0; let minY = 0; let maxY = 0;
+    const liste = frames || [];
+    const bis = Math.min(bisIndex, liste.length - 1);
+    for (let i = 0; i <= bis; i += 1) {
+      for (const obj of liste[i].objekte || []) {
+        if (typeof obj.x !== 'number' || typeof obj.y !== 'number') continue;
+        minX = Math.min(minX, obj.x); maxX = Math.max(maxX, obj.x);
+        minY = Math.min(minY, obj.y); maxY = Math.max(maxY, obj.y);
+      }
+    }
+    let breite = maxX - minX + 1 + 2 * rand;
+    let hoehe = maxY - minY + 1 + 2 * rand;
+    // Der Ausschnitt bekommt die Form des Platzes, den er ausfuellen soll -
+    // sonst bleiben die Felder zwar quadratisch, aber die Haelfte des Rahmens leer.
+    const form = verhaeltnis || welt.breite / welt.hoehe;
+    if (breite / hoehe < form) breite = Math.ceil(hoehe * form);
+    else hoehe = Math.ceil(breite / form);
+    breite = Math.max(breite, welt.breite);
+    hoehe = Math.max(hoehe, welt.hoehe);
+    const mitteX = (minX + maxX) / 2;
+    const mitteY = (minY + maxY) / 2;
+    return {
+      x0: Math.round(mitteX - (breite - 1) / 2),
+      y0: Math.round(mitteY - (hoehe - 1) / 2),
+      breite, hoehe,
+    };
+  }
+
+  /** Bisher betretene Felder - der zurueckgelegte Weg. */
+  function spur(frames, bisIndex) {
+    const gesehen = new Set();
+    const punkte = [];
+    for (let i = 0; i <= Math.min(bisIndex, (frames || []).length - 1); i += 1) {
+      for (const obj of frames[i].objekte || []) {
+        if (typeof obj.x !== 'number' || typeof obj.y !== 'number') continue;
+        const schluessel = obj.x + ',' + obj.y;
+        if (gesehen.has(schluessel)) continue;
+        gesehen.add(schluessel);
+        punkte.push({ x: obj.x, y: obj.y });
+      }
+    }
+    return punkte;
+  }
+
+  const TEILENDE_ROLLEN = new Set(['Held', 'Knappe']);
+
+  /**
+   * Stehen mehrere Figuren auf demselben Feld (Duell: Held und Heldin starten gemeinsam),
+   * teilen sie sich das Feld und werden kleiner nebeneinander gezeichnet.
+   * Liefert pro Objekt null oder { s, dx, dy } in Feldbruchteilen (Mitte = 0).
+   */
+  function feldTeilen(objekte) {
+    const gruppen = new Map();
+    (objekte || []).forEach((obj, i) => {
+      if (!TEILENDE_ROLLEN.has(obj.rolle) || typeof obj.x !== 'number' || typeof obj.y !== 'number') return;
+      const schluessel = Math.round(obj.x) + ',' + Math.round(obj.y);
+      if (!gruppen.has(schluessel)) gruppen.set(schluessel, []);
+      gruppen.get(schluessel).push(i);
+    });
+    const teile = (objekte || []).map(() => null);
+    for (const indizes of gruppen.values()) {
+      const n = indizes.length;
+      if (n < 2) continue;
+      const s = n === 2 ? 0.62 : 0.5;
+      const spanne = 1 - s;   // so weit duerfen die Mitten auseinanderliegen
+      indizes.forEach((index, k) => {
+        teile[index] = { s, dx: -spanne / 2 + spanne * k / (n - 1), dy: (1 - s) / 2 - 0.04 };
+      });
+    }
+    return teile;
+  }
+
+  function terrainSprite(zeichen) {
+    return TERRAIN[zeichen] ? `${TERRAIN[zeichen]}.png` : null;
+  }
+
+  /** Fester Zufallswert in [0, 1) zu einem Text (FNV-1a mit Nachmischen; tools/gelaende.py rechnet gleich). */
+  function streuwert(text) {
+    let h = 0x811c9dc5;
+    for (const z of String(text)) h = Math.imul(h ^ z.charCodeAt(0), 0x01000193) >>> 0;
+    h ^= h >>> 16;
+    h = Math.imul(h, 0x85ebca6b) >>> 0;
+    h ^= h >>> 13;
+    h = Math.imul(h, 0xc2b2ae35) >>> 0;
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+
+  /** Gelaende nach Jahreszeit (app/oopventure/gelaende.py): Bild fuer Boden/Baum/Berg/Busch auf Feld (x|y).
+   *  ersatz.mischung = {original: [[datei, gewicht], ...]}; ausgelost fest je Saat (Level) und Feld.
+   *  Ohne Mischung bleibt der Name (der Aufrufer wendet ersatz wie sonst an). */
+  function gelaendeBild(name, x, y, ersatz, saat) {
+    const liste = name && ersatz && ersatz.mischung && ersatz.mischung[name];
+    if (!liste || !liste.length) return name;
+    let rest = streuwert(`${saat}|${name}|${x}|${y}`) * liste.reduce((s, e) => s + e[1], 0);
+    for (const [datei, gewicht] of liste) {
+      rest -= gewicht;
+      if (rest < 0) return datei;
+    }
+    return liste[liste.length - 1][0];
+  }
+
+  /** Blatt 14: nur die Klassendefinition aus einem Programm (ohne Hauptprogramm darunter).
+   *  Zur Klasse gehoert alles Eingerueckte bis zur ersten Zeile, die wieder ganz links steht;
+   *  Kommentare direkt darueber kommen mit. Ohne passende Klasse: null. */
+  function klasseAusschneiden(code, klasse) {
+    const zeilen = String(code || '').replace(/\r\n?/g, '\n').split('\n');
+    const start = zeilen.findIndex(z => new RegExp(`^class\\s+${klasse}\\b`).test(z));
+    if (start === -1) return null;
+    let ende = start + 1;
+    while (ende < zeilen.length && (/^\s/.test(zeilen[ende]) || zeilen[ende].trim() === '')) ende += 1;
+    let anfang = start;
+    while (anfang > 0 && /^#/.test(zeilen[anfang - 1])) anfang -= 1;
+    return zeilen.slice(anfang, ende).join('\n').replace(/\s+$/, '') + '\n';
+  }
+
+  /** Blatt 14: Speichern unter … – passt der gewaehlte Ort? Liefert einen Hinweis oder null.
+   *  ziel: "klassen/held.py"; vorhanden: Dateinamen, die im gewaehlten Ordner schon liegen. */
+  function pruefeSpeicherort(ordner, name, ziel, vorhanden) {
+    const teile = ziel.split('/');
+    const zielName = teile.pop();
+    const zielOrdner = teile.join('/');
+    const datei = String(name || '').trim();
+    if (!datei) return 'Gib einen Dateinamen ein.';
+    if (ordner !== zielOrdner) {
+      if (ordner === 'framework') return `Im Ordner framework liegen die Dateien des Spiels. Eigene Klassen gehören in den Ordner ${zielOrdner}.`;
+      if (ordner === '') return `Hier liegt das Hauptprogramm main.py. Damit es übersichtlich bleibt, gehören Klassen in den Unterordner ${zielOrdner}.`;
+      return `In diesem Ordner sucht das Spiel keine Klassen. Wähle den Ordner ${zielOrdner}.`;
+    }
+    if ((vorhanden || []).includes(datei)) return `Die Datei ${datei} gibt es hier schon – sie würde überschrieben.`;
+    if (datei === zielName) return null;
+    if (datei.toLowerCase() === zielName.toLowerCase()) return `Dateinamen schreibt man in Python klein: ${zielName}`;
+    if (!datei.endsWith('.py')) return `Python-Dateien enden auf .py – zum Beispiel ${zielName}.`;
+    return `Die Datei soll heißen wie die Klasse darin, nur klein geschrieben: ${zielName}`;
+  }
+
+  /** Uebungsmodul 3, "Testergebnisse zeigen": Die Spuren der internen Tests als Folge von
+   *  Bildern, die der Pruefstand nacheinander zeigt. Je Schritt ein Bild (Objekt erscheint,
+   *  Attribut gesetzt, Methode aufgerufen); der Schritt mit den Erwartungen bekommt danach
+   *  ein eigenes Bild "pruefung", in dem Soll und Ist verglichen werden.
+   *  Bild: {test, schritt, art: 'neu'|'setze'|'aufruf'|'pruefung'|'abbruch'|'notiz', letztes}. */
+  function vorfuehrungsBilder(befunde) {
+    const tests = (befunde || []).filter(b => b.spur);
+    const bilder = [];
+    tests.forEach((befund, t) => {
+      const schritte = befund.spur.schritte || [];
+      const start = bilder.length;
+      schritte.forEach((s, i) => {
+        let art = 'aufruf';
+        if (!s.zustand) art = s.notiz ? 'notiz' : 'abbruch';
+        else if (i === 0 || s.neu) art = 'neu';
+        else if (!/\(/.test(s.code) && / = /.test(s.code)) art = 'setze';
+        bilder.push({ test: t, schritt: i, art });
+        if (s.zustand && s.pruefungen && s.pruefungen.length) bilder.push({ test: t, schritt: i, art: 'pruefung' });
+      });
+      // Ein Test ohne Pruefbild (er bricht ab oder vergleicht nur Rueckgaben mehrerer Objekte): Das
+      // letzte Bild zeigt das Ergebnis.
+      if (bilder.length === start) bilder.push({ test: t, schritt: -1, art: 'abbruch' });
+      bilder[bilder.length - 1].letztes = true;
+    });
+    return bilder;
+  }
+
+  /** Nebel (Heft 9): Felder im Umkreis "radius" um Held und Knappe sind sichtbar, schon
+   *  gesehene Felder bleiben gedaempft. frames: Bilder des Abspielers bis einschliesslich index,
+   *  jetzt: die Objekte des aktuellen (interpolierten) Bilds. */
+  function nebelFelder(radius, frames, index, jetzt) {
+    if (radius === 'dicht') radius = 0;   // Heft 21: nur das eigene Feld (Schatzkarte)
+    const umkreis = (objekte, ziel) => (objekte || []).forEach(o => {
+      if (!['Held', 'Knappe'].includes(o.rolle) || typeof o.x !== 'number') return;
+      const cx = Math.round(o.x), cy = Math.round(o.y);
+      for (let dy = -radius; dy <= radius; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) ziel.add(`${cx + dx},${cy + dy}`);
+      }
+    });
+    const sicht = new Set();
+    umkreis(jetzt, sicht);
+    const gesehen = new Set(sicht);
+    (frames || []).slice(0, (index || 0) + 1).forEach(f => umkreis(f.objekte, gesehen));
+    return { sicht, gesehen };
+  }
+
+  /** Windfeld (Pfeilfeld): gerades Stueck oder Kurve, Drehung und Ein-/Ausblenden.
+   *  Die Bilder wehen von links nach rechts; die Kurve kommt von links und geht nach oben
+   *  (Linkskurve). Eine Rechtskurve ist dieselbe Kurve, an der Waagerechten gespiegelt.
+   *  drehung: Grad im Uhrzeigersinn (wie canvas.rotate).
+   *  Ein Wind(x, y, eingang, ausgang) aus Heft 12 bringt seinen Eingang selbst mit. */
+  const WIND_DREHUNG = { right: 0, down: 90, left: 180, up: -90 };
+  const WIND_LINKS = { right: 'up', up: 'left', left: 'down', down: 'right' };
+  const WIND_DELTA = { right: [1, 0], left: [-1, 0], up: [0, -1], down: [0, 1] };
+  const WIND_GEGEN = { right: 'left', left: 'right', up: 'down', down: 'up' };
+  function windForm(feld, objekte) {
+    const r = WIND_DELTA[feld.richtung] ? feld.richtung : 'right';
+    const winde = (objekte || []).filter(o => o.rolle === 'Pfeilfeld' && WIND_DELTA[o.richtung]);
+    const zeigtHier = o => o.x + WIND_DELTA[o.richtung][0] === feld.x && o.y + WIND_DELTA[o.richtung][1] === feld.y;
+    const vorher = winde.find(o => o !== feld && zeigtHier(o));
+    const [dx, dy] = WIND_DELTA[r];
+    const nachher = winde.find(o => o.x === feld.x + dx && o.y === feld.y + dy);
+    const p = WIND_GEGEN[feld.eingang] || (vorher ? vorher.richtung : r);
+    const kurve = p !== r && WIND_DELTA[p][0] !== -dx;
+    return {
+      bild: kurve ? 'kurve' : 'gerade',
+      drehung: WIND_DREHUNG[kurve ? p : r],
+      spiegeln: kurve && WIND_LINKS[p] !== r,
+      ein: !vorher,
+      aus: !nachher,
+    };
+  }
+
+  /** Sichtbarkeit wie im Klassendiagramm: __x -> "-", _x -> "#", sonst "+" (Dunder wie __init__ zaehlen als oeffentlich). */
+  function sichtbarkeit(name) {
+    if (name.startsWith('__') && !name.endsWith('__')) return ['-', name.slice(2)];
+    if (name.startsWith('_') && !name.startsWith('__')) return ['#', name.slice(1)];
+    return ['+', name];
+  }
+
+  /** Klassen im Schuelercode fuer das Feld "Deine Klasse" (Fokus-Modus, ohne Python): je Klasse Name, Oberklasse,
+   *  Attribute aus den self.-Zuweisungen im Konstruktor und die Methoden mit Parametern - wie oberklassen._aus_quelltext.
+   *  Liefert [{name, ober, attribute: ['# x'], methoden: ['Held(x, y)', '+ geh()'], start}] (start: Zeile ab 0). */
+  function klassenAusCode(code) {
+    const klassen = [];
+    let k = null;
+    let imInit = false;
+    let initEinzug = 0;
+    String(code || '').split('\n').forEach((roh, nr) => {
+      const z = roh.replace(/\s+#.*$|^#.*$/, '');
+      if (!z.trim()) return;
+      const einzug = z.match(/^ */)[0].length;
+      const kopf = einzug === 0 && z.match(/^class\s+([A-Za-z_]\w*)\s*(?:\(\s*([A-Za-z_][\w.]*)?\s*\))?\s*:/);
+      if (kopf) {
+        k = { name: kopf[1], ober: kopf[2] || null, attribute: [], methoden: [], start: nr, koerper: null };
+        klassen.push(k);
+        imInit = false;
+        return;
+      }
+      if (!k) return;
+      if (einzug === 0) { k = null; return; }
+      if (k.koerper === null) k.koerper = einzug;
+      const def = einzug === k.koerper && z.match(/^\s*def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)?/);
+      if (def) {
+        imInit = def[1] === '__init__';
+        initEinzug = einzug;
+        const params = (def[2] || '').split(',').map(p => p.split(/[:=]/)[0].trim()).filter(p => p && p !== 'self');
+        if (imInit) k.methoden.unshift(`${k.name}(${params.join(', ')})`);
+        else if (!(def[1].startsWith('__') && def[1].endsWith('__'))) {
+          const [zeichen] = sichtbarkeit(def[1]);
+          k.methoden.push(`${zeichen} ${def[1]}(${params.join(', ')})`);
+        }
+        return;
+      }
+      if (imInit && einzug > initEinzug) {
+        const re = /self\.([A-Za-z_]\w*)\s*(?::[^=]*)?=(?!=)/g;
+        let m;
+        while ((m = re.exec(z))) {
+          const [zeichen, kurz] = sichtbarkeit(m[1]);
+          const zeile = `${zeichen} ${kurz}`;
+          if (!k.attribute.includes(zeile)) k.attribute.push(zeile);
+        }
+      } else if (einzug <= initEinzug) imInit = false;
+    });
+    return klassen.map(({ koerper, ...rest }) => rest);
+  }
+
+  return {
+    klassenAusCode,
+    windForm,
+    nebelFelder,
+    vorfuehrungsBilder,
+    BASIS_MS, baueFrames, interpoliere, aufFeld, dauerMs, Abspieler, statusInfo, gruppiereBefunde,
+    escapeHtml, ersetzeSprites, spriteFuer, angriffGespiegelt, schussPhase, vorschau, terrainSprite, streuwert, gelaendeBild, laufzeile,
+    INSPEKTOR_FELDER, inspektorObjekte, ausschnitt, spur, feldTeilen,
+    klasseAusschneiden, pruefeSpeicherort,
+  };
+}));
+
 ;
 /* ===== Buch: ventures_kern/static/js/python-editor-core.js ===== */
 /* Python-Editor – reine Logik ohne DOM (im Browser und in Node testbar).

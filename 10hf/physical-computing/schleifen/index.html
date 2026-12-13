@@ -24,8 +24,8 @@
   <meta name="tafel-bibliothek" content="bibliothek/vorlage-7813435cd043/">
   <link rel="stylesheet" href="../../../bibliothek/tafelbild-ac4124e082ba/tafelbild.css">
   <script type="application/json" id="tafelbild-quelle">{"titel": "Schleifen in Python", "folien": [{"art": "eigen", "reiter": "#1", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "daten": {"code": "for i in range(5):\n    print(i)\n", "palette": {"funktionen": ["print"], "bausteine": ["for"]}, "erwartet": "0\n1\n2\n3\n4\n"}}, {"art": "eigen", "reiter": "#2", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Ändere das Programm so, dass aus dem Quadrat ein Siebeneck wird."], "daten": {"code": "for i in range(4):\n    forward(60)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 4, "geschlossen": true}}, {"art": "eigen", "reiter": "#3", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Wie viele Striche zeichnet dieses Programm?"], "daten": {"code": "for i in range(3):\n    for j in range(4):\n        forward(50)\n        left(90)\n    left(120)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 12, "geschlossen": true}}, {"art": "eigen", "reiter": "#4", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Führe eine Funktion quadrat(seite) ein und nutze sie, um das Programm zu kürzen."], "daten": {"code": "for i in range(4):\n    forward(30)\n    left(90)\nfor i in range(4):\n    forward(60)\n    left(90)\nfor i in range(4):\n    forward(90)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for", "def"]}, "strecken": 12, "geschlossen": true}}, {"art": "eigen", "reiter": "#5", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Das Programm zeichnet ein Quadrat mit der Seitenlänge aus der Variablen breite. Füge eine zweite Variable **hoehe = 40** hinzu und ändere das Programm so, dass ein **Rechteck** entsteht: 100 breit und 40 hoch."], "daten": {"code": "breite = 100\nfor i in range(2):\n    forward(breite)\n    left(90)\n    forward(breite)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 4, "geschlossen": true}}]}</script>
-  <meta name="tafel-bibliothek" content="bibliothek/pyeditor-51f7773b8d77/">
-  <link rel="stylesheet" href="../../../bibliothek/pyeditor-51f7773b8d77/pyeditor.css">
+  <meta name="tafel-bibliothek" content="bibliothek/pyeditor-a3dda0c6ae0f/">
+  <link rel="stylesheet" href="../../../bibliothek/pyeditor-a3dda0c6ae0f/pyeditor.css">
 </head>
 <body class="offline-buch folien-modus">
 <header class="folien-kopf">
@@ -62,6 +62,8 @@ async (block, konfig) => {
   const $ = s => block.querySelector(s);
   const d = konfig.daten;
   const status = () => $('.ov-python-status').textContent;
+  // Bloecke kennen keine Leerzeilen: der Code kommt ohne sie zurueck
+  const ohneLeer = c => c.split('\n').filter(z => z.trim()).join('\n');
 
   erg.push(['Editor zeigt den Startcode', P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
   const turtle = d.welt === 'turtle';
@@ -74,6 +76,12 @@ async (block, konfig) => {
     const id = flaeche && (flaeche.getAttribute('fill').match(/url\(#(.+)\)/) || [])[1];
     const muster = id && document.getElementById(id);
     erg.push(['Gitter der Bühne gehört zu dieser Folie', !!muster && b.contains(muster) && document.querySelectorAll(`[id="${id}"]`).length === 1, id || 'kein Gitter']);
+    // Abspiel-Knoepfe des Buchs unter der Buehne, ganz im Fenster
+    const st = $('.ov-steuerung');
+    const sr = st ? st.getBoundingClientRect() : null;
+    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => k.textContent).join(' ') : '';
+    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
+              && knoepfe === '⏮ |⏴ ▶ ⏵| ⏭' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
     erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
               && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
   } else {
@@ -83,10 +91,20 @@ async (block, konfig) => {
   erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
   if (!ok) return erg;
 
+  // Code im Editor 2 Buch-Pixel groesser als im Buch (16 statt 14, mal Massstab)
+  const px = parseFloat(getComputedStyle($('.python-code-input')).fontSize);
+  erg.push(['Code-Schrift 16 Buch-Pixel', Math.abs(px - 16 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
+  // Turtle: schnellstes Tempo (8×), damit der Test nicht wartet
+  const tempo = $('.pyed-tempo');
+  if (tempo) { tempo.value = '5'; tempo.dispatchEvent(new Event('input', { bubbles: true })); }
+  if (tempo) erg.push(['Tempo-Regler zeigt 8×', $('.cv-tempo-anzeige').textContent === '8×', $('.cv-tempo-anzeige').textContent]);
   // Ausfuehren: dasselbe Ergebnis wie Python (gerechnet von der Engine im Worker), Zeile 2 laeuft mit
   $('.ov-ausfuehren').click();
+  // Markierte Zeile: mitschreiben statt abfragen (nach einer input()-Antwort steht sie nur kurz)
   let lief = false;
-  await bis(() => { lief = lief || !!block.querySelector('.python-line.run-line'); return false; }, 600);
+  const beobachter = new MutationObserver(() => { lief = lief || !!block.querySelector('.python-line.run-line'); });
+  beobachter.observe(block, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  await warte(600);
   const erwartet = d.erwartet;
   let fertig = await bis(() => !P.spielt && !block.querySelector('.python-line.run-line') && $('.ov-konsole').textContent !== 'Noch keine Ausgabe.', 15000);
   // input(): Eingabezeile erscheint, Antworten eintippen (daten.eingaben), das Programm laeuft weiter
@@ -115,9 +133,34 @@ async (block, konfig) => {
     const zu = linien.length > 0 && Math.hypot(linien[0][0] - linien.at(-1)[2], linien[0][1] - linien.at(-1)[3]) < 0.01;
     erg.push([`Ausführen: Turtle zeichnet ${d.strecken} Strecken, Figur geschlossen`, fertig && linien.length === d.strecken && (!d.geschlossen || zu),
               `${linien.length} Strecken, geschlossen: ${zu}`]);
+    // Knoepfe: Anfang (leer), Schritt weiter, Schritt zurueck, Ende (ganze Figur), Abspielen und Anhalten
+    const A = P.abspieler;
+    const n = A.frames.length - 1;
+    const striche = () => block.querySelectorAll('.cv-spur line').length;
+    const info = () => $('.ov-schritt-info').textContent;
+    const drueck = k => $(`[data-ab="${k}"]`).click();
+    drueck('anfang');
+    const amAnfang = [A.index, striche(), info()];
+    drueck('schritt'); drueck('schritt');
+    const zwei = [P.abspieler.index, info()];
+    drueck('zurueck');
+    const eins = P.abspieler.index;
+    drueck('ende');
+    const amEnde = [P.abspieler.index, striche(), info()];
+    erg.push(['Knöpfe: Anfang, Schritt weiter/zurück, Ende', amAnfang[0] === 0 && amAnfang[1] === 0 && amAnfang[2] === `Schritt 0/${n}`
+              && zwei[0] === 2 && zwei[1] === `Schritt 2/${n}` && eins === 1 && amEnde[0] === n && amEnde[1] === d.strecken,
+              JSON.stringify({ amAnfang, zwei, eins, amEnde })]);
+    drueck('play');                                   // am Ende: von vorn
+    await warte(150);
+    const spielt = P.abspieler.laeuft && $('[data-ab="play"]').textContent === '⏸';
+    drueck('play');
+    const steht = !P.abspieler.laeuft && $('[data-ab="play"]').textContent === '▶' && P.abspieler.index < n;
+    erg.push(['Knöpfe: ▶ spielt von vorn, ⏸ hält an', spielt && steht, `Schritt ${P.abspieler.index}/${n}`]);
+    drueck('ende');
   } else {
     erg.push(['Ausführen zeigt die Ausgabe' + (erwartet ? ' (wie erwartet)' : ''), fertig && (erwartet ? ausgabe === erwartet : ausgabe.length > 0), JSON.stringify(ausgabe)]);
   }
+  beobachter.disconnect();
   erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
 
   // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
@@ -144,13 +187,13 @@ async (block, konfig) => {
     const bloecke = P.blockEditor && P.blockEditor.ws ? P.blockEditor.ws.getAllBlocks(false).length : 0;
     const svg = $('.cv-blockeditor svg.blocklySvg');
     const r = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
-    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && P.editor.getCode().trim() === d.code.trim(),
+    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && ohneLeer(P.editor.getCode()) === ohneLeer(d.code),
               `${bloecke} Blöcke, ${Math.round(r.width)}x${Math.round(r.height)}`]);
     const bilder = [...block.querySelectorAll('.cv-blockeditor image')].map(i => i.getAttribute('xlink:href') || i.getAttribute('href') || '').filter(Boolean);   // leer: Platzhalter von Blockly
     erg.push(['Blockly-Bilder eingebettet', bilder.every(h => h.startsWith('data:')), bilder.filter(h => !h.startsWith('data:')).join(', ')]);
     block.querySelector('[data-editor="text"]').click();
     await warte(200);
-    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && ohneLeer(P.editor.getCode()) === ohneLeer(d.code), JSON.stringify(P.editor.getCode())]);
   }
   return erg;
 }
@@ -169,6 +212,8 @@ async (block, konfig) => {
   const $ = s => block.querySelector(s);
   const d = konfig.daten;
   const status = () => $('.ov-python-status').textContent;
+  // Bloecke kennen keine Leerzeilen: der Code kommt ohne sie zurueck
+  const ohneLeer = c => c.split('\n').filter(z => z.trim()).join('\n');
 
   erg.push(['Editor zeigt den Startcode', P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
   const turtle = d.welt === 'turtle';
@@ -181,6 +226,12 @@ async (block, konfig) => {
     const id = flaeche && (flaeche.getAttribute('fill').match(/url\(#(.+)\)/) || [])[1];
     const muster = id && document.getElementById(id);
     erg.push(['Gitter der Bühne gehört zu dieser Folie', !!muster && b.contains(muster) && document.querySelectorAll(`[id="${id}"]`).length === 1, id || 'kein Gitter']);
+    // Abspiel-Knoepfe des Buchs unter der Buehne, ganz im Fenster
+    const st = $('.ov-steuerung');
+    const sr = st ? st.getBoundingClientRect() : null;
+    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => k.textContent).join(' ') : '';
+    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
+              && knoepfe === '⏮ |⏴ ▶ ⏵| ⏭' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
     erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
               && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
   } else {
@@ -190,10 +241,20 @@ async (block, konfig) => {
   erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
   if (!ok) return erg;
 
+  // Code im Editor 2 Buch-Pixel groesser als im Buch (16 statt 14, mal Massstab)
+  const px = parseFloat(getComputedStyle($('.python-code-input')).fontSize);
+  erg.push(['Code-Schrift 16 Buch-Pixel', Math.abs(px - 16 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
+  // Turtle: schnellstes Tempo (8×), damit der Test nicht wartet
+  const tempo = $('.pyed-tempo');
+  if (tempo) { tempo.value = '5'; tempo.dispatchEvent(new Event('input', { bubbles: true })); }
+  if (tempo) erg.push(['Tempo-Regler zeigt 8×', $('.cv-tempo-anzeige').textContent === '8×', $('.cv-tempo-anzeige').textContent]);
   // Ausfuehren: dasselbe Ergebnis wie Python (gerechnet von der Engine im Worker), Zeile 2 laeuft mit
   $('.ov-ausfuehren').click();
+  // Markierte Zeile: mitschreiben statt abfragen (nach einer input()-Antwort steht sie nur kurz)
   let lief = false;
-  await bis(() => { lief = lief || !!block.querySelector('.python-line.run-line'); return false; }, 600);
+  const beobachter = new MutationObserver(() => { lief = lief || !!block.querySelector('.python-line.run-line'); });
+  beobachter.observe(block, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  await warte(600);
   const erwartet = d.erwartet;
   let fertig = await bis(() => !P.spielt && !block.querySelector('.python-line.run-line') && $('.ov-konsole').textContent !== 'Noch keine Ausgabe.', 15000);
   // input(): Eingabezeile erscheint, Antworten eintippen (daten.eingaben), das Programm laeuft weiter
@@ -222,9 +283,34 @@ async (block, konfig) => {
     const zu = linien.length > 0 && Math.hypot(linien[0][0] - linien.at(-1)[2], linien[0][1] - linien.at(-1)[3]) < 0.01;
     erg.push([`Ausführen: Turtle zeichnet ${d.strecken} Strecken, Figur geschlossen`, fertig && linien.length === d.strecken && (!d.geschlossen || zu),
               `${linien.length} Strecken, geschlossen: ${zu}`]);
+    // Knoepfe: Anfang (leer), Schritt weiter, Schritt zurueck, Ende (ganze Figur), Abspielen und Anhalten
+    const A = P.abspieler;
+    const n = A.frames.length - 1;
+    const striche = () => block.querySelectorAll('.cv-spur line').length;
+    const info = () => $('.ov-schritt-info').textContent;
+    const drueck = k => $(`[data-ab="${k}"]`).click();
+    drueck('anfang');
+    const amAnfang = [A.index, striche(), info()];
+    drueck('schritt'); drueck('schritt');
+    const zwei = [P.abspieler.index, info()];
+    drueck('zurueck');
+    const eins = P.abspieler.index;
+    drueck('ende');
+    const amEnde = [P.abspieler.index, striche(), info()];
+    erg.push(['Knöpfe: Anfang, Schritt weiter/zurück, Ende', amAnfang[0] === 0 && amAnfang[1] === 0 && amAnfang[2] === `Schritt 0/${n}`
+              && zwei[0] === 2 && zwei[1] === `Schritt 2/${n}` && eins === 1 && amEnde[0] === n && amEnde[1] === d.strecken,
+              JSON.stringify({ amAnfang, zwei, eins, amEnde })]);
+    drueck('play');                                   // am Ende: von vorn
+    await warte(150);
+    const spielt = P.abspieler.laeuft && $('[data-ab="play"]').textContent === '⏸';
+    drueck('play');
+    const steht = !P.abspieler.laeuft && $('[data-ab="play"]').textContent === '▶' && P.abspieler.index < n;
+    erg.push(['Knöpfe: ▶ spielt von vorn, ⏸ hält an', spielt && steht, `Schritt ${P.abspieler.index}/${n}`]);
+    drueck('ende');
   } else {
     erg.push(['Ausführen zeigt die Ausgabe' + (erwartet ? ' (wie erwartet)' : ''), fertig && (erwartet ? ausgabe === erwartet : ausgabe.length > 0), JSON.stringify(ausgabe)]);
   }
+  beobachter.disconnect();
   erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
 
   // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
@@ -251,13 +337,13 @@ async (block, konfig) => {
     const bloecke = P.blockEditor && P.blockEditor.ws ? P.blockEditor.ws.getAllBlocks(false).length : 0;
     const svg = $('.cv-blockeditor svg.blocklySvg');
     const r = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
-    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && P.editor.getCode().trim() === d.code.trim(),
+    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && ohneLeer(P.editor.getCode()) === ohneLeer(d.code),
               `${bloecke} Blöcke, ${Math.round(r.width)}x${Math.round(r.height)}`]);
     const bilder = [...block.querySelectorAll('.cv-blockeditor image')].map(i => i.getAttribute('xlink:href') || i.getAttribute('href') || '').filter(Boolean);   // leer: Platzhalter von Blockly
     erg.push(['Blockly-Bilder eingebettet', bilder.every(h => h.startsWith('data:')), bilder.filter(h => !h.startsWith('data:')).join(', ')]);
     block.querySelector('[data-editor="text"]').click();
     await warte(200);
-    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && ohneLeer(P.editor.getCode()) === ohneLeer(d.code), JSON.stringify(P.editor.getCode())]);
   }
   return erg;
 }
@@ -276,6 +362,8 @@ async (block, konfig) => {
   const $ = s => block.querySelector(s);
   const d = konfig.daten;
   const status = () => $('.ov-python-status').textContent;
+  // Bloecke kennen keine Leerzeilen: der Code kommt ohne sie zurueck
+  const ohneLeer = c => c.split('\n').filter(z => z.trim()).join('\n');
 
   erg.push(['Editor zeigt den Startcode', P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
   const turtle = d.welt === 'turtle';
@@ -288,6 +376,12 @@ async (block, konfig) => {
     const id = flaeche && (flaeche.getAttribute('fill').match(/url\(#(.+)\)/) || [])[1];
     const muster = id && document.getElementById(id);
     erg.push(['Gitter der Bühne gehört zu dieser Folie', !!muster && b.contains(muster) && document.querySelectorAll(`[id="${id}"]`).length === 1, id || 'kein Gitter']);
+    // Abspiel-Knoepfe des Buchs unter der Buehne, ganz im Fenster
+    const st = $('.ov-steuerung');
+    const sr = st ? st.getBoundingClientRect() : null;
+    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => k.textContent).join(' ') : '';
+    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
+              && knoepfe === '⏮ |⏴ ▶ ⏵| ⏭' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
     erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
               && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
   } else {
@@ -297,10 +391,20 @@ async (block, konfig) => {
   erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
   if (!ok) return erg;
 
+  // Code im Editor 2 Buch-Pixel groesser als im Buch (16 statt 14, mal Massstab)
+  const px = parseFloat(getComputedStyle($('.python-code-input')).fontSize);
+  erg.push(['Code-Schrift 16 Buch-Pixel', Math.abs(px - 16 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
+  // Turtle: schnellstes Tempo (8×), damit der Test nicht wartet
+  const tempo = $('.pyed-tempo');
+  if (tempo) { tempo.value = '5'; tempo.dispatchEvent(new Event('input', { bubbles: true })); }
+  if (tempo) erg.push(['Tempo-Regler zeigt 8×', $('.cv-tempo-anzeige').textContent === '8×', $('.cv-tempo-anzeige').textContent]);
   // Ausfuehren: dasselbe Ergebnis wie Python (gerechnet von der Engine im Worker), Zeile 2 laeuft mit
   $('.ov-ausfuehren').click();
+  // Markierte Zeile: mitschreiben statt abfragen (nach einer input()-Antwort steht sie nur kurz)
   let lief = false;
-  await bis(() => { lief = lief || !!block.querySelector('.python-line.run-line'); return false; }, 600);
+  const beobachter = new MutationObserver(() => { lief = lief || !!block.querySelector('.python-line.run-line'); });
+  beobachter.observe(block, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  await warte(600);
   const erwartet = d.erwartet;
   let fertig = await bis(() => !P.spielt && !block.querySelector('.python-line.run-line') && $('.ov-konsole').textContent !== 'Noch keine Ausgabe.', 15000);
   // input(): Eingabezeile erscheint, Antworten eintippen (daten.eingaben), das Programm laeuft weiter
@@ -329,9 +433,34 @@ async (block, konfig) => {
     const zu = linien.length > 0 && Math.hypot(linien[0][0] - linien.at(-1)[2], linien[0][1] - linien.at(-1)[3]) < 0.01;
     erg.push([`Ausführen: Turtle zeichnet ${d.strecken} Strecken, Figur geschlossen`, fertig && linien.length === d.strecken && (!d.geschlossen || zu),
               `${linien.length} Strecken, geschlossen: ${zu}`]);
+    // Knoepfe: Anfang (leer), Schritt weiter, Schritt zurueck, Ende (ganze Figur), Abspielen und Anhalten
+    const A = P.abspieler;
+    const n = A.frames.length - 1;
+    const striche = () => block.querySelectorAll('.cv-spur line').length;
+    const info = () => $('.ov-schritt-info').textContent;
+    const drueck = k => $(`[data-ab="${k}"]`).click();
+    drueck('anfang');
+    const amAnfang = [A.index, striche(), info()];
+    drueck('schritt'); drueck('schritt');
+    const zwei = [P.abspieler.index, info()];
+    drueck('zurueck');
+    const eins = P.abspieler.index;
+    drueck('ende');
+    const amEnde = [P.abspieler.index, striche(), info()];
+    erg.push(['Knöpfe: Anfang, Schritt weiter/zurück, Ende', amAnfang[0] === 0 && amAnfang[1] === 0 && amAnfang[2] === `Schritt 0/${n}`
+              && zwei[0] === 2 && zwei[1] === `Schritt 2/${n}` && eins === 1 && amEnde[0] === n && amEnde[1] === d.strecken,
+              JSON.stringify({ amAnfang, zwei, eins, amEnde })]);
+    drueck('play');                                   // am Ende: von vorn
+    await warte(150);
+    const spielt = P.abspieler.laeuft && $('[data-ab="play"]').textContent === '⏸';
+    drueck('play');
+    const steht = !P.abspieler.laeuft && $('[data-ab="play"]').textContent === '▶' && P.abspieler.index < n;
+    erg.push(['Knöpfe: ▶ spielt von vorn, ⏸ hält an', spielt && steht, `Schritt ${P.abspieler.index}/${n}`]);
+    drueck('ende');
   } else {
     erg.push(['Ausführen zeigt die Ausgabe' + (erwartet ? ' (wie erwartet)' : ''), fertig && (erwartet ? ausgabe === erwartet : ausgabe.length > 0), JSON.stringify(ausgabe)]);
   }
+  beobachter.disconnect();
   erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
 
   // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
@@ -358,13 +487,13 @@ async (block, konfig) => {
     const bloecke = P.blockEditor && P.blockEditor.ws ? P.blockEditor.ws.getAllBlocks(false).length : 0;
     const svg = $('.cv-blockeditor svg.blocklySvg');
     const r = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
-    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && P.editor.getCode().trim() === d.code.trim(),
+    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && ohneLeer(P.editor.getCode()) === ohneLeer(d.code),
               `${bloecke} Blöcke, ${Math.round(r.width)}x${Math.round(r.height)}`]);
     const bilder = [...block.querySelectorAll('.cv-blockeditor image')].map(i => i.getAttribute('xlink:href') || i.getAttribute('href') || '').filter(Boolean);   // leer: Platzhalter von Blockly
     erg.push(['Blockly-Bilder eingebettet', bilder.every(h => h.startsWith('data:')), bilder.filter(h => !h.startsWith('data:')).join(', ')]);
     block.querySelector('[data-editor="text"]').click();
     await warte(200);
-    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && ohneLeer(P.editor.getCode()) === ohneLeer(d.code), JSON.stringify(P.editor.getCode())]);
   }
   return erg;
 }
@@ -383,6 +512,8 @@ async (block, konfig) => {
   const $ = s => block.querySelector(s);
   const d = konfig.daten;
   const status = () => $('.ov-python-status').textContent;
+  // Bloecke kennen keine Leerzeilen: der Code kommt ohne sie zurueck
+  const ohneLeer = c => c.split('\n').filter(z => z.trim()).join('\n');
 
   erg.push(['Editor zeigt den Startcode', P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
   const turtle = d.welt === 'turtle';
@@ -395,6 +526,12 @@ async (block, konfig) => {
     const id = flaeche && (flaeche.getAttribute('fill').match(/url\(#(.+)\)/) || [])[1];
     const muster = id && document.getElementById(id);
     erg.push(['Gitter der Bühne gehört zu dieser Folie', !!muster && b.contains(muster) && document.querySelectorAll(`[id="${id}"]`).length === 1, id || 'kein Gitter']);
+    // Abspiel-Knoepfe des Buchs unter der Buehne, ganz im Fenster
+    const st = $('.ov-steuerung');
+    const sr = st ? st.getBoundingClientRect() : null;
+    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => k.textContent).join(' ') : '';
+    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
+              && knoepfe === '⏮ |⏴ ▶ ⏵| ⏭' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
     erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
               && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
   } else {
@@ -404,10 +541,20 @@ async (block, konfig) => {
   erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
   if (!ok) return erg;
 
+  // Code im Editor 2 Buch-Pixel groesser als im Buch (16 statt 14, mal Massstab)
+  const px = parseFloat(getComputedStyle($('.python-code-input')).fontSize);
+  erg.push(['Code-Schrift 16 Buch-Pixel', Math.abs(px - 16 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
+  // Turtle: schnellstes Tempo (8×), damit der Test nicht wartet
+  const tempo = $('.pyed-tempo');
+  if (tempo) { tempo.value = '5'; tempo.dispatchEvent(new Event('input', { bubbles: true })); }
+  if (tempo) erg.push(['Tempo-Regler zeigt 8×', $('.cv-tempo-anzeige').textContent === '8×', $('.cv-tempo-anzeige').textContent]);
   // Ausfuehren: dasselbe Ergebnis wie Python (gerechnet von der Engine im Worker), Zeile 2 laeuft mit
   $('.ov-ausfuehren').click();
+  // Markierte Zeile: mitschreiben statt abfragen (nach einer input()-Antwort steht sie nur kurz)
   let lief = false;
-  await bis(() => { lief = lief || !!block.querySelector('.python-line.run-line'); return false; }, 600);
+  const beobachter = new MutationObserver(() => { lief = lief || !!block.querySelector('.python-line.run-line'); });
+  beobachter.observe(block, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  await warte(600);
   const erwartet = d.erwartet;
   let fertig = await bis(() => !P.spielt && !block.querySelector('.python-line.run-line') && $('.ov-konsole').textContent !== 'Noch keine Ausgabe.', 15000);
   // input(): Eingabezeile erscheint, Antworten eintippen (daten.eingaben), das Programm laeuft weiter
@@ -436,9 +583,34 @@ async (block, konfig) => {
     const zu = linien.length > 0 && Math.hypot(linien[0][0] - linien.at(-1)[2], linien[0][1] - linien.at(-1)[3]) < 0.01;
     erg.push([`Ausführen: Turtle zeichnet ${d.strecken} Strecken, Figur geschlossen`, fertig && linien.length === d.strecken && (!d.geschlossen || zu),
               `${linien.length} Strecken, geschlossen: ${zu}`]);
+    // Knoepfe: Anfang (leer), Schritt weiter, Schritt zurueck, Ende (ganze Figur), Abspielen und Anhalten
+    const A = P.abspieler;
+    const n = A.frames.length - 1;
+    const striche = () => block.querySelectorAll('.cv-spur line').length;
+    const info = () => $('.ov-schritt-info').textContent;
+    const drueck = k => $(`[data-ab="${k}"]`).click();
+    drueck('anfang');
+    const amAnfang = [A.index, striche(), info()];
+    drueck('schritt'); drueck('schritt');
+    const zwei = [P.abspieler.index, info()];
+    drueck('zurueck');
+    const eins = P.abspieler.index;
+    drueck('ende');
+    const amEnde = [P.abspieler.index, striche(), info()];
+    erg.push(['Knöpfe: Anfang, Schritt weiter/zurück, Ende', amAnfang[0] === 0 && amAnfang[1] === 0 && amAnfang[2] === `Schritt 0/${n}`
+              && zwei[0] === 2 && zwei[1] === `Schritt 2/${n}` && eins === 1 && amEnde[0] === n && amEnde[1] === d.strecken,
+              JSON.stringify({ amAnfang, zwei, eins, amEnde })]);
+    drueck('play');                                   // am Ende: von vorn
+    await warte(150);
+    const spielt = P.abspieler.laeuft && $('[data-ab="play"]').textContent === '⏸';
+    drueck('play');
+    const steht = !P.abspieler.laeuft && $('[data-ab="play"]').textContent === '▶' && P.abspieler.index < n;
+    erg.push(['Knöpfe: ▶ spielt von vorn, ⏸ hält an', spielt && steht, `Schritt ${P.abspieler.index}/${n}`]);
+    drueck('ende');
   } else {
     erg.push(['Ausführen zeigt die Ausgabe' + (erwartet ? ' (wie erwartet)' : ''), fertig && (erwartet ? ausgabe === erwartet : ausgabe.length > 0), JSON.stringify(ausgabe)]);
   }
+  beobachter.disconnect();
   erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
 
   // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
@@ -465,13 +637,13 @@ async (block, konfig) => {
     const bloecke = P.blockEditor && P.blockEditor.ws ? P.blockEditor.ws.getAllBlocks(false).length : 0;
     const svg = $('.cv-blockeditor svg.blocklySvg');
     const r = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
-    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && P.editor.getCode().trim() === d.code.trim(),
+    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && ohneLeer(P.editor.getCode()) === ohneLeer(d.code),
               `${bloecke} Blöcke, ${Math.round(r.width)}x${Math.round(r.height)}`]);
     const bilder = [...block.querySelectorAll('.cv-blockeditor image')].map(i => i.getAttribute('xlink:href') || i.getAttribute('href') || '').filter(Boolean);   // leer: Platzhalter von Blockly
     erg.push(['Blockly-Bilder eingebettet', bilder.every(h => h.startsWith('data:')), bilder.filter(h => !h.startsWith('data:')).join(', ')]);
     block.querySelector('[data-editor="text"]').click();
     await warte(200);
-    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && ohneLeer(P.editor.getCode()) === ohneLeer(d.code), JSON.stringify(P.editor.getCode())]);
   }
   return erg;
 }
@@ -490,6 +662,8 @@ async (block, konfig) => {
   const $ = s => block.querySelector(s);
   const d = konfig.daten;
   const status = () => $('.ov-python-status').textContent;
+  // Bloecke kennen keine Leerzeilen: der Code kommt ohne sie zurueck
+  const ohneLeer = c => c.split('\n').filter(z => z.trim()).join('\n');
 
   erg.push(['Editor zeigt den Startcode', P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
   const turtle = d.welt === 'turtle';
@@ -502,6 +676,12 @@ async (block, konfig) => {
     const id = flaeche && (flaeche.getAttribute('fill').match(/url\(#(.+)\)/) || [])[1];
     const muster = id && document.getElementById(id);
     erg.push(['Gitter der Bühne gehört zu dieser Folie', !!muster && b.contains(muster) && document.querySelectorAll(`[id="${id}"]`).length === 1, id || 'kein Gitter']);
+    // Abspiel-Knoepfe des Buchs unter der Buehne, ganz im Fenster
+    const st = $('.ov-steuerung');
+    const sr = st ? st.getBoundingClientRect() : null;
+    const knoepfe = st ? [...st.querySelectorAll('[data-ab]')].map(k => k.textContent).join(' ') : '';
+    erg.push(['Abspiel-Knöpfe des Buchs unter der Bühne', !!sr && sr.top >= r.bottom - 1 && sr.bottom <= innerHeight && sr.right <= c.left + 1
+              && knoepfe === '⏮ |⏴ ▶ ⏵| ⏭' && !!st.querySelector('.ov-tempo input[type=range]'), `${knoepfe}, oben ${sr && Math.round(sr.top)}, Bühne bis ${Math.round(r.bottom)}`]);
     erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
               && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
   } else {
@@ -511,10 +691,20 @@ async (block, konfig) => {
   erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
   if (!ok) return erg;
 
+  // Code im Editor 2 Buch-Pixel groesser als im Buch (16 statt 14, mal Massstab)
+  const px = parseFloat(getComputedStyle($('.python-code-input')).fontSize);
+  erg.push(['Code-Schrift 16 Buch-Pixel', Math.abs(px - 16 * P.massstab) < 0.5, `${px.toFixed(1)} px bei Maßstab ${P.massstab.toFixed(2)}`]);
+  // Turtle: schnellstes Tempo (8×), damit der Test nicht wartet
+  const tempo = $('.pyed-tempo');
+  if (tempo) { tempo.value = '5'; tempo.dispatchEvent(new Event('input', { bubbles: true })); }
+  if (tempo) erg.push(['Tempo-Regler zeigt 8×', $('.cv-tempo-anzeige').textContent === '8×', $('.cv-tempo-anzeige').textContent]);
   // Ausfuehren: dasselbe Ergebnis wie Python (gerechnet von der Engine im Worker), Zeile 2 laeuft mit
   $('.ov-ausfuehren').click();
+  // Markierte Zeile: mitschreiben statt abfragen (nach einer input()-Antwort steht sie nur kurz)
   let lief = false;
-  await bis(() => { lief = lief || !!block.querySelector('.python-line.run-line'); return false; }, 600);
+  const beobachter = new MutationObserver(() => { lief = lief || !!block.querySelector('.python-line.run-line'); });
+  beobachter.observe(block, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  await warte(600);
   const erwartet = d.erwartet;
   let fertig = await bis(() => !P.spielt && !block.querySelector('.python-line.run-line') && $('.ov-konsole').textContent !== 'Noch keine Ausgabe.', 15000);
   // input(): Eingabezeile erscheint, Antworten eintippen (daten.eingaben), das Programm laeuft weiter
@@ -543,9 +733,34 @@ async (block, konfig) => {
     const zu = linien.length > 0 && Math.hypot(linien[0][0] - linien.at(-1)[2], linien[0][1] - linien.at(-1)[3]) < 0.01;
     erg.push([`Ausführen: Turtle zeichnet ${d.strecken} Strecken, Figur geschlossen`, fertig && linien.length === d.strecken && (!d.geschlossen || zu),
               `${linien.length} Strecken, geschlossen: ${zu}`]);
+    // Knoepfe: Anfang (leer), Schritt weiter, Schritt zurueck, Ende (ganze Figur), Abspielen und Anhalten
+    const A = P.abspieler;
+    const n = A.frames.length - 1;
+    const striche = () => block.querySelectorAll('.cv-spur line').length;
+    const info = () => $('.ov-schritt-info').textContent;
+    const drueck = k => $(`[data-ab="${k}"]`).click();
+    drueck('anfang');
+    const amAnfang = [A.index, striche(), info()];
+    drueck('schritt'); drueck('schritt');
+    const zwei = [P.abspieler.index, info()];
+    drueck('zurueck');
+    const eins = P.abspieler.index;
+    drueck('ende');
+    const amEnde = [P.abspieler.index, striche(), info()];
+    erg.push(['Knöpfe: Anfang, Schritt weiter/zurück, Ende', amAnfang[0] === 0 && amAnfang[1] === 0 && amAnfang[2] === `Schritt 0/${n}`
+              && zwei[0] === 2 && zwei[1] === `Schritt 2/${n}` && eins === 1 && amEnde[0] === n && amEnde[1] === d.strecken,
+              JSON.stringify({ amAnfang, zwei, eins, amEnde })]);
+    drueck('play');                                   // am Ende: von vorn
+    await warte(150);
+    const spielt = P.abspieler.laeuft && $('[data-ab="play"]').textContent === '⏸';
+    drueck('play');
+    const steht = !P.abspieler.laeuft && $('[data-ab="play"]').textContent === '▶' && P.abspieler.index < n;
+    erg.push(['Knöpfe: ▶ spielt von vorn, ⏸ hält an', spielt && steht, `Schritt ${P.abspieler.index}/${n}`]);
+    drueck('ende');
   } else {
     erg.push(['Ausführen zeigt die Ausgabe' + (erwartet ? ' (wie erwartet)' : ''), fertig && (erwartet ? ausgabe === erwartet : ausgabe.length > 0), JSON.stringify(ausgabe)]);
   }
+  beobachter.disconnect();
   erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
 
   // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
@@ -572,13 +787,13 @@ async (block, konfig) => {
     const bloecke = P.blockEditor && P.blockEditor.ws ? P.blockEditor.ws.getAllBlocks(false).length : 0;
     const svg = $('.cv-blockeditor svg.blocklySvg');
     const r = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
-    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && P.editor.getCode().trim() === d.code.trim(),
+    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && ohneLeer(P.editor.getCode()) === ohneLeer(d.code),
               `${bloecke} Blöcke, ${Math.round(r.width)}x${Math.round(r.height)}`]);
     const bilder = [...block.querySelectorAll('.cv-blockeditor image')].map(i => i.getAttribute('xlink:href') || i.getAttribute('href') || '').filter(Boolean);   // leer: Platzhalter von Blockly
     erg.push(['Blockly-Bilder eingebettet', bilder.every(h => h.startsWith('data:')), bilder.filter(h => !h.startsWith('data:')).join(', ')]);
     block.querySelector('[data-editor="text"]').click();
     await warte(200);
-    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && ohneLeer(P.editor.getCode()) === ohneLeer(d.code), JSON.stringify(P.editor.getCode())]);
   }
   return erg;
 }
@@ -592,7 +807,7 @@ async (block, konfig) => {
 window.TafelBibliothek = (function () {
   'use strict';
   // Name -> Adresse des geteilten Ordners (veroeffentlicht) oder null (alles eingebettet, siehe script.tafel-datei)
-  const BASIS = {"pyeditor": "../../../bibliothek/pyeditor-51f7773b8d77/"};
+  const BASIS = {"pyeditor": "../../../bibliothek/pyeditor-a3dda0c6ae0f/"};
   function eingebettet(b, d) {
     for (const el of document.querySelectorAll('script.tafel-datei')) if (el.dataset.bibliothek === b && el.dataset.datei === d) return el;
     return null;
@@ -614,12 +829,14 @@ window.TafelBibliothek = (function () {
   return { datei, text, basis: BASIS };
 }());
 </script>
-<script src="../../../bibliothek/pyeditor-51f7773b8d77/pyeditor_lib.js"></script>
+<script src="../../../bibliothek/pyeditor-a3dda0c6ae0f/pyeditor_lib.js"></script>
 <script>
 /* pyeditor.js – GEBAUT von Python_Editor/bauen.py aus Python_Editor/folie.js. */
 /* Folie "pyeditor": die Code-Spalte einer ProgVenture-Aufgabe (codeventure/aufgabe.html) als Tafelbild-Folie –
  * Datei-Reiter main.py, "Text | Blöcke", Editor, Ausführen, Ausgabe. Ohne Aufgabe, Palette und "Code laden".
- * Mit welt: "turtle" links die Bühne des Buchs (Turtle, Gitter, Spur), sonst nur die Code-Spalte.
+ * Mit welt: "turtle" links die Bühne des Buchs (Turtle, Gitter, Spur), sonst nur die Code-Spalte. Unter der Bühne die
+ * Abspiel-Knöpfe des Buchs (Anfang, Schritt zurück, Abspielen/Anhalten, Schritt weiter, Ende, Tempo 🐢–🐇), gesteuert vom
+ * Abspieler aus oop-game-core.js wie in cv-aufgabe.js (ladeTest, zeichne, schleife).
  * Markup, Texte und Ablauf wie im Buch (cv-aufgabe.js: ausfuehren, zeichne, zeichneTurtle, zeigeEditorWahl).
  *
  * konfig.daten: {code, modus: "text"|"block", bloecke: true, palette: {funktionen, bausteine}, modul: 10,
@@ -634,6 +851,8 @@ window.TafelBibliothek = (function () {
   const Kern = window.PythonEditorCore;
   const T = window.CvTurtleCore;          // Buch: cv-turtle-core.js (SVG der Zeichnung, Ansicht)
   const G = window.CvGrafik;              // Buch: cv-mock-grafik.js (Turtle-Figur, Spurfarbe)
+  const { Abspieler } = window.OopGameCore; // Buch: oop-game-core.js (Abspielzustand mit Schritten und Tempo)
+  const TEMPI = [0.25, 0.5, 1, 2, 4, 8];   // cv-aufgabe.js
   const MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
   const BASIS_MS = 500;              // oop-game-core.js: ein Frame mit dauer 1 dauert 500 ms bei Tempo 1
   const MAX_ABSPIELEN_MS = 8000;     // lange Ausgaben (Endlosschleife) laufen schneller durch
@@ -696,6 +915,20 @@ window.TafelBibliothek = (function () {
   <div class="ov-arbeitsbereich">${WELT === 'turtle' ? `
    <section class="ov-spalte-aufgabe pyed-weltspalte">
     <div class="ov-welt"><div class="cv-buehne" aria-label="Welt"></div></div>
+    <div class="ov-steuerung">
+      <button type="button" data-ab="anfang" aria-label="Zum Anfang">⏮</button>
+      <button type="button" data-ab="zurueck" aria-label="Einen Schritt zurück">|⏴</button>
+      <button type="button" data-ab="play" class="ov-play" aria-label="Abspielen">▶</button>
+      <button type="button" data-ab="schritt" aria-label="Einen Schritt weiter">⏵|</button>
+      <button type="button" data-ab="ende" aria-label="Zum Ende">⏭</button>
+      <label class="ov-tempo">
+        <span aria-hidden="true">🐢</span>
+        <input type="range" class="pyed-tempo" min="0" max="5" step="1" value="2" aria-label="Tempo">
+        <span aria-hidden="true">🐇</span>
+        <span class="cv-tempo-anzeige">1×</span>
+      </label>
+      <span class="ov-schritt-info"></span>
+    </div>
    </section>` : ''}
    <section class="ov-spalte-code">
     <div class="ov-code-kopf">
@@ -849,7 +1082,72 @@ window.TafelBibliothek = (function () {
 
     function anhalten() {
       abspielNr += 1;
+      if (WELT === 'turtle') { ab.pause(); nachAbspielen = null; zeigeKnoepfe(); }
       laufZeile(null);
+    }
+
+    // ---------------------------------------------------------------- Turtle: Abspieler und Knoepfe des Buchs
+    // Wie cv-aufgabe.js: ein Abspieler je Lauf, eine Animationsschleife ruft tick(ms), zeichne() zeigt den Moment.
+    let ab = new Abspieler(startFrames(), TEMPI[2]);
+    let abErgebnis = null;              // Ergebnis der Engine zum Abspieler (Zeichnung, eingabe_orte)
+    let nachAbspielen = null;           // Fehler/Eingabezeile erst zeigen, wenn das Abspielen am Ende ist
+    let schleifeAn = false;
+    const tempoFeld = $('.pyed-tempo');
+    const tempo = () => (tempoFeld ? TEMPI[Number(tempoFeld.value)] : 1);
+    function zeigeKnoepfe() {
+      if (WELT !== 'turtle') return;
+      const play = $('[data-ab="play"]');
+      play.textContent = ab.laeuft ? '⏸' : '▶';
+      play.setAttribute('aria-label', ab.laeuft ? 'Anhalten' : 'Abspielen');
+      $('.ov-schritt-info').textContent = ab.frames.length > 1 ? `Schritt ${ab.index}/${ab.frames.length - 1}` : '';
+    }
+    function zeichne() {
+      const frame = ab.aktuellerFrame();
+      zeichneTurtle(ab.frames, ab.index, ab.fortschritt, abErgebnis);
+      if (frame.ausgabe) zeigeAusgabe(frame.ausgabe, (abErgebnis && abErgebnis.eingabe_orte) || []);
+      else konsole.textContent = abErgebnis ? '(keine Ausgabe)' : 'Noch keine Ausgabe.';
+      $('.ov-shell-inhalt').scrollTop = 1e9;
+      laufZeile(ab.fertig ? null : frame.zeile || null);
+      zeigeKnoepfe();
+      if (ab.fertig && nachAbspielen) { const f = nachAbspielen; nachAbspielen = null; f(); }
+    }
+    function schleife() {
+      if (schleifeAn) return;
+      schleifeAn = true;
+      let letzte = null;
+      const tick = zeit => {
+        if (!ab.laeuft) { schleifeAn = false; zeichne(); return; }
+        ab.tick(letzte === null ? 0 : zeit - letzte);
+        letzte = zeit;
+        zeichne();
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+    function spieleAb(frames, ergebnis, start, danach) {
+      ab = new Abspieler(frames, tempo());
+      abErgebnis = ergebnis;
+      nachAbspielen = danach;
+      if (start > 0) ab.index = start;  // nach einer input()-Antwort: nur abspielen, was neu ist
+      if (ab.fertig) { zeichne(); return; }
+      ab.start();
+      zeichne();
+      schleife();
+    }
+    if (WELT === 'turtle') {
+      const AKTION = { anfang: () => ab.zuruecksetzen(), zurueck: () => ab.schrittZurueck(), schritt: () => ab.schritt(),
+        ende: () => ab.zumEnde(), play: () => (ab.laeuft ? ab.pause() : ab.start()) };
+      $('.ov-steuerung').addEventListener('click', e => {
+        const k = e.target.closest('[data-ab]');
+        if (!k || laeuft) return;
+        AKTION[k.dataset.ab]();
+        zeichne();
+        if (ab.laeuft) schleife();
+      });
+      tempoFeld.addEventListener('input', () => {
+        ab.tempo = tempo();
+        $('.cv-tempo-anzeige').textContent = `${String(ab.tempo).replace('.', ',')}×`;
+      });
     }
 
     const warte = ms => new Promise(r => setTimeout(r, ms));
@@ -974,11 +1272,18 @@ window.TafelBibliothek = (function () {
       const test = erg.tests[0] || { frames: [], ausgabe: '' };
       const frames = test.frames.length ? test.frames : [{ ausgabe: test.ausgabe }];
       // Nach einer Antwort nur abspielen, was neu ist (die Engine hat das Programm von vorn wiederholt)
-      const ab = iv ? Math.min(iv.ab, frames.length - 1) : 0;
+      const abFrame = iv ? Math.min(iv.ab, frames.length - 1) : 0;
       const wartet = iv && !test.fehler && test.wartet !== undefined && test.wartet !== null;
       if (iv) iv.ab = frames.length - 1;
       if (!wartet) iv = null;
-      const fertig = await abspielen(frames, test, ab);
+      if (WELT === 'turtle') {
+        spieleAb(frames, test, abFrame, () => {
+          if (test.fehler) zeigeCodefehler(test.fehler.zeile, test.fehler.text);
+          if (wartet) zeigeEingabe(test.wartet);
+        });
+        return;
+      }
+      const fertig = await abspielen(frames, test, abFrame);
       if (fertig && test.fehler) zeigeCodefehler(test.fehler.zeile, test.fehler.text);
       if (fertig && wartet) zeigeEingabe(test.wartet);
     }
@@ -987,7 +1292,7 @@ window.TafelBibliothek = (function () {
     // Tasten im Editor gehoeren dem Editor: Ziffern, Pfeile, F, S, L wechseln sonst Folie oder Werkzeug
     pyed.addEventListener('keydown', e => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); ausfuehren(); return; }
-      if (e.target.isContentEditable) e.stopPropagation();
+      if (e.target.isContentEditable || e.target.matches('input')) e.stopPropagation();   // auch der Tempo-Regler
     });
     editorElement.addEventListener('beforeinput', () => { anhalten(); zeigeCodefehler(null, ''); zeigeEingabe(null); iv = null; });
 
@@ -1075,7 +1380,8 @@ window.TafelBibliothek = (function () {
     // Fuer Tests und die Konsole: Zugriff auf die Folie
     block.pyed = { editor, textEditor, get blockEditor() { return blockEditor; }, ausfuehren, wechsleEditor,
       get wartetAufEingabe() { return eingabeZeile.style.display !== 'none'; }, eingabe: text => { eingabeFeld.value = text; eingabeAbschicken(); },
-      get modus() { return ED.modus; }, get massstab() { return massstab; }, get spielt() { return spielt > 0 || laeuft; } };
+      get modus() { return ED.modus; }, get massstab() { return massstab; }, get spielt() { return spielt > 0 || laeuft || (WELT === 'turtle' && ab.laeuft); },
+      get abspieler() { return ab; } };
   });
 }());
 

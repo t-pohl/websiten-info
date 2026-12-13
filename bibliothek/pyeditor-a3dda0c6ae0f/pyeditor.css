@@ -1,4 +1,4 @@
-/* pyeditor.css – GEBAUT von python-editor/bauen.py, nicht von Hand aendern. */
+/* pyeditor.css – GEBAUT von Python_Editor/bauen.py, nicht von Hand aendern. */
 /* ===== Buch: ventures_kern/static/css/basis.css (auf .pyed beschraenkt) ===== */
 .pyed *, .pyed *::before, .pyed *::after {box-sizing: border-box; margin: 0; padding: 0;}
 .pyed {font-family: 'Segoe UI', system-ui, sans-serif; background: #f7f8fa; color: #1a1a2e; line-height: 1.6;}
@@ -1852,7 +1852,7 @@
 .pyed #cv-stunde-form > label {display: flex; gap: calc(.4 * var(--pr)); align-items: center; font-weight: 400;}
 .pyed .cv-stunde-module td label {display: inline-flex; gap: calc(.3 * var(--pr)); align-items: center; white-space: nowrap;}
 .pyed .cv-ansicht-karte span {text-align: center; font-size: calc(.85 * var(--pr));}
-/* ===== eigen: python-editor/layout.css ===== */
+/* ===== eigen: Python_Editor/layout.css ===== */
 /* Folie "pyeditor": Die Code-Spalte des Buchs fuellt die Folie. Alle px/rem des Buchs laufen ueber --pp/--pr
    (folie.js setzt sie nach der Foliengroesse), so waechst der Editor wie ein Bild mit dem Fenster.
    Was hier steht, ersetzt die @media-Regeln des Buchs (die gelten fuer ganze Seiten, nicht fuer eine Folie). */
@@ -1879,11 +1879,15 @@
 /* Bloecke: der Arbeitsbereich nimmt den Platz des Editors */
 .pyed .cv-blockbereich { min-height: 0; }
 .pyed .cv-blockbereich[hidden], .pyed .ov-editor[hidden] { display: none; }
+/* Code im Editor 2 Buch-Pixel groesser als im Buch (ventures.css: 14px), fuer die Tafel */
+.pyed .ov-editor .python-code-input { font-size: calc(16 * var(--pp)); }
 /* Knoepfe in der Schrift der Seite (im Buch erben sie sie; die Stile des Tafelbilds setzen eine eigene) */
 .pyed button { font-family: inherit; }
 /* welt: "turtle": links die Buehne des Buchs, rechts die Code-Spalte (feste Breite in Buch-Pixeln, waechst mit --pp) */
 .pyed .pyed-weltspalte { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0 calc(14 * var(--pp)) 0 0; }
 .pyed .pyed-weltspalte .ov-welt { flex: 1; min-height: 0; display: flex; }
 .pyed .pyed-weltspalte .cv-buehne { flex: 1; height: auto; min-height: 0; border-radius: calc(10 * var(--pp)); }
+/* Abspiel-Knoepfe des Buchs (codeventure/aufgabe.html, .ov-steuerung) unter der Buehne */
+.pyed .pyed-weltspalte .ov-steuerung { flex: none; margin-top: calc(10 * var(--pp)); }
 .pyed.pyed-mit-welt .ov-spalte-code { flex: 0 0 calc(560 * var(--pp)); }
 
