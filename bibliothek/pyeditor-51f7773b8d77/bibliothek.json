@@ -1,8 +1,8 @@
 {
   "name": "pyeditor",
-  "beschreibung": "Python-Editor des Interaktiven Lehrbuchs (ProgVenture) mit Pyodide, gebaut von python-editor/bauen.py",
+  "beschreibung": "Python-Editor des Interaktiven Lehrbuchs (ProgVenture) mit Pyodide, gebaut von Python_Editor/bauen.py",
   "skripte": [
-    "pyeditor-lib.js"
+    "pyeditor_lib.js"
   ],
   "stile": [
     "pyeditor.css"
@@ -12,7 +12,7 @@
     "pyodide.asm.js.gz",
     "pyodide.asm.wasm.gz",
     "python_stdlib.zip.gz",
-    "pyodide-lock.json.gz",
+    "pyodide_lock.json.gz",
     "engine.zip"
   ]
 }

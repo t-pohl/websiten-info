@@ -1881,4 +1881,9 @@
 .pyed .cv-blockbereich[hidden], .pyed .ov-editor[hidden] { display: none; }
 /* Knoepfe in der Schrift der Seite (im Buch erben sie sie; die Stile des Tafelbilds setzen eine eigene) */
 .pyed button { font-family: inherit; }
+/* welt: "turtle": links die Buehne des Buchs, rechts die Code-Spalte (feste Breite in Buch-Pixeln, waechst mit --pp) */
+.pyed .pyed-weltspalte { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0 calc(14 * var(--pp)) 0 0; }
+.pyed .pyed-weltspalte .ov-welt { flex: 1; min-height: 0; display: flex; }
+.pyed .pyed-weltspalte .cv-buehne { flex: 1; height: auto; min-height: 0; border-radius: calc(10 * var(--pp)); }
+.pyed.pyed-mit-welt .ov-spalte-code { flex: 0 0 calc(560 * var(--pp)); }
 

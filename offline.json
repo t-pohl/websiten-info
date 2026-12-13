@@ -1,5 +1,5 @@
 {
- "version": "1643b1ee6e75dfe4",
+ "version": "68c6e9f8986d3cf4",
  "dateien": [
   {
    "url": "",
@@ -63,8 +63,8 @@
   },
   {
    "url": "10hf/physical-computing/schleifen/",
-   "hash": "248236070ac89fc4",
-   "bytes": 24319,
+   "hash": "e63c5d4e7a808705",
+   "bytes": 69394,
    "art": "seite"
   },
   {
@@ -134,55 +134,55 @@
    "art": "seite"
   },
   {
-   "url": "bibliothek/pyeditor-9e43a25a3806/bibliothek.json",
-   "hash": "402f08fbeb34e83d",
+   "url": "bibliothek/pyeditor-51f7773b8d77/bibliothek.json",
+   "hash": "e0fb9bfb52bbe127",
    "bytes": 389,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-9e43a25a3806/engine.zip",
+   "url": "bibliothek/pyeditor-51f7773b8d77/engine.zip",
    "hash": "1169cc1da6e04314",
    "bytes": 26113,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-9e43a25a3806/pyeditor-lib.js",
-   "hash": "4adc60a43826dd97",
-   "bytes": 835010,
+   "url": "bibliothek/pyeditor-51f7773b8d77/pyeditor.css",
+   "hash": "0b9bb70341e1e696",
+   "bytes": 216148,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-9e43a25a3806/pyeditor.css",
-   "hash": "05c6bb30822ca318",
-   "bytes": 215640,
+   "url": "bibliothek/pyeditor-51f7773b8d77/pyeditor_lib.js",
+   "hash": "68e551470d8283ce",
+   "bytes": 927012,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-9e43a25a3806/pyodide-lock.json.gz",
-   "hash": "1075b323a53a4c25",
-   "bytes": 24908,
-   "art": "bibliothek"
-  },
-  {
-   "url": "bibliothek/pyeditor-9e43a25a3806/pyodide.asm.js.gz",
+   "url": "bibliothek/pyeditor-51f7773b8d77/pyodide.asm.js.gz",
    "hash": "9bac3239fc2259fa",
    "bytes": 235105,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-9e43a25a3806/pyodide.asm.wasm.gz",
+   "url": "bibliothek/pyeditor-51f7773b8d77/pyodide.asm.wasm.gz",
    "hash": "e73599a37b51f2f5",
    "bytes": 3137210,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-9e43a25a3806/python_stdlib.zip.gz",
+   "url": "bibliothek/pyeditor-51f7773b8d77/pyodide_lock.json.gz",
+   "hash": "1075b323a53a4c25",
+   "bytes": 24908,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/pyeditor-51f7773b8d77/python_stdlib.zip.gz",
    "hash": "2ef42c8cfac32137",
    "bytes": 2320619,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/pyeditor-9e43a25a3806/worker.js",
+   "url": "bibliothek/pyeditor-51f7773b8d77/worker.js",
    "hash": "bd51513bcad2c6c3",
    "bytes": 17695,
    "art": "bibliothek"
@@ -201,6 +201,24 @@
   },
   {
    "url": "bibliothek/tafelbild-86e3185a9a55/tafelbild.js",
+   "hash": "554f98bb874a26c7",
+   "bytes": 228232,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/tafelbild-ac4124e082ba/bibliothek.json",
+   "hash": "125c82f320a45c2d",
+   "bytes": 120,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/tafelbild-ac4124e082ba/tafelbild.css",
+   "hash": "5de9279068203905",
+   "bytes": 40106,
+   "art": "bibliothek"
+  },
+  {
+   "url": "bibliothek/tafelbild-ac4124e082ba/tafelbild.js",
    "hash": "554f98bb874a26c7",
    "bytes": 228232,
    "art": "bibliothek"

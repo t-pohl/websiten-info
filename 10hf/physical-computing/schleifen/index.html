@@ -20,17 +20,21 @@
   <meta name="apple-mobile-web-app-title" content="Schleifen in Python">
   <meta name="generator" content="tafelbild (schule/tafelbild_via_claude)">
   <!-- tafelbild-werkzeug: stile geteilt -->
-  <meta name="tafel-bibliothek" content="bibliothek/tafelbild-86e3185a9a55/">
+  <meta name="tafel-bibliothek" content="bibliothek/tafelbild-ac4124e082ba/">
   <meta name="tafel-bibliothek" content="bibliothek/vorlage-7813435cd043/">
-  <link rel="stylesheet" href="../../../bibliothek/tafelbild-86e3185a9a55/tafelbild.css">
-  <script type="application/json" id="tafelbild-quelle">{"titel": "Schleifen in Python", "folien": [{"art": "eigen", "reiter": "#1", "skript": "pyeditor.js", "bibliothek": "pyeditor-bibliothek", "test": "pyeditor.test.js", "daten": {"code": "for i in range(5):\n    print(i)\n", "palette": {"funktionen": ["print"], "bausteine": ["for"]}, "erwartet": "0\n1\n2\n3\n4\n"}}]}</script>
-  <meta name="tafel-bibliothek" content="bibliothek/pyeditor-9e43a25a3806/">
-  <link rel="stylesheet" href="../../../bibliothek/pyeditor-9e43a25a3806/pyeditor.css">
+  <link rel="stylesheet" href="../../../bibliothek/tafelbild-ac4124e082ba/tafelbild.css">
+  <script type="application/json" id="tafelbild-quelle">{"titel": "Schleifen in Python", "folien": [{"art": "eigen", "reiter": "#1", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "daten": {"code": "for i in range(5):\n    print(i)\n", "palette": {"funktionen": ["print"], "bausteine": ["for"]}, "erwartet": "0\n1\n2\n3\n4\n"}}, {"art": "eigen", "reiter": "#2", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Ändere das Programm so, dass aus dem Quadrat ein Siebeneck wird."], "daten": {"code": "for i in range(4):\n    forward(60)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 4, "geschlossen": true}}, {"art": "eigen", "reiter": "#3", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Wie viele Striche zeichnet dieses Programm?"], "daten": {"code": "for i in range(3):\n    for j in range(4):\n        forward(50)\n        left(90)\n    left(120)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 12, "geschlossen": true}}, {"art": "eigen", "reiter": "#4", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Führe eine Funktion quadrat(seite) ein und nutze sie, um das Programm zu kürzen."], "daten": {"code": "for i in range(4):\n    forward(30)\n    left(90)\nfor i in range(4):\n    forward(60)\n    left(90)\nfor i in range(4):\n    forward(90)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for", "def"]}, "strecken": 12, "geschlossen": true}}, {"art": "eigen", "reiter": "#5", "skript": "pyeditor.js", "bibliothek": "Pyeditor_Bibliothek", "test": "pyeditor.test.js", "texte": ["Das Programm zeichnet ein Quadrat mit der Seitenlänge aus der Variablen breite. Füge eine zweite Variable **hoehe = 40** hinzu und ändere das Programm so, dass ein **Rechteck** entsteht: 100 breit und 40 hoch."], "daten": {"code": "breite = 100\nfor i in range(2):\n    forward(breite)\n    left(90)\n    forward(breite)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 4, "geschlossen": true}}]}</script>
+  <meta name="tafel-bibliothek" content="bibliothek/pyeditor-51f7773b8d77/">
+  <link rel="stylesheet" href="../../../bibliothek/pyeditor-51f7773b8d77/pyeditor.css">
 </head>
 <body class="offline-buch folien-modus">
 <header class="folien-kopf">
   <nav class="folien-reiter" role="tablist" aria-label="Folien">
     <button type="button" role="tab" aria-controls="folie-1" data-folie="0" title="#1">#1</button>
+    <button type="button" role="tab" aria-controls="folie-2" data-folie="1" title="#2">#2</button>
+    <button type="button" role="tab" aria-controls="folie-3" data-folie="2" title="#3">#3</button>
+    <button type="button" role="tab" aria-controls="folie-4" data-folie="3" title="#4">#4</button>
+    <button type="button" role="tab" aria-controls="folie-5" data-folie="4" title="#5">#5</button>
   </nav>
   <div class="folien-werkzeuge">
     <!-- tafelbild-werkzeug: knoepfe (tafelbild erneuern ersetzt bis zur Ende-Marke) -->
@@ -60,7 +64,21 @@ async (block, konfig) => {
   const status = () => $('.ov-python-status').textContent;
 
   erg.push(['Editor zeigt den Startcode', P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
-  erg.push(['Kein "Code laden", keine Welt/Turtle', !block.querySelector('.ov-lehrer-leiste, .cv-buehne, .ov-welt'), '']);
+  const turtle = d.welt === 'turtle';
+  if (turtle) {
+    const b = $('.cv-buehne');
+    const r = b ? b.getBoundingClientRect() : { width: 0, height: 0 };
+    const c = $('.ov-spalte-code').getBoundingClientRect();
+    // Gitter: das Muster, auf das die Flaeche verweist, liegt in dieser Buehne (nicht auf einer anderen Folie)
+    const flaeche = $('.cv-buehne svg > rect');
+    const id = flaeche && (flaeche.getAttribute('fill').match(/url\(#(.+)\)/) || [])[1];
+    const muster = id && document.getElementById(id);
+    erg.push(['Gitter der Bühne gehört zu dieser Folie', !!muster && b.contains(muster) && document.querySelectorAll(`[id="${id}"]`).length === 1, id || 'kein Gitter']);
+    erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
+              && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
+  } else {
+    erg.push(['Kein "Code laden", keine Welt/Turtle', !block.querySelector('.ov-lehrer-leiste, .cv-buehne, .ov-welt'), '']);
+  }
   const ok = await bis(() => status() === 'Python bereit', 90000);
   erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
   if (!ok) return erg;
@@ -70,9 +88,36 @@ async (block, konfig) => {
   let lief = false;
   await bis(() => { lief = lief || !!block.querySelector('.python-line.run-line'); return false; }, 600);
   const erwartet = d.erwartet;
-  const fertig = await bis(() => !block.querySelector('.python-line.run-line') && $('.ov-konsole').textContent !== 'Noch keine Ausgabe.', 15000);
+  let fertig = await bis(() => !P.spielt && !block.querySelector('.python-line.run-line') && $('.ov-konsole').textContent !== 'Noch keine Ausgabe.', 15000);
+  // input(): Eingabezeile erscheint, Antworten eintippen (daten.eingaben), das Programm laeuft weiter
+  for (const [k, wert] of (d.eingaben || []).entries()) {
+    const fragt = await bis(() => !P.spielt && P.wartetAufEingabe, 15000);
+    erg.push([`input(): Eingabezeile wartet auf Antwort ${k + 1}`, fragt, $('.cv-eingabe-frage').textContent]);
+    if (!fragt) return erg;
+    P.eingabe(String(wert));
+    await warte(200);
+    fertig = await bis(() => !P.spielt && (P.wartetAufEingabe || !$('.ov-codefehler').hidden || !block.querySelector('.python-line.run-line')), 15000);
+  }
+  if (d.eingaben) {
+    await bis(() => !P.spielt, 15000);
+    const markiert = [...block.querySelectorAll('.ov-konsole .cv-eingabe-wert')].map(e => e.textContent);
+    erg.push(['input(): Antworten in der Ausgabe markiert, Eingabezeile wieder weg', !P.wartetAufEingabe
+              && JSON.stringify(markiert) === JSON.stringify(d.eingaben.map(String)), JSON.stringify(markiert)]);
+  }
+  if (d.fehler) {
+    const meldung = $('.ov-codefehler').textContent;
+    erg.push(['Ausführen endet mit der erwarteten Fehlermeldung', !$('.ov-codefehler').hidden && new RegExp(d.fehler).test(meldung), meldung]);
+  }
   const ausgabe = $('.ov-konsole').textContent;
-  erg.push(['Ausführen zeigt die Ausgabe' + (erwartet ? ' (wie erwartet)' : ''), fertig && (erwartet ? ausgabe === erwartet : ausgabe.length > 0), JSON.stringify(ausgabe)]);
+  if (turtle) {
+    // Strecken der Zeichnung: Anzahl wie erwartet, Figur geschlossen (Ende = Anfang), Turtle wieder am Start
+    const linien = [...block.querySelectorAll('.cv-spur line')].map(l => ['x1', 'y1', 'x2', 'y2'].map(a => Number(l.getAttribute(a))));
+    const zu = linien.length > 0 && Math.hypot(linien[0][0] - linien.at(-1)[2], linien[0][1] - linien.at(-1)[3]) < 0.01;
+    erg.push([`Ausführen: Turtle zeichnet ${d.strecken} Strecken, Figur geschlossen`, fertig && linien.length === d.strecken && (!d.geschlossen || zu),
+              `${linien.length} Strecken, geschlossen: ${zu}`]);
+  } else {
+    erg.push(['Ausführen zeigt die Ausgabe' + (erwartet ? ' (wie erwartet)' : ''), fertig && (erwartet ? ausgabe === erwartet : ausgabe.length > 0), JSON.stringify(ausgabe)]);
+  }
   erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
 
   // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
@@ -89,7 +134,436 @@ async (block, konfig) => {
   await warte(300);
   P.textEditor.setCode(d.code);
   $('.ov-ausfuehren').click();
-  await bis(() => !block.querySelector('.python-line.run-line') && /\n/.test($('.ov-konsole').textContent), 15000);
+  await warte(300);
+  await bis(() => !P.spielt && !block.querySelector('.python-line.run-line'), 15000);
+
+  // Text | Bloecke
+  if (d.bloecke !== false) {
+    block.querySelector('[data-editor="block"]').click();
+    await warte(400);
+    const bloecke = P.blockEditor && P.blockEditor.ws ? P.blockEditor.ws.getAllBlocks(false).length : 0;
+    const svg = $('.cv-blockeditor svg.blocklySvg');
+    const r = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
+    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && P.editor.getCode().trim() === d.code.trim(),
+              `${bloecke} Blöcke, ${Math.round(r.width)}x${Math.round(r.height)}`]);
+    const bilder = [...block.querySelectorAll('.cv-blockeditor image')].map(i => i.getAttribute('xlink:href') || i.getAttribute('href') || '').filter(Boolean);   // leer: Platzhalter von Blockly
+    erg.push(['Blockly-Bilder eingebettet', bilder.every(h => h.startsWith('data:')), bilder.filter(h => !h.startsWith('data:')).join(', ')]);
+    block.querySelector('[data-editor="text"]').click();
+    await warte(200);
+    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+  }
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-2">
+  <div class="content-block block-eigen" data-eigen="pyeditor"><div class="blatt-text blatt-texte einzeln" title="Wischen oder Pfeil: nächster Auftrag"><div class="blatt-texte-stapel"><div class="blatt-text-seite aktiv" aria-hidden="false"><p>Ändere das Programm so, dass aus dem Quadrat ein Siebeneck wird.</p></div></div><button type="button" class="blatt-texte-klappe" aria-expanded="true" aria-label="Auftrag einklappen" title="Auftrag einklappen">▴</button></div>
+    <script type="application/json" class="eigen-konfig">{"daten": {"code": "for i in range(4):\n    forward(60)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 4, "geschlossen": true}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der Folie "pyeditor" (tafelbild bau/test fuehrt ihn aus). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+  const bis = async (fn, ms) => { const ende = Date.now() + ms; while (Date.now() < ende) { if (fn()) return true; await warte(100); } return !!fn(); };
+  const erg = [];
+  const P = block.pyed;
+  const $ = s => block.querySelector(s);
+  const d = konfig.daten;
+  const status = () => $('.ov-python-status').textContent;
+
+  erg.push(['Editor zeigt den Startcode', P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+  const turtle = d.welt === 'turtle';
+  if (turtle) {
+    const b = $('.cv-buehne');
+    const r = b ? b.getBoundingClientRect() : { width: 0, height: 0 };
+    const c = $('.ov-spalte-code').getBoundingClientRect();
+    // Gitter: das Muster, auf das die Flaeche verweist, liegt in dieser Buehne (nicht auf einer anderen Folie)
+    const flaeche = $('.cv-buehne svg > rect');
+    const id = flaeche && (flaeche.getAttribute('fill').match(/url\(#(.+)\)/) || [])[1];
+    const muster = id && document.getElementById(id);
+    erg.push(['Gitter der Bühne gehört zu dieser Folie', !!muster && b.contains(muster) && document.querySelectorAll(`[id="${id}"]`).length === 1, id || 'kein Gitter']);
+    erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
+              && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
+  } else {
+    erg.push(['Kein "Code laden", keine Welt/Turtle', !block.querySelector('.ov-lehrer-leiste, .cv-buehne, .ov-welt'), '']);
+  }
+  const ok = await bis(() => status() === 'Python bereit', 90000);
+  erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
+  if (!ok) return erg;
+
+  // Ausfuehren: dasselbe Ergebnis wie Python (gerechnet von der Engine im Worker), Zeile 2 laeuft mit
+  $('.ov-ausfuehren').click();
+  let lief = false;
+  await bis(() => { lief = lief || !!block.querySelector('.python-line.run-line'); return false; }, 600);
+  const erwartet = d.erwartet;
+  let fertig = await bis(() => !P.spielt && !block.querySelector('.python-line.run-line') && $('.ov-konsole').textContent !== 'Noch keine Ausgabe.', 15000);
+  // input(): Eingabezeile erscheint, Antworten eintippen (daten.eingaben), das Programm laeuft weiter
+  for (const [k, wert] of (d.eingaben || []).entries()) {
+    const fragt = await bis(() => !P.spielt && P.wartetAufEingabe, 15000);
+    erg.push([`input(): Eingabezeile wartet auf Antwort ${k + 1}`, fragt, $('.cv-eingabe-frage').textContent]);
+    if (!fragt) return erg;
+    P.eingabe(String(wert));
+    await warte(200);
+    fertig = await bis(() => !P.spielt && (P.wartetAufEingabe || !$('.ov-codefehler').hidden || !block.querySelector('.python-line.run-line')), 15000);
+  }
+  if (d.eingaben) {
+    await bis(() => !P.spielt, 15000);
+    const markiert = [...block.querySelectorAll('.ov-konsole .cv-eingabe-wert')].map(e => e.textContent);
+    erg.push(['input(): Antworten in der Ausgabe markiert, Eingabezeile wieder weg', !P.wartetAufEingabe
+              && JSON.stringify(markiert) === JSON.stringify(d.eingaben.map(String)), JSON.stringify(markiert)]);
+  }
+  if (d.fehler) {
+    const meldung = $('.ov-codefehler').textContent;
+    erg.push(['Ausführen endet mit der erwarteten Fehlermeldung', !$('.ov-codefehler').hidden && new RegExp(d.fehler).test(meldung), meldung]);
+  }
+  const ausgabe = $('.ov-konsole').textContent;
+  if (turtle) {
+    // Strecken der Zeichnung: Anzahl wie erwartet, Figur geschlossen (Ende = Anfang), Turtle wieder am Start
+    const linien = [...block.querySelectorAll('.cv-spur line')].map(l => ['x1', 'y1', 'x2', 'y2'].map(a => Number(l.getAttribute(a))));
+    const zu = linien.length > 0 && Math.hypot(linien[0][0] - linien.at(-1)[2], linien[0][1] - linien.at(-1)[3]) < 0.01;
+    erg.push([`Ausführen: Turtle zeichnet ${d.strecken} Strecken, Figur geschlossen`, fertig && linien.length === d.strecken && (!d.geschlossen || zu),
+              `${linien.length} Strecken, geschlossen: ${zu}`]);
+  } else {
+    erg.push(['Ausführen zeigt die Ausgabe' + (erwartet ? ' (wie erwartet)' : ''), fertig && (erwartet ? ausgabe === erwartet : ausgabe.length > 0), JSON.stringify(ausgabe)]);
+  }
+  erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
+
+  // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
+  P.textEditor.setCode('for i in range(5)\n    print(i)\n');
+  $('.ov-ausfuehren').click();
+  await bis(() => !$('.ov-codefehler').hidden, 5000);
+  erg.push(['Syntaxfehler: verständliche Meldung mit Zeile', /Zeile 1/.test($('.ov-codefehler').textContent) && !!block.querySelector('.python-line.error-line'),
+            $('.ov-codefehler').textContent]);
+  // Endlosschleife: Zeitlimit oder Grenze der Engine, die Folie bleibt bedienbar
+  P.textEditor.setCode('while True:\n    print(1)\n');
+  $('.ov-ausfuehren').click();
+  const zuEnde = await bis(() => !$('.ov-ausfuehren').disabled, 15000);
+  erg.push(['Endlosschleife hängt nichts auf', zuEnde, $('.ov-codefehler').textContent.slice(0, 120)]);
+  await warte(300);
+  P.textEditor.setCode(d.code);
+  $('.ov-ausfuehren').click();
+  await warte(300);
+  await bis(() => !P.spielt && !block.querySelector('.python-line.run-line'), 15000);
+
+  // Text | Bloecke
+  if (d.bloecke !== false) {
+    block.querySelector('[data-editor="block"]').click();
+    await warte(400);
+    const bloecke = P.blockEditor && P.blockEditor.ws ? P.blockEditor.ws.getAllBlocks(false).length : 0;
+    const svg = $('.cv-blockeditor svg.blocklySvg');
+    const r = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
+    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && P.editor.getCode().trim() === d.code.trim(),
+              `${bloecke} Blöcke, ${Math.round(r.width)}x${Math.round(r.height)}`]);
+    const bilder = [...block.querySelectorAll('.cv-blockeditor image')].map(i => i.getAttribute('xlink:href') || i.getAttribute('href') || '').filter(Boolean);   // leer: Platzhalter von Blockly
+    erg.push(['Blockly-Bilder eingebettet', bilder.every(h => h.startsWith('data:')), bilder.filter(h => !h.startsWith('data:')).join(', ')]);
+    block.querySelector('[data-editor="text"]').click();
+    await warte(200);
+    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+  }
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-3">
+  <div class="content-block block-eigen" data-eigen="pyeditor"><div class="blatt-text blatt-texte einzeln" title="Wischen oder Pfeil: nächster Auftrag"><div class="blatt-texte-stapel"><div class="blatt-text-seite aktiv" aria-hidden="false"><p>Wie viele Striche zeichnet dieses Programm?</p></div></div><button type="button" class="blatt-texte-klappe" aria-expanded="true" aria-label="Auftrag einklappen" title="Auftrag einklappen">▴</button></div>
+    <script type="application/json" class="eigen-konfig">{"daten": {"code": "for i in range(3):\n    for j in range(4):\n        forward(50)\n        left(90)\n    left(120)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 12, "geschlossen": true}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der Folie "pyeditor" (tafelbild bau/test fuehrt ihn aus). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+  const bis = async (fn, ms) => { const ende = Date.now() + ms; while (Date.now() < ende) { if (fn()) return true; await warte(100); } return !!fn(); };
+  const erg = [];
+  const P = block.pyed;
+  const $ = s => block.querySelector(s);
+  const d = konfig.daten;
+  const status = () => $('.ov-python-status').textContent;
+
+  erg.push(['Editor zeigt den Startcode', P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+  const turtle = d.welt === 'turtle';
+  if (turtle) {
+    const b = $('.cv-buehne');
+    const r = b ? b.getBoundingClientRect() : { width: 0, height: 0 };
+    const c = $('.ov-spalte-code').getBoundingClientRect();
+    // Gitter: das Muster, auf das die Flaeche verweist, liegt in dieser Buehne (nicht auf einer anderen Folie)
+    const flaeche = $('.cv-buehne svg > rect');
+    const id = flaeche && (flaeche.getAttribute('fill').match(/url\(#(.+)\)/) || [])[1];
+    const muster = id && document.getElementById(id);
+    erg.push(['Gitter der Bühne gehört zu dieser Folie', !!muster && b.contains(muster) && document.querySelectorAll(`[id="${id}"]`).length === 1, id || 'kein Gitter']);
+    erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
+              && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
+  } else {
+    erg.push(['Kein "Code laden", keine Welt/Turtle', !block.querySelector('.ov-lehrer-leiste, .cv-buehne, .ov-welt'), '']);
+  }
+  const ok = await bis(() => status() === 'Python bereit', 90000);
+  erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
+  if (!ok) return erg;
+
+  // Ausfuehren: dasselbe Ergebnis wie Python (gerechnet von der Engine im Worker), Zeile 2 laeuft mit
+  $('.ov-ausfuehren').click();
+  let lief = false;
+  await bis(() => { lief = lief || !!block.querySelector('.python-line.run-line'); return false; }, 600);
+  const erwartet = d.erwartet;
+  let fertig = await bis(() => !P.spielt && !block.querySelector('.python-line.run-line') && $('.ov-konsole').textContent !== 'Noch keine Ausgabe.', 15000);
+  // input(): Eingabezeile erscheint, Antworten eintippen (daten.eingaben), das Programm laeuft weiter
+  for (const [k, wert] of (d.eingaben || []).entries()) {
+    const fragt = await bis(() => !P.spielt && P.wartetAufEingabe, 15000);
+    erg.push([`input(): Eingabezeile wartet auf Antwort ${k + 1}`, fragt, $('.cv-eingabe-frage').textContent]);
+    if (!fragt) return erg;
+    P.eingabe(String(wert));
+    await warte(200);
+    fertig = await bis(() => !P.spielt && (P.wartetAufEingabe || !$('.ov-codefehler').hidden || !block.querySelector('.python-line.run-line')), 15000);
+  }
+  if (d.eingaben) {
+    await bis(() => !P.spielt, 15000);
+    const markiert = [...block.querySelectorAll('.ov-konsole .cv-eingabe-wert')].map(e => e.textContent);
+    erg.push(['input(): Antworten in der Ausgabe markiert, Eingabezeile wieder weg', !P.wartetAufEingabe
+              && JSON.stringify(markiert) === JSON.stringify(d.eingaben.map(String)), JSON.stringify(markiert)]);
+  }
+  if (d.fehler) {
+    const meldung = $('.ov-codefehler').textContent;
+    erg.push(['Ausführen endet mit der erwarteten Fehlermeldung', !$('.ov-codefehler').hidden && new RegExp(d.fehler).test(meldung), meldung]);
+  }
+  const ausgabe = $('.ov-konsole').textContent;
+  if (turtle) {
+    // Strecken der Zeichnung: Anzahl wie erwartet, Figur geschlossen (Ende = Anfang), Turtle wieder am Start
+    const linien = [...block.querySelectorAll('.cv-spur line')].map(l => ['x1', 'y1', 'x2', 'y2'].map(a => Number(l.getAttribute(a))));
+    const zu = linien.length > 0 && Math.hypot(linien[0][0] - linien.at(-1)[2], linien[0][1] - linien.at(-1)[3]) < 0.01;
+    erg.push([`Ausführen: Turtle zeichnet ${d.strecken} Strecken, Figur geschlossen`, fertig && linien.length === d.strecken && (!d.geschlossen || zu),
+              `${linien.length} Strecken, geschlossen: ${zu}`]);
+  } else {
+    erg.push(['Ausführen zeigt die Ausgabe' + (erwartet ? ' (wie erwartet)' : ''), fertig && (erwartet ? ausgabe === erwartet : ausgabe.length > 0), JSON.stringify(ausgabe)]);
+  }
+  erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
+
+  // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
+  P.textEditor.setCode('for i in range(5)\n    print(i)\n');
+  $('.ov-ausfuehren').click();
+  await bis(() => !$('.ov-codefehler').hidden, 5000);
+  erg.push(['Syntaxfehler: verständliche Meldung mit Zeile', /Zeile 1/.test($('.ov-codefehler').textContent) && !!block.querySelector('.python-line.error-line'),
+            $('.ov-codefehler').textContent]);
+  // Endlosschleife: Zeitlimit oder Grenze der Engine, die Folie bleibt bedienbar
+  P.textEditor.setCode('while True:\n    print(1)\n');
+  $('.ov-ausfuehren').click();
+  const zuEnde = await bis(() => !$('.ov-ausfuehren').disabled, 15000);
+  erg.push(['Endlosschleife hängt nichts auf', zuEnde, $('.ov-codefehler').textContent.slice(0, 120)]);
+  await warte(300);
+  P.textEditor.setCode(d.code);
+  $('.ov-ausfuehren').click();
+  await warte(300);
+  await bis(() => !P.spielt && !block.querySelector('.python-line.run-line'), 15000);
+
+  // Text | Bloecke
+  if (d.bloecke !== false) {
+    block.querySelector('[data-editor="block"]').click();
+    await warte(400);
+    const bloecke = P.blockEditor && P.blockEditor.ws ? P.blockEditor.ws.getAllBlocks(false).length : 0;
+    const svg = $('.cv-blockeditor svg.blocklySvg');
+    const r = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
+    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && P.editor.getCode().trim() === d.code.trim(),
+              `${bloecke} Blöcke, ${Math.round(r.width)}x${Math.round(r.height)}`]);
+    const bilder = [...block.querySelectorAll('.cv-blockeditor image')].map(i => i.getAttribute('xlink:href') || i.getAttribute('href') || '').filter(Boolean);   // leer: Platzhalter von Blockly
+    erg.push(['Blockly-Bilder eingebettet', bilder.every(h => h.startsWith('data:')), bilder.filter(h => !h.startsWith('data:')).join(', ')]);
+    block.querySelector('[data-editor="text"]').click();
+    await warte(200);
+    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+  }
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-4">
+  <div class="content-block block-eigen" data-eigen="pyeditor"><div class="blatt-text blatt-texte einzeln" title="Wischen oder Pfeil: nächster Auftrag"><div class="blatt-texte-stapel"><div class="blatt-text-seite aktiv" aria-hidden="false"><p>Führe eine Funktion quadrat(seite) ein und nutze sie, um das Programm zu kürzen.</p></div></div><button type="button" class="blatt-texte-klappe" aria-expanded="true" aria-label="Auftrag einklappen" title="Auftrag einklappen">▴</button></div>
+    <script type="application/json" class="eigen-konfig">{"daten": {"code": "for i in range(4):\n    forward(30)\n    left(90)\nfor i in range(4):\n    forward(60)\n    left(90)\nfor i in range(4):\n    forward(90)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for", "def"]}, "strecken": 12, "geschlossen": true}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der Folie "pyeditor" (tafelbild bau/test fuehrt ihn aus). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+  const bis = async (fn, ms) => { const ende = Date.now() + ms; while (Date.now() < ende) { if (fn()) return true; await warte(100); } return !!fn(); };
+  const erg = [];
+  const P = block.pyed;
+  const $ = s => block.querySelector(s);
+  const d = konfig.daten;
+  const status = () => $('.ov-python-status').textContent;
+
+  erg.push(['Editor zeigt den Startcode', P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+  const turtle = d.welt === 'turtle';
+  if (turtle) {
+    const b = $('.cv-buehne');
+    const r = b ? b.getBoundingClientRect() : { width: 0, height: 0 };
+    const c = $('.ov-spalte-code').getBoundingClientRect();
+    // Gitter: das Muster, auf das die Flaeche verweist, liegt in dieser Buehne (nicht auf einer anderen Folie)
+    const flaeche = $('.cv-buehne svg > rect');
+    const id = flaeche && (flaeche.getAttribute('fill').match(/url\(#(.+)\)/) || [])[1];
+    const muster = id && document.getElementById(id);
+    erg.push(['Gitter der Bühne gehört zu dieser Folie', !!muster && b.contains(muster) && document.querySelectorAll(`[id="${id}"]`).length === 1, id || 'kein Gitter']);
+    erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
+              && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
+  } else {
+    erg.push(['Kein "Code laden", keine Welt/Turtle', !block.querySelector('.ov-lehrer-leiste, .cv-buehne, .ov-welt'), '']);
+  }
+  const ok = await bis(() => status() === 'Python bereit', 90000);
+  erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
+  if (!ok) return erg;
+
+  // Ausfuehren: dasselbe Ergebnis wie Python (gerechnet von der Engine im Worker), Zeile 2 laeuft mit
+  $('.ov-ausfuehren').click();
+  let lief = false;
+  await bis(() => { lief = lief || !!block.querySelector('.python-line.run-line'); return false; }, 600);
+  const erwartet = d.erwartet;
+  let fertig = await bis(() => !P.spielt && !block.querySelector('.python-line.run-line') && $('.ov-konsole').textContent !== 'Noch keine Ausgabe.', 15000);
+  // input(): Eingabezeile erscheint, Antworten eintippen (daten.eingaben), das Programm laeuft weiter
+  for (const [k, wert] of (d.eingaben || []).entries()) {
+    const fragt = await bis(() => !P.spielt && P.wartetAufEingabe, 15000);
+    erg.push([`input(): Eingabezeile wartet auf Antwort ${k + 1}`, fragt, $('.cv-eingabe-frage').textContent]);
+    if (!fragt) return erg;
+    P.eingabe(String(wert));
+    await warte(200);
+    fertig = await bis(() => !P.spielt && (P.wartetAufEingabe || !$('.ov-codefehler').hidden || !block.querySelector('.python-line.run-line')), 15000);
+  }
+  if (d.eingaben) {
+    await bis(() => !P.spielt, 15000);
+    const markiert = [...block.querySelectorAll('.ov-konsole .cv-eingabe-wert')].map(e => e.textContent);
+    erg.push(['input(): Antworten in der Ausgabe markiert, Eingabezeile wieder weg', !P.wartetAufEingabe
+              && JSON.stringify(markiert) === JSON.stringify(d.eingaben.map(String)), JSON.stringify(markiert)]);
+  }
+  if (d.fehler) {
+    const meldung = $('.ov-codefehler').textContent;
+    erg.push(['Ausführen endet mit der erwarteten Fehlermeldung', !$('.ov-codefehler').hidden && new RegExp(d.fehler).test(meldung), meldung]);
+  }
+  const ausgabe = $('.ov-konsole').textContent;
+  if (turtle) {
+    // Strecken der Zeichnung: Anzahl wie erwartet, Figur geschlossen (Ende = Anfang), Turtle wieder am Start
+    const linien = [...block.querySelectorAll('.cv-spur line')].map(l => ['x1', 'y1', 'x2', 'y2'].map(a => Number(l.getAttribute(a))));
+    const zu = linien.length > 0 && Math.hypot(linien[0][0] - linien.at(-1)[2], linien[0][1] - linien.at(-1)[3]) < 0.01;
+    erg.push([`Ausführen: Turtle zeichnet ${d.strecken} Strecken, Figur geschlossen`, fertig && linien.length === d.strecken && (!d.geschlossen || zu),
+              `${linien.length} Strecken, geschlossen: ${zu}`]);
+  } else {
+    erg.push(['Ausführen zeigt die Ausgabe' + (erwartet ? ' (wie erwartet)' : ''), fertig && (erwartet ? ausgabe === erwartet : ausgabe.length > 0), JSON.stringify(ausgabe)]);
+  }
+  erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
+
+  // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
+  P.textEditor.setCode('for i in range(5)\n    print(i)\n');
+  $('.ov-ausfuehren').click();
+  await bis(() => !$('.ov-codefehler').hidden, 5000);
+  erg.push(['Syntaxfehler: verständliche Meldung mit Zeile', /Zeile 1/.test($('.ov-codefehler').textContent) && !!block.querySelector('.python-line.error-line'),
+            $('.ov-codefehler').textContent]);
+  // Endlosschleife: Zeitlimit oder Grenze der Engine, die Folie bleibt bedienbar
+  P.textEditor.setCode('while True:\n    print(1)\n');
+  $('.ov-ausfuehren').click();
+  const zuEnde = await bis(() => !$('.ov-ausfuehren').disabled, 15000);
+  erg.push(['Endlosschleife hängt nichts auf', zuEnde, $('.ov-codefehler').textContent.slice(0, 120)]);
+  await warte(300);
+  P.textEditor.setCode(d.code);
+  $('.ov-ausfuehren').click();
+  await warte(300);
+  await bis(() => !P.spielt && !block.querySelector('.python-line.run-line'), 15000);
+
+  // Text | Bloecke
+  if (d.bloecke !== false) {
+    block.querySelector('[data-editor="block"]').click();
+    await warte(400);
+    const bloecke = P.blockEditor && P.blockEditor.ws ? P.blockEditor.ws.getAllBlocks(false).length : 0;
+    const svg = $('.cv-blockeditor svg.blocklySvg');
+    const r = svg ? svg.getBoundingClientRect() : { width: 0, height: 0 };
+    erg.push(['Blöcke: Programm als Blöcke, gleicher Code', P.modus === 'block' && bloecke >= 3 && P.editor.getCode().trim() === d.code.trim(),
+              `${bloecke} Blöcke, ${Math.round(r.width)}x${Math.round(r.height)}`]);
+    const bilder = [...block.querySelectorAll('.cv-blockeditor image')].map(i => i.getAttribute('xlink:href') || i.getAttribute('href') || '').filter(Boolean);   // leer: Platzhalter von Blockly
+    erg.push(['Blockly-Bilder eingebettet', bilder.every(h => h.startsWith('data:')), bilder.filter(h => !h.startsWith('data:')).join(', ')]);
+    block.querySelector('[data-editor="text"]').click();
+    await warte(200);
+    erg.push(['Zurück zu Text: Code unverändert', P.modus === 'text' && P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+  }
+  return erg;
+}
+</script>
+  </div>
+</section>
+<section class="folie folie-eigen" role="tabpanel" id="folie-5">
+  <div class="content-block block-eigen" data-eigen="pyeditor"><div class="blatt-text blatt-texte einzeln" title="Wischen oder Pfeil: nächster Auftrag"><div class="blatt-texte-stapel"><div class="blatt-text-seite aktiv" aria-hidden="false"><p>Das Programm zeichnet ein Quadrat mit der Seitenlänge aus der Variablen breite. Füge eine zweite Variable <strong>hoehe = 40</strong> hinzu und ändere das Programm so, dass ein <strong>Rechteck</strong> entsteht: 100 breit und 40 hoch.</p></div></div><button type="button" class="blatt-texte-klappe" aria-expanded="true" aria-label="Auftrag einklappen" title="Auftrag einklappen">▴</button></div>
+    <script type="application/json" class="eigen-konfig">{"daten": {"code": "breite = 100\nfor i in range(2):\n    forward(breite)\n    left(90)\n    forward(breite)\n    left(90)\n", "welt": "turtle", "palette": {"funktionen": ["forward", "left", "right"], "bausteine": ["for"]}, "strecken": 4, "geschlossen": true}, "bilder": {}}</script>
+    <script type="text/plain" class="eigen-test">/* Browser-Test der Folie "pyeditor" (tafelbild bau/test fuehrt ihn aus). Liefert [[Text, ok, Info], ...]. */
+async (block, konfig) => {
+  const warte = ms => new Promise(r => setTimeout(r, ms));
+  const bis = async (fn, ms) => { const ende = Date.now() + ms; while (Date.now() < ende) { if (fn()) return true; await warte(100); } return !!fn(); };
+  const erg = [];
+  const P = block.pyed;
+  const $ = s => block.querySelector(s);
+  const d = konfig.daten;
+  const status = () => $('.ov-python-status').textContent;
+
+  erg.push(['Editor zeigt den Startcode', P.editor.getCode().trim() === d.code.trim(), JSON.stringify(P.editor.getCode())]);
+  const turtle = d.welt === 'turtle';
+  if (turtle) {
+    const b = $('.cv-buehne');
+    const r = b ? b.getBoundingClientRect() : { width: 0, height: 0 };
+    const c = $('.ov-spalte-code').getBoundingClientRect();
+    // Gitter: das Muster, auf das die Flaeche verweist, liegt in dieser Buehne (nicht auf einer anderen Folie)
+    const flaeche = $('.cv-buehne svg > rect');
+    const id = flaeche && (flaeche.getAttribute('fill').match(/url\(#(.+)\)/) || [])[1];
+    const muster = id && document.getElementById(id);
+    erg.push(['Gitter der Bühne gehört zu dieser Folie', !!muster && b.contains(muster) && document.querySelectorAll(`[id="${id}"]`).length === 1, id || 'kein Gitter']);
+    erg.push(['Turtle links, Code rechts, kein "Code laden"', !!b && !block.querySelector('.ov-lehrer-leiste') && !!$('.cv-buehne .cv-turtle')
+              && r.right <= c.left + 1 && r.width > 200 && r.height > 200, `Bühne ${Math.round(r.width)}x${Math.round(r.height)}, Code ab x=${Math.round(c.left)}`]);
+  } else {
+    erg.push(['Kein "Code laden", keine Welt/Turtle', !block.querySelector('.ov-lehrer-leiste, .cv-buehne, .ov-welt'), '']);
+  }
+  const ok = await bis(() => status() === 'Python bereit', 90000);
+  erg.push(['Python startet offline aus der Datei ("Python bereit")', ok, status()]);
+  if (!ok) return erg;
+
+  // Ausfuehren: dasselbe Ergebnis wie Python (gerechnet von der Engine im Worker), Zeile 2 laeuft mit
+  $('.ov-ausfuehren').click();
+  let lief = false;
+  await bis(() => { lief = lief || !!block.querySelector('.python-line.run-line'); return false; }, 600);
+  const erwartet = d.erwartet;
+  let fertig = await bis(() => !P.spielt && !block.querySelector('.python-line.run-line') && $('.ov-konsole').textContent !== 'Noch keine Ausgabe.', 15000);
+  // input(): Eingabezeile erscheint, Antworten eintippen (daten.eingaben), das Programm laeuft weiter
+  for (const [k, wert] of (d.eingaben || []).entries()) {
+    const fragt = await bis(() => !P.spielt && P.wartetAufEingabe, 15000);
+    erg.push([`input(): Eingabezeile wartet auf Antwort ${k + 1}`, fragt, $('.cv-eingabe-frage').textContent]);
+    if (!fragt) return erg;
+    P.eingabe(String(wert));
+    await warte(200);
+    fertig = await bis(() => !P.spielt && (P.wartetAufEingabe || !$('.ov-codefehler').hidden || !block.querySelector('.python-line.run-line')), 15000);
+  }
+  if (d.eingaben) {
+    await bis(() => !P.spielt, 15000);
+    const markiert = [...block.querySelectorAll('.ov-konsole .cv-eingabe-wert')].map(e => e.textContent);
+    erg.push(['input(): Antworten in der Ausgabe markiert, Eingabezeile wieder weg', !P.wartetAufEingabe
+              && JSON.stringify(markiert) === JSON.stringify(d.eingaben.map(String)), JSON.stringify(markiert)]);
+  }
+  if (d.fehler) {
+    const meldung = $('.ov-codefehler').textContent;
+    erg.push(['Ausführen endet mit der erwarteten Fehlermeldung', !$('.ov-codefehler').hidden && new RegExp(d.fehler).test(meldung), meldung]);
+  }
+  const ausgabe = $('.ov-konsole').textContent;
+  if (turtle) {
+    // Strecken der Zeichnung: Anzahl wie erwartet, Figur geschlossen (Ende = Anfang), Turtle wieder am Start
+    const linien = [...block.querySelectorAll('.cv-spur line')].map(l => ['x1', 'y1', 'x2', 'y2'].map(a => Number(l.getAttribute(a))));
+    const zu = linien.length > 0 && Math.hypot(linien[0][0] - linien.at(-1)[2], linien[0][1] - linien.at(-1)[3]) < 0.01;
+    erg.push([`Ausführen: Turtle zeichnet ${d.strecken} Strecken, Figur geschlossen`, fertig && linien.length === d.strecken && (!d.geschlossen || zu),
+              `${linien.length} Strecken, geschlossen: ${zu}`]);
+  } else {
+    erg.push(['Ausführen zeigt die Ausgabe' + (erwartet ? ' (wie erwartet)' : ''), fertig && (erwartet ? ausgabe === erwartet : ausgabe.length > 0), JSON.stringify(ausgabe)]);
+  }
+  erg.push(['Beim Abspielen ist die laufende Zeile markiert', lief, '']);
+
+  // Fehler wie im Buch: Doppelpunkt fehlt -> Meldung mit Zeile, rote Zeile
+  P.textEditor.setCode('for i in range(5)\n    print(i)\n');
+  $('.ov-ausfuehren').click();
+  await bis(() => !$('.ov-codefehler').hidden, 5000);
+  erg.push(['Syntaxfehler: verständliche Meldung mit Zeile', /Zeile 1/.test($('.ov-codefehler').textContent) && !!block.querySelector('.python-line.error-line'),
+            $('.ov-codefehler').textContent]);
+  // Endlosschleife: Zeitlimit oder Grenze der Engine, die Folie bleibt bedienbar
+  P.textEditor.setCode('while True:\n    print(1)\n');
+  $('.ov-ausfuehren').click();
+  const zuEnde = await bis(() => !$('.ov-ausfuehren').disabled, 15000);
+  erg.push(['Endlosschleife hängt nichts auf', zuEnde, $('.ov-codefehler').textContent.slice(0, 120)]);
+  await warte(300);
+  P.textEditor.setCode(d.code);
+  $('.ov-ausfuehren').click();
+  await warte(300);
+  await bis(() => !P.spielt && !block.querySelector('.python-line.run-line'), 15000);
 
   // Text | Bloecke
   if (d.bloecke !== false) {
@@ -113,12 +587,12 @@ async (block, konfig) => {
 </section>
 </main>
 <!-- tafelbild-werkzeug: skripte geteilt -->
-<script src="../../../bibliothek/tafelbild-86e3185a9a55/tafelbild.js"></script>
+<script src="../../../bibliothek/tafelbild-ac4124e082ba/tafelbild.js"></script>
 <script>
 window.TafelBibliothek = (function () {
   'use strict';
   // Name -> Adresse des geteilten Ordners (veroeffentlicht) oder null (alles eingebettet, siehe script.tafel-datei)
-  const BASIS = {"pyeditor": "../../../bibliothek/pyeditor-9e43a25a3806/"};
+  const BASIS = {"pyeditor": "../../../bibliothek/pyeditor-51f7773b8d77/"};
   function eingebettet(b, d) {
     for (const el of document.querySelectorAll('script.tafel-datei')) if (el.dataset.bibliothek === b && el.dataset.datei === d) return el;
     return null;
@@ -140,23 +614,30 @@ window.TafelBibliothek = (function () {
   return { datei, text, basis: BASIS };
 }());
 </script>
-<script src="../../../bibliothek/pyeditor-9e43a25a3806/pyeditor-lib.js"></script>
+<script src="../../../bibliothek/pyeditor-51f7773b8d77/pyeditor_lib.js"></script>
 <script>
-/* pyeditor.js – GEBAUT von python-editor/bauen.py aus python-editor/folie.js. */
+/* pyeditor.js – GEBAUT von Python_Editor/bauen.py aus Python_Editor/folie.js. */
 /* Folie "pyeditor": die Code-Spalte einer ProgVenture-Aufgabe (codeventure/aufgabe.html) als Tafelbild-Folie –
- * Datei-Reiter main.py, "Text | Blöcke", Editor, Ausführen, Ausgabe. Ohne Aufgabe, Welt (Turtle), Palette und
- * "Code laden". Markup, Texte und Ablauf wie im Buch (cv-aufgabe.js: ausfuehren, zeichne, zeigeEditorWahl).
+ * Datei-Reiter main.py, "Text | Blöcke", Editor, Ausführen, Ausgabe. Ohne Aufgabe, Palette und "Code laden".
+ * Mit welt: "turtle" links die Bühne des Buchs (Turtle, Gitter, Spur), sonst nur die Code-Spalte.
+ * Markup, Texte und Ablauf wie im Buch (cv-aufgabe.js: ausfuehren, zeichne, zeichneTurtle, zeigeEditorWahl).
  *
  * konfig.daten: {code, modus: "text"|"block", bloecke: true, palette: {funktionen, bausteine}, modul: 10,
- *                stil: "natuerlich"|"python", hoehe: 480}
- *   hoehe = Hoehe des Editors in Buch-Pixeln, die die Folie fuellt (kleiner = alles groesser). */
+ *                stil: "natuerlich"|"python", hoehe: 480, welt: "konsole"|"turtle", start: [x, y, winkel]}
+ *   hoehe = Hoehe des Editors in Buch-Pixeln, die die Folie fuellt (kleiner = alles groesser).
+ * input() wie im Buch (cv-aufgabe.js: starte, zeigeEingabe, eingabeAbschicken, zeigeInteraktiv): Das Programm laeuft bis
+ * zur Frage, die Eingabezeile unter der Ausgabe wartet auf die Antwort, dann laeuft es mit allen Antworten neu (die Engine
+ * wiederholt, abgespielt wird nur, was neu ist). Eingetippte Werte sind in der Ausgabe gelb markiert. */
 (function () {
   'use strict';
-  const MEDIA_DATEN = window.PYED_MEDIA;   // aus pyeditor-lib.js (Bibliothek)
+  const MEDIA_DATEN = window.PYED_MEDIA;   // aus pyeditor_lib.js (Bibliothek)
   const Kern = window.PythonEditorCore;
+  const T = window.CvTurtleCore;          // Buch: cv-turtle-core.js (SVG der Zeichnung, Ansicht)
+  const G = window.CvGrafik;              // Buch: cv-mock-grafik.js (Turtle-Figur, Spurfarbe)
   const MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
   const BASIS_MS = 500;              // oop-game-core.js: ein Frame mit dauer 1 dauert 500 ms bei Tempo 1
   const MAX_ABSPIELEN_MS = 8000;     // lange Ausgaben (Endlosschleife) laufen schneller durch
+  const MAX_EINGABEN = 50;           // cv-aufgabe.js: mehr Antworten -> Schleife laeuft vermutlich endlos
 
   // ---------------------------------------------------------------- Python: ein Worker fuer alle Folien
   // Dateien kommen aus der Bibliothek "pyeditor": eingebettet (lokale Datei) oder aus bibliothek/ der Site.
@@ -169,7 +650,7 @@ window.TafelBibliothek = (function () {
       const B = window.TafelBibliothek;
       const holen = d => B.datei('pyeditor', d);
       lauf = Promise.all([B.text('pyeditor', 'worker.js'), holen('pyodide.asm.js.gz'), holen('pyodide.asm.wasm.gz'),
-        holen('python_stdlib.zip.gz'), holen('pyodide-lock.json.gz'), holen('engine.zip')])
+        holen('python_stdlib.zip.gz'), holen('pyodide_lock.json.gz'), holen('engine.zip')])
         .then(([worker, asm, wasm, stdlib, lock, engine]) => {
           const url = URL.createObjectURL(new Blob([worker], { type: 'text/javascript' }));
           return new window.CvPython.PythonLauf({ worker: url, pyodide: { asm, wasm, stdlib, lock, engine }, engine: null }, melde);
@@ -179,6 +660,7 @@ window.TafelBibliothek = (function () {
     return lauf;
   }
 
+  let buehnen = 0;   // jede Buehne braucht eine eigene Gitter-id: url(#…) nimmt sonst das Muster einer versteckten Folie
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   // Blockly-Bilder (Muelleimer, Zoom, Pfeile) liegen eingebettet vor: Verweise auf #pyed-media/... ersetzen
@@ -204,12 +686,17 @@ window.TafelBibliothek = (function () {
     const d = konfig.daten || {};
     const start = (d.code || '').replace(/\n?$/, '\n');
     const ED = { modus: d.modus === 'block' ? 'block' : 'text', stil: d.stil || 'natuerlich', blockfaehig: d.bloecke !== false };
+    const WELT = d.welt === 'turtle' ? 'turtle' : 'konsole';
+    const START = d.start || [0, 0, 0];
     let vollePalette = false;
     block.classList.add('block-pyed');
     block.insertAdjacentHTML('beforeend', `
-<div class="pyed">
+<div class="pyed${WELT === 'turtle' ? ' pyed-mit-welt' : ''}">
  <div class="ov-level cv-level">
-  <div class="ov-arbeitsbereich">
+  <div class="ov-arbeitsbereich">${WELT === 'turtle' ? `
+   <section class="ov-spalte-aufgabe pyed-weltspalte">
+    <div class="ov-welt"><div class="cv-buehne" aria-label="Welt"></div></div>
+   </section>` : ''}
    <section class="ov-spalte-code">
     <div class="ov-code-kopf">
       <div class="ov-datei-tabs" role="tablist">
@@ -236,6 +723,11 @@ window.TafelBibliothek = (function () {
       </div>
       <div class="ov-shell-inhalt">
         <pre class="ov-konsole">Noch keine Ausgabe.</pre>
+        <div class="cv-eingabezeile" style="display: none">
+          <label><span class="cv-eingabe-frage"></span> ↳</label>
+          <input class="cv-eingabe" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Deine Eingabe für input()">
+          <button type="button" class="ov-tastatur-knopf cv-eingabe-ok">⏎ Enter</button>
+        </div>
         <div class="ov-codefehler" role="alert" hidden></div>
       </div>
     </section>
@@ -262,6 +754,49 @@ window.TafelBibliothek = (function () {
     };
     bilderErsetzen(blockBereich);
 
+    // ---------------------------------------------------------------- Turtle (wie zeichneTurtle in cv-aufgabe.js, ohne Zielbild/Shop)
+    const buehne = $('.cv-buehne');
+    const gitterId = `cv-gitter-${++buehnen}`;
+    const mische = (a, b, f) => a + (b - a) * f;
+    const startFrames = () => [{ art: 'start', dauer: 0, zeile: null, turtle: { x: START[0], y: START[1], h: START[2], stift: true, sichtbar: true },
+      strecken: 0, punkte: 0, flaechen: 0, ausgabe: '' }];
+    // Ausschnitt des Buchs (T.ansicht) auf das Seitenverhaeltnis der Buehne erweitern: das Gitter fuellt sie genau
+    function ausschnitt(punkte) {
+      const [x, y, w, h] = T.ansicht(punkte).split(' ').map(Number);
+      const verh = buehne.clientWidth && buehne.clientHeight ? buehne.clientWidth / buehne.clientHeight : w / h;
+      const [w2, h2] = w / h < verh ? [h * verh, h] : [w, w / verh];
+      return [x - (w2 - w) / 2, y - (h2 - h) / 2, w2, h2];
+    }
+    let gezeichnet = null;
+    function zeichneTurtle(frames, idx, fort, ergebnis) {
+      if (!buehne) return;
+      gezeichnet = [frames, idx, fort, ergebnis];
+      const jetzt = frames[idx];
+      const vorher = frames[Math.max(0, idx - 1)];
+      const f = idx === 0 ? 1 : fort;
+      const tt = f >= 1 ? jetzt.turtle : {
+        x: mische(vorher.turtle.x, jetzt.turtle.x, f), y: mische(vorher.turtle.y, jetzt.turtle.y, f), h: mische(vorher.turtle.h, jetzt.turtle.h, f),
+      };
+      const zeichnung = { strecken: (ergebnis && ergebnis.strecken) || [], punkte: (ergebnis && ergebnis.punkte) || [], flaechen: (ergebnis && ergebnis.flaechen) || [] };
+      const bis = f >= 1 ? jetzt : vorher;
+      let linien = T.svgInhalt(zeichnung, { strecken: bis.strecken, punkte: bis.punkte || 0, flaechen: bis.flaechen || 0 }, k => G.spurFarbe(null, k));
+      if (f < 1 && jetzt.art === 'bewegen' && jetzt.zeichnet && jetzt.strecken === vorher.strecken + 1) {
+        const neu = zeichnung.strecken[vorher.strecken] || {};
+        linien += `<line x1="${vorher.turtle.x}" y1="${-vorher.turtle.y}" x2="${tt.x}" y2="${-tt.y}" style="stroke:${neu.farbe || G.spurFarbe(null, vorher.strecken)}${neu.breite ? `;stroke-width:${Math.max(2.5, neu.breite)}` : ''}"/>`;
+      }
+      const punkte = T.allePunkte(zeichnung).concat(frames.map(fr => [fr.turtle.x, fr.turtle.y]));
+      const [ax, ay, aw, ah] = ausschnitt(punkte);
+      buehne.innerHTML = `<svg class="cv-welt-svg" viewBox="${ax} ${ay} ${aw} ${ah}" preserveAspectRatio="xMidYMid meet">
+      <defs><pattern id="${gitterId}" width="25" height="25" patternUnits="userSpaceOnUse">
+        <path d="M25 0 H0 V25" fill="none" stroke="#e3e8d3" stroke-width="1"/></pattern></defs>
+      <rect x="${ax}" y="${ay}" width="${aw}" height="${ah}" fill="url(#${gitterId})"/>
+      <g class="cv-spur">${linien}</g>
+      ${jetzt.turtle.sichtbar === false ? '' : `<g transform="translate(${tt.x} ${-tt.y}) rotate(${-tt.h})" opacity="${jetzt.turtle.stift ? 1 : 0.55}">${G.turtleGruppe()}</g>`}
+    </svg>`;
+    }
+    zeichneTurtle(startFrames(), 0, 1, null);
+    if (buehne) new ResizeObserver(() => { if (gezeichnet) zeichneTurtle(...gezeichnet); }).observe(buehne);
+
     // ---------------------------------------------------------------- Status von Python (wie cv-aufgabe.js)
     const statusEl = $('.ov-python-status');
     const zeigeStatus = (art, text) => {
@@ -273,11 +808,12 @@ window.TafelBibliothek = (function () {
     zeigeStatus(...status);
 
     // ---------------------------------------------------------------- Groesse: Buch-Pixel -> Folie
+    // Platz = was Titel und Banner (texte) im Block uebrig lassen: .pyed fuellt ihn (flex: 1)
     function skaliere() {
-      const h = block.clientHeight - (block.querySelector('.sim-titel') || { offsetHeight: 0 }).offsetHeight;
-      const w = block.clientWidth;
+      const h = pyed.clientHeight;
+      const w = pyed.clientWidth;
       if (!h || !w) return;
-      massstab = Math.max(0.6, Math.min(h / (d.hoehe || 480), w / 640));
+      massstab = Math.max(0.6, Math.min(h / (d.hoehe || 480), w / (WELT === 'turtle' ? 1000 : 640)));
       pyed.style.setProperty('--pp', `${massstab}px`);
       pyed.style.setProperty('--pr', `${15 * massstab}px`);
       if (blockEditor && imBlockmodus()) { blockEditor.groesse(); blockSkala(); }
@@ -285,11 +821,12 @@ window.TafelBibliothek = (function () {
     function blockSkala() {
       if (blockEditor && blockEditor.ws) blockEditor.ws.setScale(0.8 * massstab);
     }
-    new ResizeObserver(skaliere).observe(block);
+    new ResizeObserver(skaliere).observe(pyed);
     skaliere();
 
     // ---------------------------------------------------------------- Ausfuehren und Abspielen
     let laeuft = false;
+    let spielt = 0;                     // laufende Abspiel-Vorgaenge (fuer den Test)
     let abspielNr = 0;
     let zeile = null;
 
@@ -316,16 +853,49 @@ window.TafelBibliothek = (function () {
     }
 
     const warte = ms => new Promise(r => setTimeout(r, ms));
-    async function abspielen(frames) {
-      const nr = ++abspielNr;
-      const gesamt = frames.reduce((s, f) => s + BASIS_MS * (f.dauer || 0), 0);
+    // Turtle: Bewegung eines Frames fliessend zeichnen (wie der Abspieler des Buchs mit "fortschritt")
+    function bewege(frames, i, ergebnis, ms, nr) {
+      if (ms <= 0 || i === 0) { zeichneTurtle(frames, i, 1, ergebnis); return Promise.resolve(); }
+      return new Promise(fertig => {
+        const t0 = performance.now();
+        const tick = jetzt => {
+          if (nr !== abspielNr) { fertig(); return; }
+          const f = Math.min(1, (jetzt - t0) / ms);
+          zeichneTurtle(frames, i, f, ergebnis);
+          if (f < 1) requestAnimationFrame(tick); else fertig();
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+
+    // Ausgabe wie im Buch (cv-aufgabe.js, Konsole): eingetippte Werte gelb markiert
+    function zeigeAusgabe(text, orte) {
+      const zeilen = text.split('\n');
+      if (!orte || !orte.length) { konsole.textContent = text; return; }
+      konsole.innerHTML = zeilen.map((z, i) => {
+        const ort = orte.find(o => o[0] === i && o[1] + o[2] <= z.length);
+        if (!ort) return esc(z);
+        const [, von, laenge] = ort;
+        return `${esc(z.slice(0, von))}<span class="cv-eingabe-wert" title="Eingabe über die Tastatur">${esc(z.slice(von, von + laenge))}</span>${esc(z.slice(von + laenge))}`;
+      }).join('\n');
+    }
+
+    async function abspielen(frames, ergebnis, ab = 0) {
+      spielt += 1;
+      try { return await abspielenNr(frames, ergebnis, ++abspielNr, ab); } finally { spielt -= 1; }
+    }
+    async function abspielenNr(frames, ergebnis, nr, ab) {
+      const gesamt = frames.slice(ab).reduce((s, f) => s + BASIS_MS * (f.dauer || 0), 0);
       const tempo = Math.max(1, gesamt / MAX_ABSPIELEN_MS);
-      for (const f of frames) {
+      const orte = (ergebnis && ergebnis.eingabe_orte) || [];
+      for (let i = ab; i < frames.length; i += 1) {
+        const f = frames[i];
         if (nr !== abspielNr) return false;
-        konsole.textContent = f.ausgabe || '(keine Ausgabe)';
+        if (f.ausgabe) zeigeAusgabe(f.ausgabe, orte); else konsole.textContent = '(keine Ausgabe)';
         laufZeile(f.zeile || null);
         const ms = (BASIS_MS * (f.dauer || 0)) / tempo;
-        if (ms > 0) await warte(ms);
+        if (WELT === 'turtle' && f.turtle) await bewege(frames, i, ergebnis, ms, nr);
+        else if (ms > 0) await warte(ms);
         $('.ov-shell-inhalt').scrollTop = 1e9;
       }
       if (nr !== abspielNr) return false;
@@ -333,7 +903,46 @@ window.TafelBibliothek = (function () {
       return true;
     }
 
-    async function ausfuehren() {
+    // ---------------------------------------------------------------- input(): Eingabezeile wie im Buch
+    let iv = null;                      // interaktiver Lauf: {eingaben, ab, seed}
+    const eingabeZeile = $('.cv-eingabezeile');
+    const eingabeFeld = $('.cv-eingabe');
+    const nutztInput = code => /\binput\s*\(/.test(code);
+    function zeigeEingabe(frage) {
+      eingabeZeile.style.display = frage === null ? 'none' : '';
+      if (frage === null) return;
+      $('.cv-eingabe-frage').textContent = frage.trim() ? frage.trim() : 'input()';
+      eingabeFeld.value = '';
+      eingabeFeld.focus({ preventScroll: true });
+      $('.ov-shell-inhalt').scrollTop = 1e9;
+    }
+    function eingabeAbschicken() {
+      if (!iv || laeuft) return;
+      if (iv.eingaben.length >= MAX_EINGABEN) {
+        zeigeEingabe(null);
+        iv = null;
+        zeigeCodefehler(null, `Zu viele Eingaben. Nach ${MAX_EINGABEN} Antworten ist Schluss – läuft eine Schleife endlos?`);
+        return;
+      }
+      iv.eingaben.push(eingabeFeld.value);
+      zeigeEingabe(null);
+      lauf();
+    }
+    eingabeFeld.addEventListener('keydown', e => {
+      e.stopPropagation();              // Ziffern, Pfeile, F, S, L gehoeren dem Feld, nicht der Folie
+      if (e.key === 'Enter') { e.preventDefault(); eingabeAbschicken(); }
+    });
+    $('.cv-eingabe-ok').addEventListener('click', eingabeAbschicken);
+
+    /** ▶ Ausfuehren: Programme mit input() laufen interaktiv (wie die Spielwiesen des Buchs). */
+    function ausfuehren() {
+      if (laeuft) return;
+      zeigeEingabe(null);
+      iv = nutztInput(editor.getCode()) ? { eingaben: [], ab: 0, seed: Math.floor(Math.random() * 1e9) } : null;
+      return lauf();
+    }
+
+    async function lauf() {
       if (laeuft) return;
       anhalten();
       const roh = editor.getCode();
@@ -345,8 +954,10 @@ window.TafelBibliothek = (function () {
       knopf.disabled = true;
       let erg;
       try {
-        erg = await (await python()).fuehreAus(code, [{}], {}, true);
+        const basis = WELT === 'turtle' ? { start: START } : {};
+        erg = await (await python()).fuehreAus(code, [iv ? { ...basis, eingaben: iv.eingaben, interaktiv: true, seed: iv.seed } : basis], {}, true);
       } catch (e) {
+        iv = null;
         konsole.textContent = 'Noch keine Ausgabe.';
         zeigeCodefehler(null, `Python konnte das Programm nicht ausführen. ${e.message}`);
         return;
@@ -355,13 +966,21 @@ window.TafelBibliothek = (function () {
         knopf.disabled = false;
       }
       if (erg.fehler) {                          // Syntaxfehler: nichts lief
+        iv = null;
         konsole.textContent = 'Noch keine Ausgabe.';
         zeigeCodefehler(erg.fehler.zeile, erg.fehler.text);
         return;
       }
       const test = erg.tests[0] || { frames: [], ausgabe: '' };
-      const fertig = await abspielen(test.frames.length ? test.frames : [{ ausgabe: test.ausgabe }]);
+      const frames = test.frames.length ? test.frames : [{ ausgabe: test.ausgabe }];
+      // Nach einer Antwort nur abspielen, was neu ist (die Engine hat das Programm von vorn wiederholt)
+      const ab = iv ? Math.min(iv.ab, frames.length - 1) : 0;
+      const wartet = iv && !test.fehler && test.wartet !== undefined && test.wartet !== null;
+      if (iv) iv.ab = frames.length - 1;
+      if (!wartet) iv = null;
+      const fertig = await abspielen(frames, test, ab);
       if (fertig && test.fehler) zeigeCodefehler(test.fehler.zeile, test.fehler.text);
+      if (fertig && wartet) zeigeEingabe(test.wartet);
     }
 
     knopf.addEventListener('click', ausfuehren);
@@ -370,11 +989,11 @@ window.TafelBibliothek = (function () {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); e.stopPropagation(); ausfuehren(); return; }
       if (e.target.isContentEditable) e.stopPropagation();
     });
-    editorElement.addEventListener('beforeinput', () => { anhalten(); zeigeCodefehler(null, ''); });
+    editorElement.addEventListener('beforeinput', () => { anhalten(); zeigeCodefehler(null, ''); zeigeEingabe(null); iv = null; });
 
     // ---------------------------------------------------------------- Text | Bloecke (wie cv-aufgabe.js)
     function blockOptionen() {
-      return { welt: 'konsole', stil: ED.stil, namen: {}, sprache: 'en', bilder: {}, alleBilder: [],
+      return { welt: WELT, stil: ED.stil, namen: {}, sprache: 'en', bilder: {}, alleBilder: [],
         palette: d.palette || { funktionen: ['print'], bausteine: ['for'] }, modul: d.modul || 10, media: MEDIA, hilfe: {},
         beiAenderung: () => blockSkala() };
     }
@@ -455,7 +1074,8 @@ window.TafelBibliothek = (function () {
     }
     // Fuer Tests und die Konsole: Zugriff auf die Folie
     block.pyed = { editor, textEditor, get blockEditor() { return blockEditor; }, ausfuehren, wechsleEditor,
-      get modus() { return ED.modus; }, get massstab() { return massstab; } };
+      get wartetAufEingabe() { return eingabeZeile.style.display !== 'none'; }, eingabe: text => { eingabeFeld.value = text; eingabeAbschicken(); },
+      get modus() { return ED.modus; }, get massstab() { return massstab; }, get spielt() { return spielt > 0 || laeuft; } };
   });
 }());
 

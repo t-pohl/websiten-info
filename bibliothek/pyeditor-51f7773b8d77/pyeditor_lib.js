@@ -302,9 +302,186 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
     return bereiche.filter(b => b.art === 'def' && !offenLassen.has(b.name)).map(b => b.schluessel);
   }
 
+  /** Enter wie in Thonny oder VS Code: Der Einzug der neuen Zeile richtet sich nach dem Text VOR dem Cursor, nicht
+   *  nach der ganzen Zeile (frueher: Cursor vor "for …:" + Enter rueckte die for-Zeile ein, weil die Zeile auf ":" endet).
+   *  Steht vor dem Cursor nur Einzug oder nichts, rutscht die Zeile unveraendert nach unten, darueber bleibt eine leere
+   *  Zeile ohne Leerzeichen, der Cursor bleibt an seiner Stelle in der Zeile.
+   *  Liefert {start, end, text, caret}: code[start, end) durch text ersetzen, danach steht der Cursor auf caret. */
+  function zeilenumbruch(code, start, end = start) {
+    const anfang = start <= 0 ? 0 : code.lastIndexOf('\n', start - 1) + 1;
+    const vorher = code.slice(anfang, start);
+    if (start === end && !vorher.trim()) return { start: anfang, end: anfang, text: '\n', caret: start + 1 };
+    const einzug = vorher.match(/^ */)[0] + (vorher.trimEnd().endsWith(':') ? '    ' : '');
+    return { start, end, text: '\n' + einzug, caret: start + 1 + einzug.length };
+  }
+
+  /** Hervorhebung: der Block der Cursorzeile (Zeilen ab 0) als {start, ende}. Ist die Zeile selbst ein Kopf ("…:"),
+   *  ihr eigener Block; sonst die naechste Kopfzeile darueber mit KLEINEREM Einzug samt Rumpf. Leere Zeilen zaehlen mit
+   *  ihren Leerzeichen: "" gehoert zu keinem Block, "    " zum umgebenden - wer den Einzug wegloescht, verlaesst den Block.
+   *  Am Ende eines Blocks gehoeren leere Zeilen nur dazu, wenn sie tiefer eingerueckt sind als der Kopf, in der Mitte immer.
+   *  Ohne Block: nur die Zeile selbst. (Frueher: Kopf mit gleichem Einzug zaehlte, leere Zeilen am Ende immer - die leere
+   *  Zeile ganz vorne unter einer Schleife und "left(120)" nach einer inneren Schleife landeten im falschen Block.) */
+  function aktiverBlock(zeilen, aktuell) {
+    const einzug = z => z.match(/^ */)[0].length;
+    const istKopf = z => !!z.trim() && z.trimEnd().endsWith(':');
+    const zeile = zeilen[aktuell] || '';
+    let kopf = istKopf(zeile) ? aktuell : -1;
+    for (let i = aktuell - 1; kopf < 0 && i >= 0; i -= 1) {
+      if (!zeilen[i].trim()) continue;
+      if (einzug(zeilen[i]) < einzug(zeile)) {
+        if (istKopf(zeilen[i])) kopf = i;
+        break;
+      }
+    }
+    if (kopf < 0) return { start: aktuell, ende: aktuell };
+    const kopfEinzug = einzug(zeilen[kopf]);
+    let ende = kopf;
+    for (let i = kopf + 1; i < zeilen.length; i += 1) {
+      if (einzug(zeilen[i]) > kopfEinzug) ende = i;
+      else if (zeilen[i].trim()) break;
+    }
+    return { start: kopf, ende };
+  }
+
+  /** Pfeil hoch (richtung -1) oder runter (+1) von `position` aus: Ziel im Code. Spalte = `spalte` (die beim ersten
+   *  Pfeil gemerkte) oder die jetzige, hoechstens bis zum Zeilenende. Zeilen mit sichtbar(nr) === false (eingeklappt)
+   *  werden uebersprungen; ueber die erste Zeile hinaus geht es an den Anfang, unter die letzte ans Ende (wie im Browser).
+   *  Der Editor macht Pfeil hoch/runter damit immer selbst: Chromium sprang aus leeren Zeilen und vom Zeilenanfang
+   *  in Zeile 1 oder blieb stehen. */
+  function senkrecht(code, position, richtung, spalte = null, sichtbar = () => true) {
+    const zeilen = code.split('\n');
+    const nr = code.slice(0, position).split('\n').length - 1;
+    const ziel = spalte === null ? position - (position <= 0 ? 0 : code.lastIndexOf('\n', position - 1) + 1) : spalte;
+    let n = nr + richtung;
+    while (n >= 0 && n < zeilen.length && !sichtbar(n)) n += richtung;
+    if (n < 0) return 0;
+    if (n >= zeilen.length) return code.length;
+    const anfang = zeilen.slice(0, n).reduce((summe, z) => summe + z.length + 1, 0);
+    return anfang + Math.min(ziel, zeilen[n].length);
+  }
+
+  /** Pfeil links (richtung -1) oder rechts (+1) von `position` aus: Ziel im Code, ein Zeichen weiter (ein Paar aus
+   *  zwei UTF-16-Einheiten wie ein Emoji zaehlt als eines). Am Zeilenende geht es an den Anfang der naechsten Zeile, am
+   *  Zeilenanfang ans Ende der vorigen; eingeklappte Zeilen (sichtbar(nr) === false) werden uebersprungen, am Rand des
+   *  Codes bleibt der Cursor stehen. Der Editor macht Pfeil links/rechts damit immer selbst: Firefox blieb in den
+   *  Einzugslinien stehen und sprang am Zeilenende nicht weiter, Chromium blieb in leeren Zeilen haengen. */
+  function waagerecht(code, position, richtung, sichtbar = () => true) {
+    const zeileVon = p => code.slice(0, p).split('\n').length - 1;
+    let ziel = position + richtung;
+    if (ziel < 0 || ziel > code.length) return position;
+    const imPaar = p => p > 0 && p < code.length && /[\uD800-\uDBFF]/.test(code[p - 1]) && /[\uDC00-\uDFFF]/.test(code[p]);
+    if (imPaar(ziel)) ziel += richtung;
+    const zeilen = code.split('\n');
+    let n = zeileVon(ziel);
+    if (n === zeileVon(position) || sichtbar(n)) return ziel;
+    while (n >= 0 && n < zeilen.length && !sichtbar(n)) n += richtung;
+    if (n < 0 || n >= zeilen.length) return position;
+    const anfang = zeilen.slice(0, n).reduce((summe, z) => summe + z.length + 1, 0);
+    return richtung > 0 ? anfang : anfang + zeilen[n].length;
+  }
+
+  /** Die ganzen Zeilen, die eine Auswahl von start bis end beruehrt: { von, bis } (von = Anfang der ersten Zeile,
+   *  bis = Ende der letzten, ohne den Umbruch). Endet die Auswahl am Anfang einer Zeile (Spalte 0, etwa nach
+   *  Umschalt+Pfeil runter), gehoert diese Zeile nicht dazu - sonst rueckte Tab sie mit ein. Ebenso eine Zeile, von
+   *  der nur der Umbruch am Ende markiert ist (Auswahl beginnt am Zeilenende und reicht weiter, etwa nach oben
+   *  markiert ueber den Anfang der Zeile darunter hinaus): Man sieht dort nichts markiert (Fehler vom 12.12.2026). */
+  function zeilenBereich(code, start, end) {
+    const anfang = end > start + 1 && code[start] === '\n' ? start + 1 : start;
+    const von = anfang <= 0 ? 0 : code.lastIndexOf('\n', anfang - 1) + 1;
+    const letzte = end > start && end > von && code[end - 1] === '\n' ? end - 1 : end;
+    let bis = code.indexOf('\n', letzte);
+    if (bis === -1) bis = code.length;
+    return { von, bis };
+  }
+
+  /** Text zum Einfuegen an start..end anpassen (Strg+V, Ziehen): Ein mehrzeiliger Block behaelt die Einrueckung
+   *  seiner Zeilen untereinander und wird als Ganzes an die Einfuegestelle gerueckt - wie in Thonny oder VS Code.
+   *  Vorher blieb nur die erste Zeile an der Cursorspalte, die uebrigen behielten ihren alten Einzug, und der Rumpf
+   *  einer kopierten Schleife stand nicht mehr unter ihrem Kopf (Fehler vom 12.12.2026).
+   *  - Ziel: steht vor dem Cursor nur Leerraum, die Cursorspalte; sonst der Einzug der Cursorzeile. Ganz vorne
+   *    (Spalte 0) bleibt der Block, wie er ist: ganze kopierte Zeilen behalten dort ihren Einzug.
+   *  - Grundeinzug des Blocks: der kleinste Einzug seiner Zeilen. Hat die erste Zeile keinen Einzug, aber die
+   *    folgenden, ist sie meist erst ab dem Text kopiert: Sie zaehlt dann wie die folgenden, endet sie auf ":"
+   *    eine Stufe weniger.
+   *  - Endet der Block mit einem Umbruch (ganze Zeilen kopiert, etwa mit Umschalt+Pfeil runter - der Umbruch ist
+   *    nicht zu sehen): Steht hinter der Einfuegestelle in der Zeile nichts mehr, faellt er weg - sonst entstand eine
+   *    ungewollte leere Zeile (Fehler vom 12.12.2026). Steht dort noch Code, rueckt der in eine eigene Zeile auf dem
+   *    Ziel-Einzug.
+   *  Tabs im Einzug zaehlen als vier Leerzeichen, Windows-Umbrueche werden zu "\n". Liefert den Text. */
+  function einfuegen(code, start, end, text) {
+    const zeilenEnde = code.indexOf('\n', end);
+    const dahinter = code.slice(end, zeilenEnde === -1 ? code.length : zeilenEnde);
+    let roh = String(text).replace(/\r\n?/g, '\n');
+    if (roh.endsWith('\n') && dahinter.trim() === '') roh = roh.slice(0, -1);
+    const zeilen = roh.split('\n')
+      .map(z => z.replace(/^[ \t]+/, w => w.replace(/\t/g, '    ')));
+    if (zeilen.length === 1) return zeilen[0];
+    const breite = z => z.match(/^ */)[0].length;
+    const leer = z => z.trim() === '';
+    const zeilenStart = start <= 0 ? 0 : code.lastIndexOf('\n', start - 1) + 1;
+    const davor = code.slice(zeilenStart, start);
+    if (davor === '') return zeilen.join('\n');
+    const ziel = davor.trim() === '' ? davor.length : breite(davor);
+    const rest = zeilen.slice(1).filter(z => !leer(z)).map(breite);
+    const restMin = rest.length ? Math.min(...rest) : null;
+    let ersteBreite = breite(zeilen[0]);
+    if (ersteBreite === 0 && !leer(zeilen[0]) && restMin !== null) {
+      ersteBreite = zeilen[0].trimEnd().endsWith(':') ? Math.max(0, restMin - 4) : restMin;
+    }
+    const kandidaten = (leer(zeilen[0]) ? [] : [ersteBreite]).concat(rest);
+    const basis = kandidaten.length ? Math.min(...kandidaten) : 0;
+    const raus = zeilen.map((z, i) => {
+      if (i === 0) return leer(z) ? '' : ' '.repeat(Math.max(0, ersteBreite - basis)) + z.trimStart();
+      if (i === zeilen.length - 1 && z === '') return ' '.repeat(ziel);
+      if (leer(z)) return '';
+      return ' '.repeat(ziel + breite(z) - basis) + z.trimStart();
+    });
+    return raus.join('\n');   // die erste Zeile steht hinter dem, was schon vor dem Cursor ist
+  }
+
+  /** Strg+Pfeil (Mac: Wahl+Pfeil) nach rechts (richtung +1) oder links (-1): Ziel im Code - genau wie Chrome im
+   *  Editor (dort nachgemessen); Firefox blieb in den Einzugslinien stehen (Fehler vom 12.12.2026).
+   *  Rechts: am Zeilenende an den Anfang der naechsten Zeile. Sonst Leerraum der Zeile ueberspringen; steht der Cursor
+   *  dann am Zeilenende, bleibt er dort, sonst hinter die naechste Folge gleicher Art - ein Wort (Buchstaben, Ziffern,
+   *  _) oder Satzzeichen wie "(" oder "):". In "    forward(30)" von vorne: hinter forward, (, 30, ).
+   *  Links: Leerraum der Zeile ueberspringen; steht der Cursor dann am Zeilenanfang, ans Ende der Zeile davor, sonst
+   *  vor die Folge gleicher Art. Landet er in einer eingeklappten Zeile (sichtbar(nr) === false), geht es weiter. */
+  function wortSprung(code, position, richtung, sichtbar = () => true) {
+    const zeileVon = p => code.slice(0, p).split('\n').length - 1;
+    let p = schritt(position);
+    while (p !== position && !sichtbar(zeileVon(p))) {
+      const weiter = schritt(p);
+      if (weiter === p) break;
+      p = weiter;
+    }
+    return p;
+
+    function schritt(von) {
+      const art = z => (/[ \t]/.test(z) ? 0 : /[\p{L}\p{N}_]/u.test(z) ? 1 : 2);
+      let q = von;
+      if (richtung > 0) {
+        if (q >= code.length) return q;
+        if (code[q] === '\n') return q + 1;
+        while (q < code.length && art(code[q]) === 0) q += 1;
+        if (q >= code.length || code[q] === '\n') return q;
+        const a = art(code[q]);
+        while (q < code.length && code[q] !== '\n' && art(code[q]) === a) q += 1;
+        return q;
+      }
+      if (q <= 0) return 0;
+      while (q > 0 && code[q - 1] !== '\n' && art(code[q - 1]) === 0) q -= 1;
+      if (q === 0) return 0;
+      if (code[q - 1] === '\n') return q - 1;
+      const a = art(code[q - 1]);
+      while (q > 0 && code[q - 1] !== '\n' && art(code[q - 1]) === a) q -= 1;
+      return q;
+    }
+  }
+
   return {
     AUF, ZU, zeileZerlegen, offeneKommentare, klammerPaar, platzhalter, platzhalterBei, naechsterInZeile, offenePlatzhalter, meldungOffen,
-    fuelleOptionale, laufvariable, Verlauf, einfacheZeichen, faltbereiche, verborgeneZeilen, alleMethoden,
+    fuelleOptionale, laufvariable, Verlauf, einfacheZeichen, faltbereiche, verborgeneZeilen, alleMethoden, zeilenumbruch, aktiverBlock,
+    senkrecht, waagerecht, zeilenBereich, einfuegen, wortSprung,
   };
 }));
 
@@ -321,6 +498,8 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
   // Platzhalter und Verlauf: python-editor-core.js muss vorher geladen sein.
   const Kern = window.PythonEditorCore;
   const EINGABEN = new WeakSet();   // alle eingerichteten Editoren (Klammern beim Verschieben des Cursors)
+  // Mac und iPad (melden sich als "MacIntel"): Wahl+Pfeil springt wortweise, ⌘ statt Strg in den Hinweisen
+  const MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
 
   function escapeHtml(value) {
     return value.replace(/[&<>]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[char]));
@@ -408,10 +587,18 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
     const beforeEnd = range.cloneRange();
     beforeEnd.selectNodeContents(input);
     beforeEnd.setEnd(range.endContainer, range.endOffset);
-    return { start: beforeStart.toString().length, end: beforeEnd.toString().length };
+    const start = beforeStart.toString().length;
+    const end = beforeEnd.toString().length;
+    // Nach oben/links markiert (Fokus vor dem Anker)? Das Neuzeichnen muss die Richtung erhalten, sonst vertauscht es
+    // Anker und Fokus: Umschalt+Pfeil und Ziehen nach oben kamen nur eine Zeile weit (Fehler vom 12.12.2026).
+    const rueckwaerts = start !== end && input.contains(selection.anchorNode) && input.contains(selection.focusNode)
+      && codeStelle(input, selection.focusNode, selection.focusOffset) < codeStelle(input, selection.anchorNode, selection.anchorOffset);
+    return { start, end, rueckwaerts };
   }
 
-  function setSelectionRange(input, start, end = start) {
+  /** Auswahl von start bis end setzen; mit rueckwaerts steht der Anker am Ende und der Fokus am Anfang (wie nach dem
+   *  Markieren nach oben), damit Umschalt+Pfeil danach das richtige Ende bewegt. */
+  function setSelectionRange(input, start, end = start, rueckwaerts = false) {
     const walker = document.createTreeWalker(input, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
     let node = walker.nextNode();
@@ -440,8 +627,119 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
     const emptyEnd = emptyLineAt(input, end);
     if (emptyEnd) range.setEnd(emptyEnd, 0);
     const selection = window.getSelection();
+    if (rueckwaerts && start !== end) {
+      selection.setBaseAndExtent(range.endContainer, range.endOffset, range.startContainer, range.startOffset);
+      return;
+    }
     selection.removeAllRanges();
     selection.addRange(range);
+  }
+
+  /** Stelle im Code zu einem Punkt im DOM (Knoten + Versatz), wie selectionRange fuer ein Ende der Auswahl. */
+  function codeStelle(input, knoten, versatz) {
+    const bis = document.createRange();
+    bis.selectNodeContents(input);
+    bis.setEnd(knoten, versatz);
+    return bis.toString().length;
+  }
+
+  /** Punkt im DOM zu einer Stelle im Code (Gegenstueck zu codeStelle; leere Zeile: ihr Zeilen-Element). */
+  function domStelle(input, position) {
+    const leer = emptyLineAt(input, position);
+    if (leer) return { knoten: leer, versatz: 0 };
+    const walker = document.createTreeWalker(input, NodeFilter.SHOW_TEXT);
+    let bisher = 0;
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (position <= bisher + node.nodeValue.length) return { knoten: node, versatz: position - bisher };
+      bisher += node.nodeValue.length;
+    }
+    return { knoten: input, versatz: input.childNodes.length };
+  }
+
+  /** Zielzeile eines Pfeils ins Bild holen, nur senkrecht. scrollIntoView verschob sonst auch seitlich - sogar den
+   *  Rahmen des Editors (.python-code-shell, overflow: hidden), und die Zeilennummern verschwanden. */
+  function zeileInsBild(zeile) {
+    const seitlich = [];
+    for (let e = zeile.parentElement; e; e = e.parentElement) seitlich.push([e, e.scrollLeft]);
+    const fenster = window.scrollX;
+    zeile.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    seitlich.forEach(([e, links]) => { if (e.scrollLeft !== links) e.scrollLeft = links; });
+    if (window.scrollX !== fenster) window.scrollTo(fenster, window.scrollY);
+  }
+
+  /** Pfeil hoch/runter immer selbst ausfuehren, nie dem Browser ueberlassen: Chromium findet aus leeren Zeilen (nur
+   *  ::before, kein Text) und vom Zeilenanfang (Cursor im Umbruch zwischen zwei Zeilen) keinen Weg - Pfeil hoch sprang
+   *  in Zeile 1, Pfeil runter blieb stehen. Firefox uebersprang eine leere Zeile. Die Spalte vom ersten Pfeil einer
+   *  Folge bleibt gemerkt (input.pfeilSpalte), damit man nach einer kurzen oder leeren Zeile wieder in derselben Spalte
+   *  landet - aber nur, solange der Cursor noch dort steht, wo der letzte Pfeil ihn hingesetzt hat, und der Code gleich
+   *  ist (sonst hat ihn etwas anderes bewegt: Klick, Tippen, Suche, setCode). Liefert false nur, wenn der Cursor nicht
+   *  im Editor steht. */
+  function pfeilSenkrecht(input, richtung, erweitern) {
+    const auswahl = window.getSelection();
+    if (!auswahl || !auswahl.rangeCount || !input.contains(auswahl.focusNode)) return false;
+    const code = codeOf(input);
+    const fokus = codeStelle(input, auswahl.focusNode, auswahl.focusOffset);
+    const gemerkt = input.pfeilSpalte;
+    const spalte = gemerkt && gemerkt.stelle === fokus && gemerkt.code === code ? gemerkt.spalte : fokus - zeilenAnfang(code, fokus);
+    const zeilen = input.querySelectorAll('.python-line');
+    const ziel = Kern.senkrecht(code, fokus, richtung, spalte, n => !zeilen[n] || zeilen[n].getClientRects().length > 0);
+    input.pfeilSpalte = { spalte, stelle: ziel, code };
+    if (erweitern) {
+      const basis = codeStelle(input, auswahl.anchorNode, auswahl.anchorOffset);
+      const a = domStelle(input, basis);
+      const z = domStelle(input, ziel);
+      auswahl.setBaseAndExtent(a.knoten, a.versatz, z.knoten, z.versatz);
+    } else {
+      setSelectionRange(input, ziel);
+    }
+    const zeile = zeilen[code.slice(0, ziel).split('\n').length - 1];
+    if (zeile) zeileInsBild(zeile);   // wie der Browser: die Zielzeile bleibt im Bild
+    return true;
+  }
+
+  /** Pfeil links/rechts immer selbst ausfuehren (Ziel aus Kern.waagerecht): Firefox kam nicht durch die Einzugslinien
+   *  (inline-block) und sprang am Zeilenende nicht in die naechste Zeile, Chromium blieb in leeren Zeilen haengen.
+   *  Ohne Umschalt faellt eine Auswahl wie im Browser auf ihren Anfang (links) bzw. ihr Ende (rechts) zusammen.
+   *  Mit wort (Strg+Pfeil, Mac: Wahl+Pfeil) springt er wortweise (Kern.wortSprung) - auch das blieb in Firefox im
+   *  Einzug haengen. Liefert false nur, wenn der Cursor nicht im Editor steht. */
+  function pfeilWaagerecht(input, richtung, erweitern, wort = false) {
+    const auswahl = window.getSelection();
+    if (!auswahl || !auswahl.rangeCount || !input.contains(auswahl.focusNode)) return false;
+    const code = codeOf(input);
+    const fokus = codeStelle(input, auswahl.focusNode, auswahl.focusOffset);
+    const basis = codeStelle(input, auswahl.anchorNode, auswahl.anchorOffset);
+    const zeilen = input.querySelectorAll('.python-line');
+    let ziel;
+    const sichtbar = n => !zeilen[n] || zeilen[n].getClientRects().length > 0;
+    if (wort) ziel = Kern.wortSprung(code, fokus, richtung, sichtbar);
+    else if (!erweitern && basis !== fokus) ziel = richtung < 0 ? Math.min(basis, fokus) : Math.max(basis, fokus);
+    else ziel = Kern.waagerecht(code, fokus, richtung, sichtbar);
+    if (erweitern) {
+      const a = domStelle(input, basis);
+      const z = domStelle(input, ziel);
+      auswahl.setBaseAndExtent(a.knoten, a.versatz, z.knoten, z.versatz);
+    } else {
+      setSelectionRange(input, ziel);
+    }
+    const zeile = zeilen[code.slice(0, ziel).split('\n').length - 1];
+    if (zeile) zeileInsBild(zeile);
+    cursorWaagerechtImBild(input);
+    return true;
+  }
+
+  /** Lange Zeilen scrollen seitlich (white-space: pre): den Cursor wie der Browser sichtbar halten. */
+  function cursorWaagerechtImBild(input) {
+    const auswahl = window.getSelection();
+    if (!auswahl.rangeCount) return;
+    const bereich = auswahl.getRangeAt(0).cloneRange();
+    bereich.setStart(auswahl.focusNode, auswahl.focusOffset);
+    bereich.collapse(true);
+    const punkt = bereich.getClientRects()[0];
+    if (!punkt) return;
+    const rahmen = input.getBoundingClientRect();
+    const rand = 24;
+    if (punkt.left < rahmen.left + rand) input.scrollLeft -= rahmen.left + rand - punkt.left;
+    else if (punkt.right > rahmen.left + input.clientWidth - rand) input.scrollLeft += punkt.right - (rahmen.left + input.clientWidth - rand);
   }
 
   /** Wo die Zeile beginnt, in der `position` liegt. Achtung: lastIndexOf(umbruch, -1) findet einen
@@ -462,31 +760,10 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
     return line && !line.textContent ? line : null;
   }
 
-  function indentOf(line) {
-    const match = line.match(/^ */);
-    return match ? match[0].length : 0;
-  }
-
+  /** Block der Cursorzeile fuer die Hervorhebung - Logik im Kern (aktiverBlock), dort getestet. */
   function blockRange(lines, current) {
-    const currentIndent = indentOf(lines[current] || '');
-    let header = current;
-    for (let index = current; index >= 0; index -= 1) {
-      const line = lines[index];
-      if (!line.trim()) continue;
-      const indent = indentOf(line);
-      if (line.trimEnd().endsWith(':') && indent <= currentIndent) {
-        header = index;
-        break;
-      }
-    }
-    const headerIndent = indentOf(lines[header] || '');
-    let end = header;
-    for (let index = header + 1; index < lines.length; index += 1) {
-      const line = lines[index];
-      if (line.trim() && indentOf(line) <= headerIndent) break;
-      end = index;
-    }
-    return { start: header, end };
+    const block = Kern.aktiverBlock(lines, current);
+    return { start: block.start, end: block.ende };
   }
 
   /** Startposition der leeren Zeile unter dem Mausklick - null, wenn dort keine leere Zeile ist
@@ -620,7 +897,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
     if (leiste) leiste.hidden = !bereiche.some(b => b.art === 'def');
     const boundedStart = Math.min(selected.start, code.length);
     const boundedEnd = Math.min(selected.end, code.length);
-    setSelectionRange(input, boundedStart, boundedEnd);
+    setSelectionRange(input, boundedStart, boundedEnd, Boolean(selected.rueckwaerts));
     // Letzte Cursorposition merken: Einfuegen per Palette passiert, waehrend der Editor keinen Fokus hat.
     input.dataset.caret = String(boundedStart);
     input.dataset.caretEnde = String(boundedEnd);
@@ -799,18 +1076,21 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
     return caret;
   }
 
-  /** Zeilenbereich einer Auswahl: von Zeilenanfang bis Zeilenende. */
+  /** Einfuegen (Strg+V, iPad): mehrzeilige Bloecke an die Einrueckung der Einfuegestelle anpassen (Kern.einfuegen). */
+  function einfuegenAngepasst(input, text) {
+    const { start, end } = selectionRange(input);
+    return replaceSelection(input, Kern.einfuegen(codeOf(input), start, end, Kern.einfacheZeichen(text)));
+  }
+
+  /** Ganze Zeilen der Auswahl - im Kern (zeilenBereich), dort getestet. */
   function zeilenBereich(code, start, end) {
-    const von = zeilenAnfang(code, start);
-    let bis = code.indexOf('\n', end);
-    if (bis === -1) bis = code.length;
-    return { von, bis };
+    return Kern.zeilenBereich(code, start, end);
   }
 
   /** Alle Zeilen der Auswahl um eine Stufe einruecken (wie in Thonny oder VS Code).
    *  Ohne Auswahl bleibt es beim Einfuegen von vier Leerzeichen. */
   function indentSelection(input) {
-    const { start, end } = selectionRange(input);
+    const { start, end, rueckwaerts } = selectionRange(input);
     const code = codeOf(input);
     if (start === end || !code.slice(start, end).includes('\n')) {
       const caret = replaceCode(input, start, end, '    ');
@@ -820,21 +1100,21 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
     const { von, bis } = zeilenBereich(code, start, end);
     const neu = code.slice(von, bis).replace(/^/gm, '    ');
     input.dataset.code = code.slice(0, von) + neu + code.slice(bis);
-    setSelectionRange(input, von, von + neu.length);
-    return { start: von, end: von + neu.length };
+    setSelectionRange(input, von, von + neu.length, rueckwaerts);
+    return { start: von, end: von + neu.length, rueckwaerts };
   }
 
   /** Gegenstueck: eine Stufe zurueck. Zeilen ohne Einrueckung bleiben stehen. */
   function unindentSelection(input) {
-    const { start, end } = selectionRange(input);
+    const { start, end, rueckwaerts } = selectionRange(input);
     const code = codeOf(input);
     const { von, bis } = zeilenBereich(code, start, end);
     const neu = code.slice(von, bis).replace(/^ {1,4}/gm, '');
     input.dataset.code = code.slice(0, von) + neu + code.slice(bis);
     const mehrzeilig = code.slice(start, end).includes('\n');
     if (mehrzeilig) {
-      setSelectionRange(input, von, von + neu.length);
-      return { start: von, end: von + neu.length };
+      setSelectionRange(input, von, von + neu.length, rueckwaerts);
+      return { start: von, end: von + neu.length, rueckwaerts };
     }
     // Einzelne Zeile: Cursor dort lassen, wo er war - um das Entfernte verschoben.
     const weniger = (bis - von) - neu.length;
@@ -1065,7 +1345,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
       } else if (event.inputType === 'insertFromPaste') {
         event.preventDefault();
         const pasted = event.dataTransfer ? event.dataTransfer.getData('text/plain') : '';
-        const caret = replaceSelection(input, Kern.einfacheZeichen(pasted));
+        const caret = einfuegenAngepasst(input, pasted);
         render(editor, { start: caret, end: caret });
       } else if (event.inputType === 'deleteContentBackward') {
         event.preventDefault();
@@ -1077,12 +1357,10 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
         render(editor, { start: caret, end: caret });
       } else if (event.inputType === 'insertParagraph' || event.inputType === 'insertLineBreak') {
         event.preventDefault();
-        const { start } = selectionRange(input);
-        const { line, lines } = lineInfo(codeOf(input), start);
-        const previous = lines[line] || '';
-        const indent = previous.match(/^ */)[0] + (previous.trimEnd().endsWith(':') ? '    ' : '');
-        const caret = replaceSelection(input, '\n' + indent);
-        render(editor, { start: caret, end: caret });
+        const { start, end } = selectionRange(input);
+        const umbruch = Kern.zeilenumbruch(codeOf(input), start, end);
+        replaceCode(input, umbruch.start, umbruch.end, umbruch.text);
+        render(editor, { start: umbruch.caret, end: umbruch.caret });
       }
     });
     input.addEventListener('click', event => {
@@ -1130,7 +1408,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
     input.addEventListener('blur', () => markiereKlammern(input));
     input.addEventListener('paste', event => {
       event.preventDefault();
-      const caret = replaceSelection(input, Kern.einfacheZeichen(event.clipboardData.getData('text/plain')));
+      const caret = einfuegenAngepasst(input, event.clipboardData.getData('text/plain'));
       render(editor, { start: caret, end: caret });
     });
     // Kopieren und Ausschneiden aus dem Code selbst, nicht aus dem eingefaerbten HTML.
@@ -1168,6 +1446,17 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
         sucheOeffnen(editor);
         return;
       }
+      if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && !strg && !event.altKey) {
+        if (pfeilSenkrecht(input, event.key === 'ArrowUp' ? -1 : 1, event.shiftKey)) event.preventDefault();
+        return;
+      }
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        // Wortweise: Strg+Pfeil, auf Mac/iPad Wahl+Pfeil (⌘+Pfeil = Zeilenanfang/-ende macht weiter der Browser)
+        const wort = MAC ? event.altKey && !event.metaKey && !event.ctrlKey : event.ctrlKey && !event.altKey && !event.metaKey;
+        if ((wort || (!strg && !event.altKey))
+            && pfeilWaagerecht(input, event.key === 'ArrowLeft' ? -1 : 1, event.shiftKey, wort)) event.preventDefault();
+        return;
+      }
       if (event.key === 'Tab') {
         event.preventDefault();
         // Tab springt zur naechsten Luecke in dieser Zeile; gibt es keine, rueckt er ein.
@@ -1182,13 +1471,11 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
         else bereich = event.shiftKey ? unindentSelection(input) : indentSelection(input);
         render(editor, bereich);
       } else if (event.key === 'Enter' && !strg) {  // Strg/⌘+Enter fuehrt aus, das faengt die Seite ab
-        const { start } = selectionRange(input);
-        const { line, lines } = lineInfo(codeOf(input), start);
-        const previous = lines[line] || '';
-        const indent = previous.match(/^ */)[0] + (previous.trimEnd().endsWith(':') ? '    ' : '');
+        const { start, end } = selectionRange(input);
         event.preventDefault();
-        const caret = replaceSelection(input, '\n' + indent);
-        render(editor, { start: caret, end: caret });
+        const umbruch = Kern.zeilenumbruch(codeOf(input), start, end);
+        replaceCode(input, umbruch.start, umbruch.end, umbruch.text);
+        render(editor, { start: umbruch.caret, end: umbruch.caret });
       }
     });
     const runButton = editor.querySelector('[data-python-run]');
@@ -1280,7 +1567,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
 
   // Auf iPad und Mac heisst die Taste ⌘ (Strg geht dort auch, ist aber ungewohnt).
   // iPads melden sich als "MacIntel".
-  if (/Mac|iPhone|iPad/.test(navigator.platform || '')) {
+  if (MAC) {
     document.querySelectorAll('.ov-tastenhinweis').forEach(e => { e.textContent = e.textContent.replace('Strg', '⌘'); });
   }
 
@@ -1365,6 +1652,1202 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
 
   window.CvPython = { PythonLauf };
 }());
+
+;
+/* ===== Buch: codeventure/static/js/cv-turtle-core.js ===== */
+/* ProgVenture – Turtle ohne DOM (im Browser und in Node testbar).
+ *
+ * - Mini-Interpreter fuer Mockup und Vorschau beim Ordnen: versteht einen kleinen Ausschnitt
+ *   von Python (Turtle-Befehle samt Farbe, Breite, dot, circle und Fuellen, print(…),
+ *   Rechnungen ohne Variablen und for … in range(…)). Echte Programme laufen in der Engine.
+ * - Vergleich mit dem Zielbild (Hausdorff-Abstand, wahlweise mit Farben und verschiebbar).
+ * - Zeichnung als SVG: Flaechen, Strecken, Punkte.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.CvTurtleCore = api;
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const BEFEHLE = {
+    forward: 'vor', fd: 'vor', back: 'zurueck', bk: 'zurueck', backward: 'zurueck',
+    left: 'links', lt: 'links', right: 'rechts', rt: 'rechts',
+    penup: 'hoch', pu: 'hoch', up: 'hoch', pendown: 'runter', pd: 'runter', down: 'runter',
+    pencolor: 'stiftfarbe', color: 'farbe', fillcolor: 'fuellfarbe', pensize: 'breite', width: 'breite',
+    dot: 'punkt', circle: 'kreis', begin_fill: 'fuellanfang', end_fill: 'fuellende',
+    hideturtle: 'verstecken', ht: 'verstecken', showturtle: 'zeigen', st: 'zeigen', speed: 'nichts',
+  };
+  const MIT_ZAHL = new Set(['vor', 'zurueck', 'links', 'rechts', 'breite', 'kreis']);
+  const MIT_TEXT = new Set(['stiftfarbe', 'farbe', 'fuellfarbe']);
+  const MAX_FRAMES = 800;
+
+  /** Kommentar abschneiden, aber nicht innerhalb von Text in Anfuehrungszeichen. */
+  function ohneKommentar(zeile) {
+    let quote = null;
+    for (let i = 0; i < zeile.length; i++) {
+      const c = zeile[i];
+      if (quote) { if (c === '\\') i++; else if (c === quote) quote = null; } else if (c === '"' || c === "'") quote = c;
+      else if (c === '#') return zeile.slice(0, i);
+    }
+    return zeile;
+  }
+
+  /** Verstaendliche Meldung fuer typische Anfaengerfehler, wie spaeter in der Engine. */
+  function erklaereFehler(text) {
+    const name = (text.match(/^([A-Za-z_]\w*)/) || [])[1];
+    const bekannt = n => !!BEFEHLE[n] || n === 'print' || n === 'for';
+    if (name && !bekannt(name) && bekannt(name.toLowerCase())) {
+      return `Python unterscheidet Groß- und Kleinschreibung: Schreibe ${name.toLowerCase()} statt ${name}.`;
+    }
+    if (name && bekannt(name) && name !== 'for' && !text.slice(name.length).trimStart().startsWith('(')) {
+      const beispiel = name === 'print' ? '"Hallo"' : MIT_ZAHL.has(BEFEHLE[name]) ? '50' : '';
+      return `Nach ${name} fehlen die runden Klammern, z. B. ${name}(${beispiel}).`;
+    }
+    const auf = (text.match(/\(/g) || []).length;
+    const zu = (text.match(/\)/g) || []).length;
+    if (auf > zu) return 'Hier fehlt eine schließende Klammer ).';
+    if (zu > auf) return 'Hier ist eine Klammer ) zu viel.';
+    if (name && !bekannt(name)) return `Den Befehl ${name} kennt die Turtle nicht.`;
+    return 'Das versteht das Mockup nicht. Erlaubt sind die Turtle-Befehle, print(…), Rechnungen und for … in range(…):';
+  }
+
+  // ---------------------------------------------------------------- Werte: Zahlen, Text, Rechnungen
+  const zahl = (v, float) => ({ art: 'zahl', v, float: !!float });
+  const text = v => ({ art: 'text', v });
+
+  /** Wie Python den Wert ausgibt: 72.0 statt 72 bei Kommazahlen. */
+  function pyText(wert) {
+    if (wert.art === 'text') return wert.v;
+    if (wert.float && Number.isInteger(wert.v) && Math.abs(wert.v) < 1e16) return wert.v.toFixed(1);
+    return String(wert.v);
+  }
+
+  function tokens(ausdruck, zeile) {
+    const liste = [];
+    let i = 0;
+    while (i < ausdruck.length) {
+      const c = ausdruck[i];
+      if (c === ' ' || c === '\t') { i++; continue; }
+      if (c === '"' || c === "'") {
+        // Text bis zum passenden Anfuehrungszeichen; \n, \t, \\, \" und \' wie in Python
+        const ESC = { n: '\n', t: '\t', '\\': '\\', '"': '"', "'": "'" };
+        let inhalt = '';
+        let k = i + 1;
+        while (k < ausdruck.length && ausdruck[k] !== c) {
+          if (ausdruck[k] === '\\' && k + 1 < ausdruck.length) {
+            const n = ausdruck[k + 1];
+            inhalt += ESC[n] !== undefined ? ESC[n] : '\\' + n;
+            k += 2;
+          } else {
+            inhalt += ausdruck[k];
+            k += 1;
+          }
+        }
+        if (k >= ausdruck.length) throw { zeile, text: `Der Text wird nicht mit demselben Anführungszeichen ${c} beendet, mit dem er beginnt.` };
+        liste.push({ art: 'text', v: inhalt });
+        i = k + 1;
+        continue;
+      }
+      const rest = ausdruck.slice(i);
+      let m;
+      if ((m = rest.match(/^(\d+\.\d*|\.\d+|\d+)/))) liste.push({ art: 'zahl', v: Number(m[1]), float: m[1].includes('.') });
+      else if ((m = rest.match(/^(\*\*|\/\/|[+\-*/%(),])/))) liste.push({ art: 'op', v: m[1] });
+      else if ((m = rest.match(/^[A-Za-z_]\w*/))) liste.push({ art: 'name', v: m[0] });
+      else throw { zeile, text: `Das Zeichen ${c} versteht Python an dieser Stelle nicht.` };
+      i += m[0].length;
+    }
+    return liste;
+  }
+
+  function rechne(op, a, b, zeile) {
+    if (a.art === 'text' || b.art === 'text') {
+      if (op === '+' && a.art === 'text' && b.art === 'text') return text(a.v + b.v);
+      if (op === '*' && a.art !== b.art) {
+        const [t, n] = a.art === 'text' ? [a, b] : [b, a];
+        if (n.float) throw { zeile, text: 'Text kann man nur mit einer ganzen Zahl malnehmen.' };
+        if (t.v.length * n.v > 10000) throw { zeile, text: 'Dieser Text wird zu lang.' };
+        return text(t.v.repeat(Math.max(0, n.v)));
+      }
+      throw {
+        zeile,
+        text: op === '+' ? 'Text und Zahl kann man nicht mit + verbinden. In print(…) trennst du sie mit einem Komma.'
+          : `Mit Text kann man nicht ${op} rechnen.`,
+      };
+    }
+    const float = a.float || b.float;
+    if (['/', '//', '%'].includes(op) && b.v === 0) throw { zeile, text: 'Durch 0 kann man nicht teilen.' };
+    switch (op) {
+      case '+': return zahl(a.v + b.v, float);
+      case '-': return zahl(a.v - b.v, float);
+      case '*': return zahl(a.v * b.v, float);
+      case '/': return zahl(a.v / b.v, true);
+      case '//': return zahl(Math.floor(a.v / b.v), float);
+      case '%': return zahl(a.v - b.v * Math.floor(a.v / b.v), float);
+      default: return zahl(Math.pow(a.v, b.v), float || b.v < 0);
+    }
+  }
+
+  /** Die durch Kommas getrennten Werte in einer Klammer, z. B. "360 / 5" oder '"Hip", 3 * 2'. */
+  function werteAus(ausdruck, zeile) {
+    const t = tokens(ausdruck, zeile);
+    let pos = 0;
+    const ist = v => pos < t.length && t[pos].art === 'op' && t[pos].v === v;
+    const kaputt = () => { throw { zeile, text: 'Diese Rechnung ist unvollständig oder falsch geklammert.' }; };
+    function atom() {
+      const tok = t[pos];
+      if (!tok) kaputt();
+      if (tok.art === 'zahl') { pos++; return zahl(tok.v, tok.float); }
+      if (tok.art === 'text') { pos++; return text(tok.v); }
+      if (tok.art === 'name') {
+        throw { zeile, text: `Den Namen ${tok.v} kennt Python hier nicht. Text gehört in Anführungszeichen, z. B. "${tok.v}".` };
+      }
+      if (!ist('(')) kaputt();
+      pos++;
+      const w = summe();
+      if (!ist(')')) kaputt();
+      pos++;
+      return w;
+    }
+    // Wie in Python bindet ** staerker als ein Minus davor: -2 ** 2 ist -4
+    function unaer() {
+      if (ist('-') || ist('+')) {
+        const op = t[pos++].v;
+        const w = unaer();
+        if (w.art !== 'zahl') throw { zeile, text: `Vor einen Text kann man kein ${op} setzen.` };
+        return op === '-' ? zahl(-w.v, w.float) : w;
+      }
+      const basis = atom();
+      if (!ist('**')) return basis;
+      pos++;
+      return rechne('**', basis, unaer(), zeile);
+    }
+    function produkt() {
+      let a = unaer();
+      while (ist('*') || ist('/') || ist('//') || ist('%')) {
+        const op = t[pos++].v;
+        a = rechne(op, a, unaer(), zeile);
+      }
+      return a;
+    }
+    function summe() {
+      let a = produkt();
+      while (ist('+') || ist('-')) {
+        const op = t[pos++].v;
+        a = rechne(op, a, produkt(), zeile);
+      }
+      return a;
+    }
+    const werte = [];
+    if (t.length) {
+      werte.push(summe());
+      while (ist(',')) { pos++; werte.push(summe()); }
+    }
+    if (pos < t.length) kaputt();
+    return werte;
+  }
+
+  // ---------------------------------------------------------------- Zeilen lesen
+  /** Index der Klammer, die die Klammer bei start schliesst (Text in Anfuehrungszeichen zaehlt nicht). */
+  function klammerEnde(zeile, start) {
+    let tiefe = 0;
+    let quote = null;
+    for (let i = start; i < zeile.length; i++) {
+      const c = zeile[i];
+      if (quote) { if (c === '\\') i++; else if (c === quote) quote = null; } else if (c === '"' || c === "'") quote = c;
+      else if (c === '(') tiefe++;
+      else if (c === ')' && --tiefe === 0) return i;
+    }
+    return -1;
+  }
+
+  function forZeile(text, zeile, einzug) {
+    const m = text.match(/^for\s+([A-Za-z_]\w*)\s+in\s+range\s*\((.*)\)\s*:$/);
+    if (!m) {
+      let meldung = 'So ist die for-Zeile nicht richtig aufgebaut. Richtig ist zum Beispiel: for i in range(4):';
+      if (!text.endsWith(':')) meldung = 'Am Ende der for-Zeile fehlt der Doppelpunkt :';
+      else if (!/^for\s+[A-Za-z_]\w*\s+in\b/.test(text)) meldung = 'So beginnt eine Zählschleife: for i in range(4): – hier fehlt die Zählvariable oder das Wort in.';
+      else if (!/range\s*\(/.test(text)) meldung = 'Hinter range stehen runde Klammern mit der Anzahl, z. B. range(4).';
+      throw { zeile, text: meldung };
+    }
+    const werte = werteAus(m[2], zeile);
+    if (werte.length !== 1) throw { zeile, text: 'Im Mockup bekommt range(…) genau eine Zahl: wie oft wiederholt wird.' };
+    const w = werte[0];
+    if (w.art !== 'zahl') throw { zeile, text: 'In range(…) gehört eine Zahl, kein Text.' };
+    if (w.float) {
+      throw { zeile, text: `range(…) braucht eine ganze Zahl. ${pyText(w)} ist eine Kommazahl – mit // statt / rechnet Python ganzzahlig.` };
+    }
+    return { zeile, einzug, art: 'for', variable: m[1], anzahl: w.v };
+  }
+
+  function aufruf(name, innen, zeile, einzug) {
+    const werte = werteAus(innen, zeile);
+    if (name === 'print') return { zeile, einzug, art: 'print', text: werte.map(pyText).join(' ') };
+    const art = BEFEHLE[name];
+    if (MIT_TEXT.has(art)) {
+      if (!werte.length || werte.some(w => w.art !== 'text')) throw { zeile, text: `${name}(…) braucht eine Farbe in Anführungszeichen, z. B. ${name}("red").` };
+      return { zeile, einzug, art, farben: werte.map(w => w.v.toLowerCase()) };
+    }
+    if (art === 'punkt') {
+      const groesse = werte.find(w => w.art === 'zahl');
+      const farbe = werte.find(w => w.art === 'text');
+      return { zeile, einzug, art, wert: groesse ? groesse.v : null, farben: farbe ? [farbe.v.toLowerCase()] : [] };
+    }
+    if (!MIT_ZAHL.has(art)) {
+      if (werte.length) throw { zeile, text: `${name}() bekommt nichts in die Klammern.` };
+      return { zeile, einzug, art, wert: 0 };
+    }
+    if (!werte.length) throw { zeile, text: `${name}(…) braucht eine Zahl in den Klammern.` };
+    if (werte.length === 2 && werte.every(w => w.art === 'zahl' && !w.float && w.v >= 0)) {
+      throw { zeile, text: `Kommazahlen schreibst du mit Punkt: ${name}(${werte[0].v}.${werte[1].v}).` };
+    }
+    if (werte.length > 1) throw { zeile, text: `${name}(…) bekommt nur eine Zahl.` };
+    if (werte[0].art !== 'zahl') throw { zeile, text: `${name}(…) braucht eine Zahl, keinen Text.` };
+    return { zeile, einzug, art, wert: werte[0].v };
+  }
+
+  function parse(code) {
+    const anweisungen = [];
+    code.split('\n').forEach((roh, i) => {
+      const zeile = i + 1;
+      const ohne = ohneKommentar(roh).replace(/^\t+/, tabs => '    '.repeat(tabs.length)).replace(/\s+$/, '');
+      if (!ohne.trim()) return;
+      const einzug = ohne.match(/^ */)[0].length;
+      const text = ohne.trim();
+      if (text === 'from turtle import *') return;
+      if (/^for\b/.test(text)) {
+        anweisungen.push(forZeile(text, zeile, einzug));
+        return;
+      }
+      const m = text.match(/^([A-Za-z_]\w*)\s*\(/);
+      if (m && (BEFEHLE[m[1]] || m[1] === 'print')) {
+        const start = m[0].length - 1;
+        const ende = klammerEnde(text, start);
+        if (ende < 0) {
+          const offen = ['"', "'"].find(q => text.split(q).length % 2 === 0);
+          throw { zeile, text: offen ? `Der Text wird nicht mit dem Anführungszeichen ${offen} beendet.` : 'Hier fehlt eine schließende Klammer ).' };
+        }
+        if (ende < text.length - 1) {
+          const rest = text.slice(ende + 1).trim();
+          throw {
+            zeile,
+            text: /^[A-Za-z_]/.test(rest) ? 'In jede Zeile gehört nur eine Anweisung. Schreibe die zweite in eine neue Zeile.'
+              : rest === ':' ? `Hinter ${m[1]}(…) steht kein Doppelpunkt – den gibt es nur am Ende der for-Zeile.`
+                : 'Hinter der schließenden Klammer ) steht noch etwas, das nicht dorthin gehört.',
+          };
+        }
+        anweisungen.push(aufruf(m[1], text.slice(start + 1, ende), zeile, einzug));
+        return;
+      }
+      throw { zeile, text: erklaereFehler(text) };
+    });
+    let pos = 0;
+    function block(einzug) {
+      const liste = [];
+      while (pos < anweisungen.length && anweisungen[pos].einzug === einzug) {
+        const a = anweisungen[pos++];
+        if (a.art === 'for') {
+          const rumpf = anweisungen[pos];
+          if (!rumpf || rumpf.einzug <= einzug) throw { zeile: a.zeile, text: 'Nach dem Doppelpunkt fehlt der eingerückte Schleifenrumpf.' };
+          a.rumpf = block(rumpf.einzug);
+        }
+        liste.push(a);
+      }
+      return liste;
+    }
+    const programm = block(0);
+    if (pos < anweisungen.length) {
+      const a = anweisungen[pos];
+      const davor = anweisungen[pos - 1];
+      throw {
+        zeile: a.zeile,
+        text: a.einzug > (davor ? davor.einzug : 0)
+          ? 'Diese Zeile ist eingerückt, gehört aber zu keiner Schleife. Nimm die Leerzeichen am Anfang weg.'
+          : 'Die Einrückung dieser Zeile passt zu keiner Zeile darüber.',
+      };
+    }
+    return programm;
+  }
+
+  /** Frames fuer den Abspieler, die gezeichneten Strecken und die Ausgabe. start = [x, y, richtung]. */
+  function fuehreAus(programm, start) {
+    const t = { x: start[0], y: start[1], h: start[2], stift: true, sichtbar: true };
+    const strecken = [];
+    const punkte = [];
+    const flaechen = [];
+    const stil = { farbe: null, fuell: 'black', breite: 1, fuellung: null };
+    const variablen = {};
+    let ausgabe = '';
+    const frames = [{ art: 'start', dauer: 0, zeile: null, turtle: { ...t }, strecken: 0, punkte: 0, flaechen: 0, variablen: {}, ausgabe }];
+    const neu = (art, dauer, zeile, extra) => frames.push({
+      art, dauer, zeile, turtle: { ...t }, strecken: strecken.length, punkte: punkte.length, flaechen: flaechen.length,
+      variablen: { ...variablen }, ausgabe, ...extra,
+    });
+    const linieNach = (x, y) => {
+      const von = { x: t.x, y: t.y };
+      t.x = x; t.y = y;
+      if (t.stift && (von.x !== x || von.y !== y)) {
+        const s = { x1: von.x, y1: von.y, x2: x, y2: y };
+        if (stil.farbe) s.farbe = stil.farbe;
+        if (stil.breite !== 1) s.breite = stil.breite;
+        strecken.push(s);
+      }
+      if (stil.fuellung) stil.fuellung.push([x, y]);
+    };
+    (function lauf(liste) {
+      for (const a of liste) {
+        if (frames.length > MAX_FRAMES) throw { zeile: a.zeile, text: `Zu viele Schritte – das Mockup bricht nach ${MAX_FRAMES} Befehlen ab.` };
+        if (a.art === 'for') {
+          for (let k = 0; k < a.anzahl; k++) { variablen[a.variable] = k; lauf(a.rumpf); }
+        } else if (a.art === 'print') {
+          ausgabe += a.text + '\n';
+          neu('ausgabe', 0.35, a.zeile);
+        } else if (a.art === 'vor' || a.art === 'zurueck') {
+          const d = a.art === 'vor' ? a.wert : -a.wert;
+          const rad = t.h * Math.PI / 180;
+          linieNach(t.x + d * Math.cos(rad), t.y + d * Math.sin(rad));
+          neu('bewegen', Math.max(0.3, Math.abs(d) / 50), a.zeile, { zeichnet: t.stift });
+        } else if (a.art === 'kreis') {
+          // wie circle(r) im Python-Modul turtle: Mittelpunkt links der Turtle
+          const r = a.wert;
+          const schritte = 1 + Math.floor(Math.min(11 + Math.abs(r) / 6, 59));
+          let w = 360 / schritte;
+          let laenge = 2 * r * Math.sin(w / 2 * Math.PI / 180);
+          if (r < 0) { laenge = -laenge; w = -w; }
+          t.h += w / 2;
+          for (let k = 0; k < schritte; k++) {
+            const rad = t.h * Math.PI / 180;
+            linieNach(t.x + laenge * Math.cos(rad), t.y + laenge * Math.sin(rad));
+            t.h += w;
+          }
+          t.h -= w / 2;
+          neu('bewegen', 1, a.zeile, { zeichnet: t.stift });
+        } else if (a.art === 'stiftfarbe' || a.art === 'farbe' || a.art === 'fuellfarbe') {
+          if (a.art !== 'fuellfarbe') stil.farbe = a.farben[0];
+          if (a.art !== 'stiftfarbe') stil.fuell = a.farben[a.farben.length - 1];
+          neu('stift', 0.15, a.zeile);
+        } else if (a.art === 'breite') {
+          stil.breite = a.wert;
+          neu('stift', 0.15, a.zeile);
+        } else if (a.art === 'punkt') {
+          punkte.push({ x: t.x, y: t.y, d: a.wert || Math.max(stil.breite + 4, 2 * stil.breite), farbe: a.farben[0] || stil.farbe || 'black' });
+          neu('punkt', 0.3, a.zeile);
+        } else if (a.art === 'fuellanfang') {
+          stil.fuellung = [[t.x, t.y]];
+          neu('stift', 0.1, a.zeile);
+        } else if (a.art === 'fuellende') {
+          if (stil.fuellung && stil.fuellung.length >= 3) flaechen.push({ punkte: stil.fuellung, farbe: stil.fuell });
+          stil.fuellung = null;
+          neu('flaeche', 0.4, a.zeile);
+        } else if (a.art === 'verstecken' || a.art === 'zeigen') {
+          t.sichtbar = a.art === 'zeigen';
+          neu('stift', 0.1, a.zeile);
+        } else if (a.art === 'nichts') {
+          // speed(…) aendert hier nichts
+        } else if (a.art === 'links' || a.art === 'rechts') {
+          t.h += a.art === 'links' ? a.wert : -a.wert;
+          neu('drehen', 0.2 + Math.min(1, Math.abs(a.wert) / 90) * 0.4, a.zeile);
+        } else {
+          t.stift = a.art === 'runter';
+          neu('stift', 0.2, a.zeile);
+        }
+      }
+    }(programm));
+    return { frames, strecken, punkte, flaechen, ausgabe };
+  }
+
+  function lauf(code, start) {
+    return fuehreAus(parse(code), start);
+  }
+
+  function abtasten(strecken) {
+    const punkte = [];
+    for (const s of strecken) {
+      const n = Math.max(1, Math.ceil(Math.hypot(s.x2 - s.x1, s.y2 - s.y1) / 4));
+      for (let k = 0; k <= n; k++) punkte.push([s.x1 + (s.x2 - s.x1) * k / n, s.y1 + (s.y2 - s.y1) * k / n]);
+    }
+    return punkte;
+  }
+
+  function gerichtet(a, b) {
+    let max = 0;
+    for (const p of a) {
+      let min = Infinity;
+      for (const q of b) {
+        min = Math.min(min, Math.hypot(p[0] - q[0], p[1] - q[1]));
+        if (min <= max) break;
+      }
+      max = Math.max(max, min);
+    }
+    return max;
+  }
+
+  /** Groesster Abstand zwischen zwei Zeichnungen (Hausdorff-Abstand der abgetasteten Strecken). */
+  function abstand(strecken, ziel) {
+    return Math.max(gerichtet(abtasten(strecken), abtasten(ziel)), gerichtet(abtasten(ziel), abtasten(strecken)));
+  }
+
+  /** Abgetastete Punkte einer Zeichnung, gruppiert: Strecken, Punkte (dot) und Flaechen getrennt,
+   *  mit farbe: true zusaetzlich nach Farbe. */
+  function gruppen(z, farbe) {
+    const g = {};
+    const dazu = (schluessel, punkte) => { (g[schluessel] = g[schluessel] || []).push(...punkte); };
+    for (const s of z.strecken || []) dazu(farbe ? `linie:${s.farbe || 'black'}` : 'linie', abtasten([s]));
+    for (const p of z.punkte || []) {
+      const r = p.d / 2;
+      const rand = [[p.x, p.y]];
+      for (let k = 0; k < 8; k++) rand.push([p.x + r * Math.cos(k * Math.PI / 4), p.y + r * Math.sin(k * Math.PI / 4)]);
+      dazu(farbe ? `punkt:${p.farbe}` : 'punkt', rand);
+    }
+    for (const f of z.flaechen || []) {
+      const ecken = f.punkte;
+      const rand = ecken.map((e, k) => ({ x1: e[0], y1: e[1], x2: ecken[(k + 1) % ecken.length][0], y2: ecken[(k + 1) % ecken.length][1] }));
+      dazu(farbe ? `flaeche:${f.farbe}` : 'flaeche', abtasten(rand));
+    }
+    return g;
+  }
+
+  function linksUnten(g) {
+    let x = Infinity;
+    let y = Infinity;
+    Object.values(g).forEach(liste => liste.forEach(p => { x = Math.min(x, p[0]); y = Math.min(y, p[1]); }));
+    return [x === Infinity ? 0 : x, y === Infinity ? 0 : y];
+  }
+
+  /** Vergleich mit dem Zielbild. ist/soll: {strecken, punkte, flaechen}; optionen: {farbe, verschiebbar}.
+   *  Liefert {abstand, grund}: grund nennt, *was* nicht passt ('farbe', 'punkte', 'flaechen', 'form'),
+   *  ohne zu verraten, wie es richtig waere. */
+  function vergleiche(ist, soll, optionen = {}) {
+    const a = gruppen(ist, !!optionen.farbe);
+    const b = gruppen(soll, !!optionen.farbe);
+    if (optionen.verschiebbar) {
+      const [ax, ay] = linksUnten(a);
+      const [bx, by] = linksUnten(b);
+      Object.values(a).forEach(liste => liste.forEach(p => { p[0] += bx - ax; p[1] += by - ay; }));
+    }
+    const art = k => k.split(':')[0];
+    for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+      if (!a[k] || !b[k]) {
+        const ohneFarbe = Object.keys(a).some(x => art(x) === art(k)) && Object.keys(b).some(x => art(x) === art(k));
+        return { abstand: Infinity, grund: ohneFarbe ? 'farbe' : { linie: 'form', punkt: 'punkte', flaeche: 'flaechen' }[art(k)] };
+      }
+    }
+    let max = 0;
+    for (const k of Object.keys(b)) max = Math.max(max, gerichtet(a[k], b[k]), gerichtet(b[k], a[k]));
+    return { abstand: max, grund: 'form' };
+  }
+
+  const escAttr = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /** SVG-Inhalt einer Zeichnung (y nach oben). bis: {strecken, punkte, flaechen} begrenzt, was schon
+   *  gezeichnet ist; spurFarbe(k) liefert die Farbe einer Strecke ohne eigene Stiftfarbe. */
+  function svgInhalt(z, bis = {}, spurFarbe = () => '#1f2712') {
+    const nimm = (liste, n) => (liste || []).slice(0, n === undefined ? (liste || []).length : n);
+    const flaechen = nimm(z.flaechen, bis.flaechen).map(f =>
+      `<polygon points="${f.punkte.map(p => `${p[0]},${-p[1]}`).join(' ')}" fill="${escAttr(f.farbe)}" stroke="none"/>`).join('');
+    const linien = nimm(z.strecken, bis.strecken).map((s, k) =>
+      // Inline-Stil, damit Farbe und Breite des Programms vor den CSS-Regeln der Spur gelten
+      `<line x1="${s.x1}" y1="${-s.y1}" x2="${s.x2}" y2="${-s.y2}" style="stroke:${escAttr(s.farbe || spurFarbe(k))}${s.breite ? `;stroke-width:${Math.max(2.5, s.breite)}` : ''}"/>`).join('');
+    const punkte = nimm(z.punkte, bis.punkte).map(p =>
+      `<circle cx="${p.x}" cy="${-p.y}" r="${p.d / 2}" fill="${escAttr(p.farbe)}"/>`).join('');
+    return flaechen + linien + punkte;
+  }
+
+  /** Alle Eckpunkte einer Zeichnung (fuer die Ansicht). */
+  function allePunkte(z) {
+    return (z.strecken || []).flatMap(s => [[s.x1, s.y1], [s.x2, s.y2]])
+      .concat((z.punkte || []).flatMap(p => [[p.x - p.d / 2, p.y - p.d / 2], [p.x + p.d / 2, p.y + p.d / 2]]))
+      .concat((z.flaechen || []).flatMap(f => f.punkte));
+  }
+
+  /** Zeilen, die zaehlen: nicht leer und nicht nur Kommentar. */
+  function zaehleZeilen(code) {
+    return code.split('\n').filter(z => z.trim() && !z.trim().startsWith('#')).length;
+  }
+
+  /** Feste Ansicht als SVG-viewBox: Punkte passen hinein, mindestens 4:3. */
+  function ansicht(punkte, rand = 28) {
+    let [minX, maxX, minY, maxY] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const [x, y] of punkte) {
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y);
+    }
+    if (!punkte.length) { minX = maxX = minY = maxY = 0; }
+    let breite = Math.max(maxX - minX + 2 * rand, 160);
+    let hoehe = Math.max(maxY - minY + 2 * rand, 120);
+    if (breite < hoehe * 4 / 3) breite = hoehe * 4 / 3; else hoehe = Math.max(hoehe, breite * 3 / 4);
+    const mx = (minX + maxX) / 2;
+    const my = (minY + maxY) / 2;
+    return `${mx - breite / 2} ${-my - hoehe / 2} ${breite} ${hoehe}`;
+  }
+
+  return {
+    BEFEHLE, ohneKommentar, werteAus, pyText, parse, fuehreAus, lauf, abtasten, abstand, vergleiche, svgInhalt, allePunkte,
+    zaehleZeilen, ansicht,
+  };
+}));
+
+;
+/* ===== Buch: codeventure/static/js/cv-mock-grafik.js ===== */
+/* ProgVenture-Mockup – Grafiken als SVG-Text und die Fake-Waren des Shops.
+ *
+ * Avatar-Ebenen sind 64x64 und schauen nach rechts. Fuer den Blick nach links
+ * wird gespiegelt; Waren mit nicht_spiegeln (Schrift, Logo) bleiben ungespiegelt.
+ * Farben laufen ueber CSS-Variablen (--cv-haut, --cv-haar, --cv-haar2 fuer die Straehne), damit eine Ware
+ * Grafik plus Farbe sein kann.
+ */
+(function (root) {
+  'use strict';
+
+  // Reihenfolge der Avatar-Ebenen von hinten nach vorn.
+  const EBENEN = ['basis', 'oberteil', 'haare', 'kopf', 'accessoire'];
+  // Arten, die den Schueler-Avatar veraendern: die Ebenen plus die Haarfarbe (faerbt die Frisur)
+  const AVATAR_ARTEN = [...EBENEN, 'haarfarbe'];
+
+  const ARTEN = [
+    { id: 'basis', titel: 'Basis', text: 'Hautton – alle gratis.' },
+    { id: 'haare', titel: 'Frisur', text: 'Die Farbe wählst du unter Haarfarbe.' },
+    { id: 'haarfarbe', titel: 'Haarfarbe', text: 'Alle Haarfarben gratis – mit Strähne kostet es etwas.' },
+    { id: 'kopf', titel: 'Kopf', text: 'Was auf dem Kopf sitzt.' },
+    { id: 'oberteil', titel: 'Oberteil', text: 'Shirts, Hoodies und Kleider.' },
+    { id: 'accessoire', titel: 'Accessoire', text: 'Kleinigkeiten fürs Gesicht und den Hals.' },
+    { id: 'begleiter', titel: 'Begleiter', text: 'Läuft nur in der Raster-Welt und auf der Übersicht mit – nie bei Turtle, Konsole, Calliope oder Liste.' },
+    { id: 'turtle', titel: 'Turtle', text: 'Aussehen der Turtle.' },
+    { id: 'spur', titel: 'Spur', text: 'Farbe der gezeichneten Linien – nur Optik, die Prüfung ignoriert sie.' },
+    { id: 'calliope', titel: 'Calliope', text: 'Gehäusefarbe im Simulator.' },
+    { id: 'coin', titel: 'Coin', text: 'So sehen deine Coins aus – auch beim Coin-Regen, wenn ein Heft geschafft ist.' },
+    { id: 'effekt', titel: 'Jubel-Effekt', text: 'Was aufsteigt, wenn eine Aufgabe gelöst oder eine Antwort im Heft richtig ist.' },
+    { id: 'deko', titel: 'Banner', text: 'Für das Banner auf der Übersicht. Alles, was du kaufst, steht dort – dein Avatar besucht die Stationen.' },
+  ];
+
+  const W = (id, art, name, preis, extra) => Object.assign({ id, art, name, preis }, extra || {});
+
+  // Jede Art ausser "begleiter" hat mindestens eine Gratis-Ware. "figur" gibt es nur fuer Lehrkraefte.
+  const WAREN = [
+    W('figur-lehrer', 'figur', 'Lehrer', 0),
+    W('figur-lehrerin', 'figur', 'Lehrerin', 0),
+    W('figur-schueler', 'figur', 'Schüler-Avatar', 0),
+    W('haut-1', 'basis', 'Hell', 0, { haut: '#f6d3b3' }),
+    W('haut-2', 'basis', 'Mittel', 0, { haut: '#e0ac7e' }),
+    W('haut-3', 'basis', 'Braun', 0, { haut: '#b57a4c' }),
+    W('haut-4', 'basis', 'Dunkel', 0, { haut: '#7a4a2a' }),
+    W('haare-kurz', 'haare', 'Kurz', 0, { form: 'kurz' }),
+    W('haare-zopf', 'haare', 'Zopf', 15, { form: 'zopf' }),
+    W('haare-locken', 'haare', 'Locken', 20, { form: 'locken' }),
+    // Einfarbig alle gratis (die eigene Haarfarbe soll jeder haben), mit Straehne kostet es
+    W('haarfarbe-braun', 'haarfarbe', 'Braun', 0, { haar: '#6b3f1f' }),
+    W('haarfarbe-dunkelbraun', 'haarfarbe', 'Dunkelbraun', 0, { haar: '#3f2416' }),
+    W('haarfarbe-hellbraun', 'haarfarbe', 'Hellbraun', 0, { haar: '#94603a' }),
+    W('haarfarbe-schwarz', 'haarfarbe', 'Schwarz', 0, { haar: '#222222' }),
+    W('haarfarbe-dunkelblond', 'haarfarbe', 'Dunkelblond', 0, { haar: '#a9804c' }),
+    W('haarfarbe-blond', 'haarfarbe', 'Blond', 0, { haar: '#e2b84a' }),
+    W('haarfarbe-hellblond', 'haarfarbe', 'Hellblond', 0, { haar: '#f1dc9a' }),
+    W('haarfarbe-rotblond', 'haarfarbe', 'Rotblond', 0, { haar: '#d0813f' }),
+    W('haarfarbe-rot', 'haarfarbe', 'Rot', 0, { haar: '#b5442a' }),
+    W('haarfarbe-grau', 'haarfarbe', 'Grau', 0, { haar: '#9a9894' }),
+    W('haarfarbe-weiss', 'haarfarbe', 'Weiß', 0, { haar: '#ebe8e2' }),
+    W('haarfarbe-blau', 'haarfarbe', 'Blau', 0, { haar: '#2f6fcf' }),
+    W('haarfarbe-pink', 'haarfarbe', 'Pink', 0, { haar: '#e65aa6' }),
+    W('haarfarbe-lila', 'haarfarbe', 'Lila', 0, { haar: '#8a55b8' }),
+    W('haarfarbe-gruen', 'haarfarbe', 'Grün', 0, { haar: '#2f9e68' }),
+    W('haarfarbe-schwarz-blau', 'haarfarbe', 'Schwarz mit blauer Strähne', 10, { haar: '#222222', straehne: '#2f6fcf' }),
+    W('haarfarbe-schwarz-rot', 'haarfarbe', 'Schwarz mit roter Strähne', 10, { haar: '#222222', straehne: '#c8372d' }),
+    W('haarfarbe-schwarz-weiss', 'haarfarbe', 'Schwarz mit weißer Strähne', 10, { haar: '#222222', straehne: '#ebe8e2' }),
+    W('haarfarbe-dunkelbraun-lila', 'haarfarbe', 'Dunkelbraun mit lila Strähne', 10, { haar: '#3f2416', straehne: '#9b62c9' }),
+    W('haarfarbe-braun-blond', 'haarfarbe', 'Braun mit blonder Strähne', 10, { haar: '#6b3f1f', straehne: '#e2b84a' }),
+    W('haarfarbe-blond-pink', 'haarfarbe', 'Blond mit pinker Strähne', 10, { haar: '#e2b84a', straehne: '#e65aa6' }),
+    W('haarfarbe-blond-tuerkis', 'haarfarbe', 'Blond mit türkiser Strähne', 10, { haar: '#e2b84a', straehne: '#1fb5a3' }),
+    W('haarfarbe-rot-blond', 'haarfarbe', 'Rot mit blonder Strähne', 10, { haar: '#b5442a', straehne: '#f1dc9a' }),
+    W('kopf-ohne', 'kopf', 'ohne', 0),
+    W('kopf-kappe', 'kopf', 'Kappe', 10),
+    W('kopf-krone', 'kopf', 'Krone', 60),
+    W('kopf-muetze', 'kopf', 'Weihnachtsmütze', 20),   // Saisonware: nur im Dezember kaufbar (shop.py)
+    W('oberteil-shirt', 'oberteil', 'T-Shirt grün', 0, { farbe: '#7f9a0f' }),
+    W('oberteil-hoodie', 'oberteil', 'Hoodie blau', 25, { farbe: '#3a5a8c', form: 'hoodie' }),
+    W('oberteil-py', 'oberteil', 'Py-Shirt', 30, { farbe: '#f2c94c', nicht_spiegeln: true }),
+    W('oberteil-shirt-rot', 'oberteil', 'T-Shirt rot', 8, { farbe: '#c0392b' }),
+    W('oberteil-shirt-weiss', 'oberteil', 'T-Shirt weiß', 8, { farbe: '#f4f4f0' }),
+    W('oberteil-shirt-schwarz', 'oberteil', 'T-Shirt schwarz', 8, { farbe: '#2b2b30' }),
+    W('oberteil-shirt-orange', 'oberteil', 'T-Shirt orange', 8, { farbe: '#e67e22' }),
+    W('oberteil-shirt-lila', 'oberteil', 'T-Shirt lila', 8, { farbe: '#8e5bb5' }),
+    W('oberteil-shirt-tuerkis', 'oberteil', 'T-Shirt türkis', 8, { farbe: '#1abc9c' }),
+    W('oberteil-shirt-rosa', 'oberteil', 'T-Shirt rosa', 8, { farbe: '#f19cbb' }),
+    W('oberteil-hoodie-grau', 'oberteil', 'Hoodie grau', 25, { farbe: '#8a8f98', form: 'hoodie' }),
+    W('oberteil-hoodie-schwarz', 'oberteil', 'Hoodie schwarz', 25, { farbe: '#2b2b30', form: 'hoodie' }),
+    W('oberteil-hoodie-rot', 'oberteil', 'Hoodie rot', 25, { farbe: '#a93226', form: 'hoodie' }),
+    W('oberteil-hoodie-gruen', 'oberteil', 'Hoodie grün', 25, { farbe: '#2e7d32', form: 'hoodie' }),
+    W('oberteil-hoodie-lila', 'oberteil', 'Hoodie lila', 25, { farbe: '#6c3483', form: 'hoodie' }),
+    W('oberteil-kleid-rot', 'oberteil', 'Kleid rot', 20, { farbe: '#c0392b', form: 'kleid' }),
+    W('oberteil-kleid-blau', 'oberteil', 'Kleid blau', 20, { farbe: '#2e86c1', form: 'kleid' }),
+    W('oberteil-kleid-gruen', 'oberteil', 'Kleid grün', 20, { farbe: '#27ae60', form: 'kleid' }),
+    W('oberteil-kleid-punkte', 'oberteil', 'Sommerkleid mit Punkten', 30, { farbe: '#f4d03f', form: 'kleid', muster: 'punkte' }),
+    W('oberteil-stwendel', 'oberteil', 'St.-Wendel-Shirt', 40, { farbe: '#f4f4f0', logo: 'wappen-st-wendel.svg', nicht_spiegeln: true }),
+    W('oberteil-cusanus', 'oberteil', 'Cusanus-Shirt', 70, { farbe: '#1a3f6b', logo: 'logo-cusanus.svg', nicht_spiegeln: true }),
+    W('oberteil-alien', 'oberteil', 'Alien-Shirt', 35, { farbe: '#cfd8dc', logo: 'logo-alien.svg' }),
+    W('oberteil-binaer', 'oberteil', 'Binär-Shirt', 35, { farbe: '#1c1c20', logo: 'logo-binaer.svg', nicht_spiegeln: true }),
+    W('acc-ohne', 'accessoire', 'ohne', 0),
+    W('acc-brille', 'accessoire', 'Brille', 12),
+    W('acc-schal', 'accessoire', 'Schal', 18),
+    W('beg-katze', 'begleiter', 'Katze', 50),
+    W('beg-robo', 'begleiter', 'Roboter', 80),
+    W('beg-drache', 'begleiter', 'Drache', 120),
+    W('beg-schneemann', 'begleiter', 'Schneemann', 100),   // Saisonware: nur im Dezember kaufbar
+    W('turtle-gruen', 'turtle', 'Klassisch grün', 0, { panzer: '#4e7d2a', haut: '#9ccc65' }),
+    W('turtle-rot', 'turtle', 'Rennschildkröte', 20, { panzer: '#c0392b', haut: '#f5b041' }),
+    W('spur-schwarz', 'spur', 'Schwarz', 0),
+    W('spur-regenbogen', 'spur', 'Regenbogen', 30),
+    W('calliope-standard', 'calliope', 'Standard', 0, { platine: '#2f3b4c' }),
+    W('calliope-mint', 'calliope', 'Mint', 10, { platine: '#1f8a70' }),
+    W('coin-gold', 'coin', 'Gold', 0),
+    W('coin-stern', 'coin', 'Stern', 15),
+    W('effekt-konfetti', 'effekt', 'Konfetti', 0, { text: 'Bunte Schnipsel aus zwei Kanonen.' }),
+    W('effekt-pixel', 'effekt', 'Pixel', 25, { text: 'Grüne Pixel wie auf einer alten Spielkonsole.' }),
+    W('effekt-sterne', 'effekt', 'Sternenregen', 35, { text: 'Goldene Sterne funkeln auf.' }),
+    W('effekt-herzen', 'effekt', 'Herzen', 35, { text: 'Für alle, die ihren Code lieben.' }),
+    W('effekt-blasen', 'effekt', 'Seifenblasen', 45, { text: 'Blasen steigen langsam nach oben.' }),
+    W('effekt-feuerwerk', 'effekt', 'Feuerwerk', 60, { text: 'Vier Raketen platzen am Himmel.' }),
+    W('effekt-weihnacht', 'effekt', 'Weihnachtszauber', 40, { text: 'Zuckerstangen, Schneeflocken und Sterne. Nur im Dezember kaufbar, dann das ganze Jahr nutzbar.' }),
+    W('deko-blumen', 'deko', 'Blumenbeet', 12),
+    W('deko-bank', 'deko', 'Parkbank', 15),
+    W('deko-laterne', 'deko', 'Laterne', 18),
+    W('deko-baum', 'deko', 'Laubbaum', 20),
+    W('deko-tanne', 'deko', 'Tanne', 20),
+    W('deko-teich', 'deko', 'Ententeich', 25),
+    W('deko-brunnen', 'deko', 'Brunnen', 35),
+    W('deko-haus', 'deko', 'Haus', 40),
+    W('deko-fachwerk', 'deko', 'Fachwerkhaus', 50),
+    W('deko-muehle', 'deko', 'Windmühle', 60),
+    W('deko-burg', 'deko', 'Burgturm', 80),
+  ];
+
+  const NACH_ID = new Map(WAREN.map(w => [w.id, w]));
+  const ware = id => NACH_ID.get(id) || null;
+
+  // ------------------------------------------------------------------ Avatar
+  const HAUT = 'style="fill:var(--cv-haut)"';
+  const HAAR = 'style="fill:var(--cv-haar)"';
+  const HAAR2 = 'style="fill:var(--cv-haar2)"';
+
+  function basis() {
+    return `<rect x="24" y="46" width="7" height="13" rx="2.5" fill="#3b4a6b"/>
+      <rect x="33" y="46" width="7" height="13" rx="2.5" fill="#3b4a6b"/>
+      <rect x="23" y="56" width="9" height="4.5" rx="2" fill="#2a2f3a"/>
+      <rect x="32" y="56" width="10" height="4.5" rx="2" fill="#2a2f3a"/>
+      <rect x="14.9" y="36" width="5" height="12" rx="2.5" ${HAUT}/>
+      <rect x="44.1" y="36" width="5" height="12" rx="2.5" ${HAUT}/>
+      <rect x="22" y="29" width="20" height="19" rx="5" ${HAUT}/>
+      <rect x="29" y="25" width="6" height="6" ${HAUT}/>
+      <circle cx="32" cy="18" r="11" ${HAUT}/>
+      <circle cx="31" cy="18.5" r="1.6" fill="#1f2712"/>
+      <circle cx="38" cy="18.5" r="1.6" fill="#1f2712"/>
+      <path d="M31.5 23.5 q3.5 2.5 7 0" fill="none" stroke="#1f2712" stroke-width="1.4" stroke-linecap="round"/>`;
+  }
+
+  // Die Aermel haengen nach unten; die Arme (basis) kommen unten aus der Aermeloeffnung
+  const SHIRT = 'M21 29 H43 L46.5 31.5 L49 38.5 L44.2 39.5 L42.5 35.5 V48 H21.5 V35.5 L19.8 39.5 L15 38.5 L17.5 31.5 Z';
+  // Kleid: Oberteil wie das Shirt, darunter ein ausgestellter Rock bis knapp ueber die Schuhe
+  const KLEID = 'M21 29 H43 L46.5 31.5 L49 38.5 L44.2 39.5 L42.5 35.5 V44 L47 54 H17 L21.5 44 V35.5 L19.8 39.5 L15 38.5 L17.5 31.5 Z';
+  // Logos liegen als eigene Dateien neben diesem Skript (static/svg) und werden als Bild eingebunden
+  const SVG_ORDNER = (root.document && root.document.currentScript
+    && root.document.currentScript.src.replace(/js\/[^/]*$/, 'svg/')) || '/progventure/static/svg/';
+
+  /** Dieselbe Farbe dunkler (fuer Kapuze, Taschen, Guertel). */
+  function dunkler(farbe, faktor = 0.72) {
+    const n = parseInt(farbe.slice(1), 16);
+    const k = v => Math.round(v * faktor).toString(16).padStart(2, '0');
+    return `#${k(n >> 16)}${k((n >> 8) & 255)}${k(n & 255)}`;
+  }
+
+  function oberteil(w) {
+    if (!w) return '';
+    const rand = dunkler(w.farbe, 0.8);
+    let svg = `<path d="${w.form === 'kleid' ? KLEID : SHIRT}" fill="${w.farbe}" stroke="${rand}" stroke-width=".8"/>`;
+    if (w.form === 'hoodie') {
+      const dunkel = dunkler(w.farbe);
+      svg += `<path d="M24 29 q8 7 16 0" fill="none" stroke="${dunkel}" stroke-width="2.2"/>`
+        + `<rect x="26" y="40" width="12" height="5" rx="2" fill="${dunkel}"/>`;
+    }
+    if (w.form === 'kleid') {
+      svg += `<rect x="22" y="42.5" width="20" height="2.2" fill="${dunkler(w.farbe)}"/>`;
+      if (w.muster === 'punkte') {
+        svg += [[25, 33], [33, 35], [39, 32], [28, 39], [37, 40], [23, 49], [30, 48], [37, 50], [42, 47], [27, 52]]
+          .map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1" fill="#fff"/>`).join('');
+      }
+    }
+    if (w.logo) {
+      svg += `<image href="${SVG_ORDNER}${w.logo}" x="26" y="31" width="12" height="12" preserveAspectRatio="xMidYMid meet"/>`;
+    }
+    if (w.id === 'oberteil-py') {
+      svg += '<text x="32" y="43" text-anchor="middle" font-family="Consolas, monospace" font-weight="700" font-size="9" fill="#2b5b9c">Py</text>';
+    }
+    return svg;
+  }
+
+  // Frisur (Art haare) zeichnet die Form, die Farbe kommt aus der Haarfarbe; mit Straehne gibt es eine zweite Farbe
+  function haare(w, farbe) {
+    if (!w) return '';
+    const straehne = Boolean(farbe && farbe.straehne);
+    const kurz = `<path d="M20.5 18 q-1-12 11.5-12 q12 0 11.5 10 q-5-4-12-4 q-6 0-8 6 z" ${HAAR}/>`
+      + (straehne ? `<path d="M26.5 7.4 Q36 5 43.2 13.4 L41.5 14.6 Q35.5 8.4 27.3 9.5 Z" ${HAAR2}/>` : '');
+    if (w.form === 'zopf') {
+      return kurz + `<path d="M21.5 15 q-8 4 -6 15 q4-3 6-9 z" ${HAAR}/>`
+        + (straehne ? `<path d="M19.6 17.6 q-4.6 4.4 -3.9 11.2 l1.3 -1 q-.1 -5.6 3.6 -9 z" ${HAAR2}/>` : '')
+        + '<circle cx="20" cy="17" r="1.8" fill="#d9412b"/>';
+    }
+    if (w.form === 'locken') {
+      return [[22, 14, 5], [27, 9, 5], [33, 7, 5], [39, 9, 5], [43, 14, 4.2], [21, 20, 4]]
+        .map(([x, y, r], i) => `<circle cx="${x}" cy="${y}" r="${r}" ${straehne && (i === 2 || i === 4) ? HAAR2 : HAAR}/>`).join('');
+    }
+    return kurz;
+  }
+
+  function kopf(w) {
+    if (!w || w.id === 'kopf-ohne') return '';
+    if (w.id === 'kopf-kappe') {
+      return '<path d="M20.5 15 q0-10 11.5-10 q11.5 0 11.5 10 z" fill="#d9412b"/>'
+        + '<path d="M40 13 h10 q1.5 2.5 -1 3.5 h-9 z" fill="#b8321f"/>';
+    }
+    if (w.id === 'kopf-muetze') {
+      // Weihnachtsmuetze: rote Zipfelmuetze mit weissem Rand und Bommel, die Spitze haengt zur Seite
+      return '<path d="M21.5 13 Q21.5 3.5 32.5 3 Q41 3 46 9.5 Q49 13 50 18 Q43.5 12.5 42 13 Z" fill="#d9412b"/>'
+        + '<path d="M21.5 13 Q21.5 3.5 32.5 3 Q38 3 42.5 6 Q33 5.5 28 8 Q24 10 23.5 13 Z" fill="#e8584a"/>'
+        + '<rect x="19.5" y="11.8" width="25" height="5" rx="2.5" fill="#ffffff" stroke="#e3e8ef" stroke-width=".8"/>'
+        + '<circle cx="50" cy="18.5" r="3" fill="#ffffff" stroke="#e3e8ef" stroke-width=".8"/>';
+    }
+    return '<path d="M22 12 L24 2 L28 7 L32 0 L36 7 L40 2 L42 12 Z" fill="#f2c230" stroke="#b8860b" stroke-width="1"/>'
+      + '<circle cx="32" cy="8" r="1.8" fill="#d9412b"/>';
+  }
+
+  function accessoire(w) {
+    if (!w || w.id === 'acc-ohne') return '';
+    if (w.id === 'acc-brille') {
+      return '<g fill="none" stroke="#1f2712" stroke-width="1.3"><circle cx="31" cy="18.5" r="3.1"/>'
+        + '<circle cx="38" cy="18.5" r="3.1"/><path d="M34.1 18.5 h0.8 M27.9 18 l-6 -1.2"/></g>';
+    }
+    return '<path d="M24 26.5 h16 v4.5 h-16 z" fill="#c0392b"/><path d="M25.5 30 h4.5 v10 h-4.5 z" fill="#a93226"/>';
+  }
+
+  const ZEICHNER = { basis, oberteil, haare, kopf, accessoire };
+
+  // ------------------------------------------------------------------ Lehrer-Avatar (nur Lehrkraefte, Art "figur")
+  // Fest gestaltet, ohne Shop-Teile: Lehrer im Sakko mit Krawatte und Kaffeebecher, Lehrerin in Strickjacke mit
+  // Dutt, Bleistift und Schluesselband; beide halten ein Buch. Blick nach rechts wie alle Avatare.
+  const LEHRER_FIGUREN = ['figur-lehrer', 'figur-lehrerin'];
+
+  function lehrerInnen(id) {
+    const w = id === 'figur-lehrerin';
+    const haut = w ? '#f1c7a3' : '#e8b48c';
+    const hautD = w ? '#d9a882' : '#cf9a72';
+    const jacke = w ? '#2f7f7a' : '#6b4f3a';
+    const jackeD = w ? '#23625e' : '#523b2a';
+    const jackeH = w ? '#4fa39d' : '#8a6a50';
+    const haar = w ? '#7b3a22' : '#8b8178';
+    const haarD = w ? '#5c2a17' : '#6b625a';
+    let s = '<ellipse cx="32" cy="61.2" rx="12.5" ry="2" fill="rgba(0,0,0,.18)"/>';
+    // Beine: Lehrer in Stoffhose, Lehrerin mit Rock und dunkler Strumpfhose
+    if (w) {
+      s += '<rect x="25" y="49" width="5.5" height="9" fill="#3b3f4a"/><rect x="33.5" y="49" width="5.5" height="9" fill="#3b3f4a"/>'
+        + '<path d="M24 56.5 h7.5 q1.4 0 1.4 1.7 v1.5 h-10.3 v-1.3 q0-1.9 1.4-1.9 z" fill="#7a2e2e"/>'
+        + '<path d="M33 56.5 h7.5 q2.6 0 2.6 2.1 v1.1 h-10.1 z" fill="#7a2e2e"/>';
+    } else {
+      s += '<path d="M24.5 45 h6.5 v12 h-6.5 z" fill="#4a4f5c"/><path d="M33 45 h6.5 v12 h-6.5 z" fill="#4a4f5c"/>'
+        + '<path d="M24.5 45 h2 v12 h-2 z" fill="#3a3e49"/><path d="M33 45 h2 v12 h-2 z" fill="#3a3e49"/>'
+        + '<path d="M23 56.5 h8.5 q1.5 0 1.5 1.8 v1.4 h-11.5 v-1.2 q0-2 1.5-2 z" fill="#5b3a22"/>'
+        + '<path d="M32.5 56.5 h8.5 q2.8 0 2.8 2.2 v1 h-11.3 z" fill="#5b3a22"/>'
+        + '<path d="M24 57.3 h6 M34 57.3 h6" stroke="#8a5d3b" stroke-width=".8" stroke-linecap="round"/>';
+    }
+    // Lange Aermel (hinten dunkler) und Haende
+    s += `<path d="M20.5 31.5 Q17.6 37 17.2 44" stroke="${jackeD}" stroke-width="5.4" stroke-linecap="round" fill="none"/>`
+      + `<path d="M43.5 31.5 Q46.4 37 46.8 43" stroke="${jacke}" stroke-width="5.4" stroke-linecap="round" fill="none"/>`;
+    // Kaffeebecher in der hinteren Hand
+    s += '<path d="M12.2 41.6 h5.6 v5.8 q0 1.4 -1.4 1.4 h-2.8 q-1.4 0 -1.4 -1.4 z" fill="#fff" stroke="#c9ccd2" stroke-width=".7"/>'
+      + '<path d="M12.3 43 q-2.2 0 -2.2 1.9 q0 1.9 2.2 1.9" fill="none" stroke="#c9ccd2" stroke-width="1"/>'
+      + '<path d="M12.2 43.2 h5.6" stroke="#7f9a0f" stroke-width="1.4"/>'
+      + '<path d="M14 39.8 q-1 -1.3 0 -2.6 M16.2 39.8 q1 -1.3 0 -2.6" stroke="#b9bcc4" stroke-width=".7" fill="none" stroke-linecap="round"/>'
+      + `<circle cx="17.2" cy="45.2" r="2.6" fill="${haut}"/>`;
+    // Rumpf
+    s += `<path d="M21.5 29.5 q10.5 -2.6 21 0 L43 48 q-11 1.6 -22 0 Z" fill="${jacke}"/>`
+      + `<path d="M21.5 29.8 L21 48 q1.6 .25 3.2 .4 L25 30 z" fill="${jackeD}"/>`;
+    if (w) {
+      // Bluse, offene Strickjacke mit Knopfleiste, Rock
+      s += '<path d="M27.5 28.8 Q32 33 36.5 28.8 L35.5 48.5 H28.5 Z" fill="#f6efe1"/>'
+        + `<path d="M27.5 28.8 L28.6 48.6 M36.5 28.8 L35.4 48.6" stroke="${jackeD}" stroke-width="1.2"/>`
+        + `<path d="M24 34 v12 M40 34 v12" stroke="${jackeH}" stroke-width=".7" opacity=".7"/>`
+        + '<path d="M21.6 47 L19.8 53.5 H44.2 L42.4 47 Z" fill="#374a6d"/><path d="M22 49.5 h20" stroke="#2c3b58" stroke-width=".8"/>'
+        + '<path d="M29 29.6 L31.2 39.5 M35 29.6 L32.8 39.5" stroke="#2e86c1" stroke-width="1"/>'
+        + '<rect x="29.6" y="39.2" width="4.8" height="6" rx=".8" fill="#fff" stroke="#2e86c1" stroke-width=".8"/>'
+        + '<rect x="30.5" y="40.3" width="3" height="2" fill="#a3c614"/><path d="M30.5 43.5 h3" stroke="#9aa3ad" stroke-width=".6"/>';
+    } else {
+      // Hemd, Krawatte, Revers, Knoepfe, Einstecktuch
+      s += '<path d="M28 29 L32 38.5 L36 29 Z" fill="#dfe9f5"/>'
+        + '<path d="M31.1 30.2 h1.8 l.9 6.6 l-1.8 2.1 l-1.8 -2.1 z" fill="#b03a2e"/><path d="M31.1 30.2 h1.8 l-.2 1.6 h-1.4 z" fill="#8e2c22"/>'
+        + `<path d="M28 29 L32 38.5 L27.3 33.5 Z M36 29 L32 38.5 L36.7 33.5 Z" fill="${jackeD}"/>`
+        + `<circle cx="33.4" cy="41.5" r=".9" fill="${jackeD}"/><circle cx="33.4" cy="45" r=".9" fill="${jackeD}"/>`
+        + '<path d="M37.3 35.2 l2.6 -.6 l.4 1.6 h-3 z" fill="#f2c94c"/>'
+        + `<path d="M39 31 q2.6 4 2.2 12" stroke="${jackeH}" stroke-width="1" fill="none" stroke-linecap="round" opacity=".7"/>`;
+    }
+    // Buch in der vorderen Hand
+    s += '<g transform="rotate(-8 48 44)"><rect x="44.8" y="38.8" width="7.2" height="9.6" rx=".8" fill="#2e6db0"/>'
+      + '<rect x="44.8" y="38.8" width="1.4" height="9.6" fill="#1f4f85"/><path d="M47.6 41.5 h3 M47.6 43 h2.2" stroke="#cfe0f5" stroke-width=".7"/>'
+      + '<path d="M52 39.4 v8.6" stroke="#f4f1e8" stroke-width=".9"/></g>'
+      + `<circle cx="46.8" cy="44.8" r="2.6" fill="${haut}"/>`;
+    // Kopf
+    s += `<path d="M29.5 25 h5 v5.5 h-5 z" fill="${hautD}"/>`
+      + `<circle cx="24.6" cy="19.5" r="2.5" fill="${haut}"/><circle cx="24.6" cy="19.5" r="1.1" fill="${hautD}"/>`
+      + `<circle cx="32.5" cy="17.5" r="11.6" fill="${haut}"/>`
+      + `<path d="M21.3 21 q2.5 8.3 11.2 8.3 q-6.4 -2 -8.4 -9.3 z" fill="${hautD}"/>`
+      + '<ellipse cx="36.5" cy="11.6" rx="3.8" ry="2" fill="#fff" opacity=".22"/>';
+    if (!w) {
+      // gepflegter grauer Bart, Schnurrbart
+      s += `<path d="M22.6 20.5 q1.3 9 10 9 q8 0 10.2 -7 q-1.4 1.6 -3 1.7 q-2.8 3.4 -7.6 3.2 q-5.6 -.3 -7.6 -6.6 z" fill="${haar}"/>`
+        + `<path d="M34.2 22.6 q2.9 -1.4 5.8 0 q-1.4 1.1 -2.9 .5 q-1.5 .6 -2.9 -.5 z" fill="${haarD}"/>`;
+    }
+    for (const x of [32.6, 39.6]) {
+      s += `<ellipse cx="${x}" cy="18.6" rx="1.8" ry="2.2" fill="#fff"/><circle cx="${x + .5}" cy="18.9" r="1.4" fill="#2a1f14"/>`
+        + `<circle cx="${x + 1}" cy="18.2" r=".5" fill="#fff"/>`;
+    }
+    s += `<path d="M30.8 14.6 q1.8 -1 3.6 -.2 M38 14.4 q1.8 -.8 3.4 .2" stroke="${haarD}" stroke-width="1.1" fill="none" stroke-linecap="round"/>`
+      + `<path d="M42.6 19.8 q1.6 1.2 .1 2" stroke="${hautD}" stroke-width="1" fill="none" stroke-linecap="round"/>`
+      + `<path d="M34.5 ${w ? 24 : 24.6} q2.8 1.8 5.6 0" fill="none" stroke="#6b2b1f" stroke-width="1.2" stroke-linecap="round"/>`
+      + '<ellipse cx="29.6" cy="22.2" rx="1.9" ry="1.1" fill="#ff7a7a" opacity=".3"/>';
+    // Brille: eckig beim Lehrer, rund und rot bei der Lehrerin
+    s += w
+      ? '<g fill="rgba(200,230,255,.2)" stroke="#c0392b" stroke-width="1.1"><circle cx="32.9" cy="18.7" r="3.1"/><circle cx="40" cy="18.7" r="3.1"/></g>'
+        + '<path d="M36 18.5 h.8 M29.8 18.2 l-4.7 -1" stroke="#c0392b" stroke-width="1.1" fill="none"/>'
+      : '<g fill="rgba(200,230,255,.2)" stroke="#2b2b30" stroke-width="1.2"><rect x="29.7" y="16.4" width="6.2" height="4.6" rx="1.3"/>'
+        + '<rect x="36.8" y="16.4" width="6" height="4.6" rx="1.3"/></g><path d="M35.9 18.4 h.9 M29.7 18 l-4.6 -.9" stroke="#2b2b30" stroke-width="1.2" fill="none"/>';
+    // Haare
+    if (w) {
+      s += `<circle cx="22.5" cy="9.5" r="5.2" fill="${haar}"/>`
+        + '<path d="M17.5 5.5 L27.5 13" stroke="#f2c230" stroke-width="1.6" stroke-linecap="round"/><path d="M17.3 5.3 l1.2 .9" stroke="#e98fa0" stroke-width="1.7" stroke-linecap="round"/>'
+        + '<path d="M27.4 13 l1.3 1" stroke="#3b2b20" stroke-width="1" stroke-linecap="round"/>'
+        + `<path d="M20.8 19.5 q-1.6 -14 11.7 -14 q11.5 0 12 10.5 q-5.5 -6.5 -13 -4.2 q-4.5 1.6 -6.2 8 q-1.6 0 -2.6 1 q-.9 -.6 -1.9 -1.3 z" fill="${haar}"/>`
+        + `<path d="M21 20 q-.8 5 1.5 8.5 q1.5 -2.5 1 -7 z" fill="${haarD}"/>`
+        + '<path d="M28 8.3 q4 -2 8.6 -.5" stroke="#a65a3b" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
+        + '<circle cx="24.6" cy="22.5" r=".9" fill="#f2c230"/>';
+    } else {
+      s += `<path d="M20.6 19 q-1.6 -13.8 11.9 -13.8 q12.3 0 12 10.6 q-3 -2.6 -7 -2.6 l-1 -2 q-1.6 2.4 -6.3 2.4 q-5.2 .2 -6.8 6.2 q-1 -.4 -2.8 -.8 z" fill="${haar}"/>`
+        + `<path d="M21 19.5 q-.3 -4 1.2 -6.5 q.3 3.2 .9 6.4 z" fill="#b3aca5"/>`
+        + '<path d="M27 8.4 q4 -2 8.5 -.6" stroke="#b9b2aa" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+    }
+    return s;
+  }
+
+  /** Innenteil eines Avatars (viewBox 0 0 64 64), z. B. zum Einbetten in eine Welt. */
+  function avatarInnen(ausruestung, blick) {
+    const links = blick === 'links';
+    if (LEHRER_FIGUREN.includes(ausruestung.figur)) {
+      const lehrer = lehrerInnen(ausruestung.figur);
+      return links ? `<g transform="translate(64 0) scale(-1 1)">${lehrer}</g>` : `<g>${lehrer}</g>`;
+    }
+    const farbe = ware(ausruestung.haarfarbe) || {};
+    const stil = `--cv-haut:${(ware(ausruestung.basis) || {}).haut || '#e0ac7e'};`
+      + `--cv-haar:${farbe.haar || '#6b3f1f'};--cv-haar2:${farbe.straehne || farbe.haar || '#6b3f1f'}`;
+    let inhalt = '';
+    for (const ebene of EBENEN) {
+      const w = ware(ausruestung[ebene]);
+      const svg = ZEICHNER[ebene](w, farbe);
+      // Jede Ebene einzeln spiegeln, damit die Reihenfolge bleibt; Schrift bleibt lesbar.
+      inhalt += links && !(w && w.nicht_spiegeln) ? `<g transform="translate(64 0) scale(-1 1)">${svg}</g>` : svg;
+    }
+    return `<g style="${stil}">${inhalt}</g>`;
+  }
+
+  function avatarSvg(ausruestung, { groesse = 64, blick = 'rechts', klasse = '' } = {}) {
+    return `<svg class="cv-avatar ${klasse}" viewBox="0 0 64 64" width="${groesse}" height="${groesse}" aria-hidden="true">`
+      + avatarInnen(ausruestung, blick) + '</svg>';
+  }
+
+  // ------------------------------------------------------------------ Begleiter (32x32, Blick nach rechts)
+  const BEGLEITER = {
+    'beg-katze': `<path d="M6 21 q-5 -3 -3 -10" fill="none" stroke="#d9822b" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="14" cy="22" rx="9" ry="5.5" fill="#f0a04b"/>
+      <rect x="8" y="25" width="3" height="5" rx="1.5" fill="#d9822b"/><rect x="17" y="25" width="3" height="5" rx="1.5" fill="#d9822b"/>
+      <circle cx="23" cy="15" r="6" fill="#f0a04b"/>
+      <path d="M18.5 11 l1 -6 l4 4 z M24 9 l4 -4 l1 6 z" fill="#d9822b"/>
+      <circle cx="25.5" cy="14.5" r="1.1" fill="#1f2712"/><path d="M28 17 h2.5" stroke="#1f2712" stroke-width=".8"/>`,
+    'beg-robo': `<line x1="20" y1="4" x2="20" y2="1" stroke="#5b6b7c" stroke-width="1.5"/><circle cx="20" cy="1.5" r="1.4" fill="#e74c3c"/>
+      <rect x="13" y="4" width="13" height="10" rx="2.5" fill="#b0bccb"/>
+      <circle cx="22.5" cy="9" r="2" fill="#2ee6d6"/>
+      <rect x="9" y="15" width="15" height="11" rx="3" fill="#9aa7b5"/>
+      <rect x="12" y="18" width="6" height="3" rx="1" fill="#5b6b7c"/>
+      <circle cx="12" cy="28" r="3" fill="#3b4a5a"/><circle cx="21" cy="28" r="3" fill="#3b4a5a"/>`,
+    // Saisonware (Dezember): kleiner Schneemann mit Zylinder und rotem Schal
+    'beg-schneemann': `<path d="M7 21 l-4.5 -3 M21 21 l4.5 -3" stroke="#6b3f1f" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="14" cy="23" r="7.5" fill="#ffffff" stroke="#b6c7dd" stroke-width="1"/>
+      <circle cx="16" cy="12.5" r="5.5" fill="#ffffff" stroke="#b6c7dd" stroke-width="1"/>
+      <rect x="11" y="6" width="10" height="2" rx="1" fill="#2b2f3d"/><rect x="13" y="1" width="6" height="5.5" rx="1" fill="#2b2f3d"/>
+      <circle cx="17" cy="11.5" r=".9" fill="#1f2712"/><circle cx="20.5" cy="11.5" r=".9" fill="#1f2712"/>
+      <path d="M19 13.2 l6 1 l-6 1.2 z" fill="#f08a24"/>
+      <rect x="10.5" y="16.8" width="11" height="2.6" rx="1.3" fill="#d9412b"/><rect x="10.5" y="18" width="2.6" height="5" rx="1" fill="#c0392b"/>
+      <circle cx="15" cy="22" r=".9" fill="#1f2712"/><circle cx="15" cy="26" r=".9" fill="#1f2712"/>`,
+    'beg-drache': `<path d="M4 22 q-3 -2 -1 -6 q2 3 5 3 z" fill="#2e7d32"/>
+      <path d="M12 16 l3 -10 l5 9 z" fill="#1b5e20"/>
+      <ellipse cx="14" cy="21" rx="9" ry="6" fill="#4caf50"/>
+      <rect x="9" y="24" width="3" height="6" rx="1.5" fill="#2e7d32"/><rect x="17" y="24" width="3" height="6" rx="1.5" fill="#2e7d32"/>
+      <ellipse cx="24" cy="14" rx="6" ry="5" fill="#4caf50"/>
+      <path d="M21 9.5 l1 -4 l2 3.5 z" fill="#f2c230"/>
+      <circle cx="26" cy="13" r="1.1" fill="#1f2712"/><path d="M29.5 15.5 q2 -.5 2.5 1" fill="none" stroke="#e67e22" stroke-width="1"/>`,
+  };
+
+  function begleiterInnen(id, blick) {
+    const svg = BEGLEITER[id] || '';
+    return blick === 'links' ? `<g transform="translate(32 0) scale(-1 1)">${svg}</g>` : svg;
+  }
+
+  function begleiterSvg(id, { groesse = 32, blick = 'rechts', klasse = '' } = {}) {
+    if (!BEGLEITER[id]) return '';
+    return `<svg class="cv-begleiter ${klasse}" viewBox="0 0 32 32" width="${groesse}" height="${groesse}" aria-hidden="true">`
+      + begleiterInnen(id, blick) + '</svg>';
+  }
+
+  // ------------------------------------------------------------------ Turtle (Draufsicht, Mitte 0/0, Blick nach +x)
+  function turtleGruppe(wareId) {
+    const w = ware(wareId) || ware('turtle-gruen');
+    return `<g class="cv-turtle">
+      <ellipse cx="5" cy="-7.5" rx="3.2" ry="2.3" fill="${w.haut}"/><ellipse cx="5" cy="7.5" rx="3.2" ry="2.3" fill="${w.haut}"/>
+      <ellipse cx="-6" cy="-7.5" rx="3.2" ry="2.3" fill="${w.haut}"/><ellipse cx="-6" cy="7.5" rx="3.2" ry="2.3" fill="${w.haut}"/>
+      <path d="M-10 0 l-5 2 v-4 z" fill="${w.haut}"/>
+      <circle cx="11.5" cy="0" r="4.2" fill="${w.haut}"/>
+      <circle cx="13" cy="-1.8" r=".9" fill="#1f2712"/><circle cx="13" cy="1.8" r=".9" fill="#1f2712"/>
+      <ellipse cx="0" cy="0" rx="10" ry="8" fill="${w.panzer}" stroke="#1f2712" stroke-width=".8"/>
+      <path d="M-4 -3.5 h8 l2.5 3.5 -2.5 3.5 h-8 l-2.5 -3.5 z" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
+    </g>`;
+  }
+
+  function turtleSvg(wareId, groesse = 48) {
+    return `<svg viewBox="-17 -12 34 24" width="${groesse}" height="${groesse * 0.7}" aria-hidden="true">${turtleGruppe(wareId)}</svg>`;
+  }
+
+  /** Spurfarbe fuer Strecke Nummer i. */
+  function spurFarbe(wareId, i) {
+    if (wareId === 'spur-regenbogen') return `hsl(${(i * 47) % 360} 80% 45%)`;
+    return '#1f2712';
+  }
+
+  // ------------------------------------------------------------------ Coins
+  function coinInnen(wareId) {
+    if (wareId === 'coin-stern') {
+      return '<circle cx="8" cy="8" r="7.3" fill="#7e57c2" stroke="#4a2f8a" stroke-width="1"/>'
+        + '<path d="M8 3 l1.5 3.2 3.5 .4 -2.6 2.3 .8 3.4 -3.2 -1.8 -3.2 1.8 .8 -3.4 -2.6 -2.3 3.5 -.4 z" fill="#fff3a8"/>';
+    }
+    return '<circle cx="8" cy="8" r="7.3" fill="#f2c230" stroke="#b8860b" stroke-width="1"/>'
+      + '<circle cx="8" cy="8" r="4.6" fill="none" stroke="#b8860b" stroke-width="1"/>'
+      + '<path d="M5.5 5 q1.5 -1.5 3.5 -1" fill="none" stroke="#fff6c8" stroke-width="1.1" stroke-linecap="round"/>';
+  }
+
+  function coinSvg(wareId, groesse = 20) {
+    return `<svg viewBox="0 0 16 16" width="${groesse}" height="${groesse}" aria-hidden="true">${coinInnen(wareId)}</svg>`;
+  }
+
+  // ------------------------------------------------------------------ Calliope (nur Vorschaubild fuer den Shop)
+  function calliopeIcon(wareId, groesse = 64) {
+    const w = ware(wareId) || ware('calliope-standard');
+    const herz = ['01010', '11111', '11111', '01110', '00100'];
+    let leds = '';
+    herz.forEach((zeile, y) => [...zeile].forEach((an, x) => {
+      leds += `<rect x="${22 + x * 4.4}" y="${20 + y * 4.4}" width="2.6" height="2.6" rx=".6" fill="${an === '1' ? '#ff4d4d' : '#55606e'}"/>`;
+    }));
+    return `<svg viewBox="0 0 64 64" width="${groesse}" height="${groesse}" aria-hidden="true">
+      <rect x="6" y="10" width="52" height="44" rx="12" fill="${w.platine}"/>
+      <circle cx="13" cy="32" r="4" fill="#d6dbe1"/><circle cx="51" cy="32" r="4" fill="#d6dbe1"/>${leds}</svg>`;
+  }
+
+  // ------------------------------------------------------------------ Deko fuers Banner (64x64, Boden bei y = 63)
+  const BLUMEN = [[12, 46, '#e74c3c'], [21, 42, '#f1c40f'], [30, 47, '#8e44ad'], [39, 41, '#e67e22'], [48, 45, '#ec7fb4'], [55, 49, '#f1c40f']];
+  const DEKO = {
+    'deko-blumen': '<ellipse cx="32" cy="60" rx="27" ry="4" fill="#6b4226"/>' + BLUMEN.map(([x, y, f]) =>
+      `<path d="M${x} 59 V${y}" stroke="#3f8f3a" stroke-width="1.6"/><circle cx="${x}" cy="${y}" r="3.6" fill="${f}"/>`
+      + `<circle cx="${x}" cy="${y}" r="1.3" fill="#fff6c8"/>`).join(''),
+    'deko-bank': `<rect x="12" y="50" width="3" height="13" fill="#4a4f57"/><rect x="49" y="50" width="3" height="13" fill="#4a4f57"/>
+      <rect x="8" y="48" width="48" height="4" rx="1" fill="#a0522d"/>
+      <rect x="10" y="36" width="44" height="3.5" rx="1" fill="#a0522d"/><rect x="10" y="41.5" width="44" height="3.5" rx="1" fill="#a0522d"/>
+      <rect x="13" y="34" width="2.5" height="16" fill="#4a4f57"/><rect x="48.5" y="34" width="2.5" height="16" fill="#4a4f57"/>`,
+    'deko-laterne': `<rect x="30.5" y="18" width="3" height="45" fill="#2b2b30"/><rect x="26" y="60" width="12" height="3" rx="1" fill="#2b2b30"/>
+      <circle cx="32" cy="12" r="9" fill="#fff3a8" opacity=".45"/>
+      <path d="M26 8 h12 l-2 10 h-8 z" fill="#ffe680" stroke="#2b2b30" stroke-width="1.5"/>
+      <path d="M24.5 8 h15 l-7.5 -5 z" fill="#2b2b30"/>`,
+    'deko-baum': `<rect x="28.5" y="38" width="7" height="25" rx="2" fill="#7a4a2a"/>
+      <circle cx="32" cy="22" r="15" fill="#3f8f3a"/><circle cx="21" cy="30" r="9" fill="#4caf50"/>
+      <circle cx="43" cy="30" r="9" fill="#4caf50"/><circle cx="34" cy="15" r="8" fill="#5cbf60"/>
+      <circle cx="24" cy="24" r="2" fill="#e74c3c"/><circle cx="40" cy="20" r="2" fill="#e74c3c"/>`,
+    'deko-tanne': `<rect x="29.5" y="52" width="5" height="11" fill="#6b4226"/>
+      <path d="M32 2 L46 22 H38 L50 38 H40 L54 54 H10 L24 38 H14 L26 22 H18 Z" fill="#2e6b3a"/>
+      <path d="M32 2 L46 22 H38 L50 38 H40 L54 54 H32 Z" fill="#245a30"/>`,
+    'deko-teich': `<ellipse cx="32" cy="57" rx="29" ry="6.5" fill="#5dade2"/><ellipse cx="32" cy="56" rx="24" ry="4" fill="#85c1e9"/>
+      <circle cx="6" cy="58" r="3" fill="#95a5a6"/><circle cx="58" cy="57" r="3.5" fill="#7f8c8d"/>
+      <ellipse cx="47" cy="58" rx="5" ry="1.8" fill="#27ae60"/>
+      <ellipse cx="24" cy="52" rx="7" ry="4" fill="#f4d03f"/><circle cx="30" cy="47" r="3.6" fill="#f4d03f"/>
+      <path d="M33 47 l3.5 1 l-3.5 1 z" fill="#e67e22"/><circle cx="31" cy="46" r=".8" fill="#1f2712"/>`,
+    'deko-brunnen': `<path d="M20 34 q12 -22 24 0" fill="none" stroke="#85c1e9" stroke-width="2" class="cv-deko-wasser"/>
+      <path d="M24 36 q8 -14 16 0" fill="none" stroke="#aed6f1" stroke-width="1.6" class="cv-deko-wasser"/>
+      <rect x="29" y="26" width="6" height="22" fill="#aab3bd"/><rect x="25" y="24" width="14" height="4" rx="1.5" fill="#8c96a1"/>
+      <path d="M8 46 H56 V61 Q32 65 8 61 Z" fill="#9aa3ad"/><ellipse cx="32" cy="46" rx="24" ry="4" fill="#5dade2"/>
+      <path d="M8 52 H56 M8 57 H56" stroke="#7f8a96" stroke-width="1"/>`,
+    'deko-haus': `<rect x="12" y="32" width="40" height="31" fill="#f4d03f"/>
+      <path d="M7 34 L32 12 L57 34 Z" fill="#c0392b"/><rect x="41" y="14" width="6" height="12" fill="#7f3b2a"/>
+      <rect x="28" y="46" width="9" height="17" rx="1" fill="#8e5a2b"/><circle cx="35" cy="55" r=".9" fill="#f4d03f"/>
+      <rect x="16" y="39" width="8" height="8" fill="#aed6f1" stroke="#fff" stroke-width="1.2"/>
+      <rect x="41" y="39" width="8" height="8" fill="#aed6f1" stroke="#fff" stroke-width="1.2"/>`,
+    'deko-fachwerk': `<rect x="12" y="28" width="40" height="35" fill="#fbf6ea"/>
+      <path d="M12 28 H52 M12 45 H52 M12 63 H52 M12 28 V63 M52 28 V63 M25 28 V63 M39 28 V63 M12 28 L25 45 M39 45 L52 28"
+        stroke="#4e342e" stroke-width="2.2" fill="none"/>
+      <path d="M8 30 L32 6 L56 30 Z" fill="#7b2d26"/>
+      <rect x="28" y="49" width="8" height="14" fill="#6d4c41"/>
+      <rect x="15" y="49" width="7" height="7" fill="#aed6f1"/><rect x="42" y="49" width="7" height="7" fill="#aed6f1"/>
+      <rect x="28" y="32" width="8" height="8" fill="#aed6f1"/>`,
+    'deko-muehle': '<path d="M24 63 L27 24 H37 L40 63 Z" fill="#e8dcc0"/><path d="M27 24 L32 16 L37 24 Z" fill="#8e5a2b"/>'
+      + '<rect x="29" y="50" width="6" height="13" rx="3" fill="#8e5a2b"/><rect x="29.5" y="34" width="5" height="5" fill="#aed6f1"/>'
+      + '<g class="cv-deko-fluegel">' + [0, 90, 180, 270].map(w => `<g transform="rotate(${w} 32 22)">`
+        + '<rect x="31" y="2" width="2" height="20" fill="#6d4c41"/>'
+        + '<rect x="33" y="4" width="6" height="15" fill="#f4f1e8" stroke="#6d4c41" stroke-width=".8"/></g>').join('')
+      + '<circle cx="32" cy="22" r="2.2" fill="#4e342e"/></g>',
+    'deko-burg': `<rect x="18" y="16" width="28" height="47" fill="#a6acaf"/>
+      <path d="M16 10 h6 v6 h4 v-6 h6 v6 h4 v-6 h6 v6 h4 v-6 h2 v8 H16 Z" fill="#909497"/>
+      <path d="M20 26 H44 M20 36 H44 M20 46 H44 M20 56 H44 M30 16 V26 M38 26 V36 M28 36 V46 M36 46 V56" stroke="#7b8285" stroke-width="1"/>
+      <path d="M27 63 V53 a5 5 0 0 1 10 0 V63 Z" fill="#5d4037"/><rect x="29.5" y="30" width="5" height="8" rx="2.5" fill="#2b2b30"/>
+      <rect x="31" y="0" width="1.5" height="11" fill="#4e342e"/><path d="M32.5 1 h10 l-3 3 l3 3 h-10 z" fill="#c0392b"/>`,
+  };
+
+  function dekoSvg(id, { groesse = 64, klasse = '' } = {}) {
+    if (!DEKO[id]) return '';
+    return `<svg class="cv-deko ${klasse}" viewBox="0 0 64 64" width="${groesse}" height="${groesse}" aria-hidden="true">${DEKO[id]}</svg>`;
+  }
+
+  // ------------------------------------------------------------------ Saison-Deko am Rand des Banners (Weihnachtszeit)
+  // Gehoert nicht zum Shop: Lebkuchenhaus, verschneite Tannen, Weihnachtsbaum und Schneemann stehen links und rechts neben dem Dorf.
+  const SCHNEE = '#ffffff';
+  const SAISON = {
+    'winter-gluehwein': `<ellipse cx="40" cy="62" rx="38" ry="3" fill="${SCHNEE}"/>
+      <rect x="8" y="28" width="64" height="34" fill="#9a6236"/>
+      <rect x="8" y="28" width="3" height="19" fill="#6b3f1f"/><rect x="69" y="28" width="3" height="19" fill="#6b3f1f"/>
+      <rect x="4" y="44" width="72" height="8" rx="1.5" fill="#d29a5b"/>
+      <rect x="6" y="52" width="68" height="10" fill="#7c4a22"/><path d="M6 57 H74 M24 52 V62 M42 52 V62 M60 52 V62" stroke="#5f3818" stroke-width="1"/>
+      <path d="M2 28 L40 8 L78 28 Z" fill="#c0392b"/><path d="M11.5 28 L40 8 L21.0 28 Z" fill="#ffffff"/><path d="M30.5 28 L40 8 L40.0 28 Z" fill="#ffffff"/><path d="M49.5 28 L40 8 L59.0 28 Z" fill="#ffffff"/><path d="M68.5 28 L40 8 L78.0 28 Z" fill="#ffffff"/><path d="M2.0 28 q4.75 7 9.5 0 z" fill="#c0392b"/><path d="M11.5 28 q4.75 7 9.5 0 z" fill="#ffffff"/><path d="M21.0 28 q4.75 7 9.5 0 z" fill="#c0392b"/><path d="M30.5 28 q4.75 7 9.5 0 z" fill="#ffffff"/><path d="M40.0 28 q4.75 7 9.5 0 z" fill="#c0392b"/><path d="M49.5 28 q4.75 7 9.5 0 z" fill="#ffffff"/><path d="M59.0 28 q4.75 7 9.5 0 z" fill="#c0392b"/><path d="M68.5 28 q4.75 7 9.5 0 z" fill="#ffffff"/>
+      <path d="M26 12 Q33 9.5 40 8 Q47 9.5 54 12 Q47 11 40 12.5 Q33 11 26 12 Z" fill="${SCHNEE}"/><circle cx="8" cy="31.5" r="1.5" fill="#ffd23f"/><circle cx="16" cy="31.5" r="1.5" fill="#ff6b5a"/><circle cx="24" cy="31.5" r="1.5" fill="#7be07b"/><circle cx="32" cy="31.5" r="1.5" fill="#6db8ff"/><circle cx="40" cy="31.5" r="1.5" fill="#ffd23f"/><circle cx="48" cy="31.5" r="1.5" fill="#ff6b5a"/><circle cx="56" cy="31.5" r="1.5" fill="#7be07b"/><circle cx="64" cy="31.5" r="1.5" fill="#6db8ff"/><circle cx="72" cy="31.5" r="1.5" fill="#ffd23f"/>
+      <rect x="27" y="33" width="26" height="9" rx="2" fill="#fff3d6" stroke="#8a5126" stroke-width="1"/>
+      <text x="40" y="39.7" text-anchor="middle" font-size="6.2" font-weight="700" fill="#8a1c1c" font-family="Segoe UI, Arial, sans-serif">Punsch</text>
+      <rect x="14" y="37" width="7" height="8" rx="1.3" fill="#e74c3c"/><path d="M21 39 q3.5 .5 0 4" fill="none" stroke="#e74c3c" stroke-width="1.4"/>
+      <path d="M17 35 q-1.6 -2 0 -4 M19.5 35 q-1.6 -2 0 -4" stroke="#ffffff" stroke-width="1" fill="none" opacity=".85"/>
+      <rect x="55" y="38" width="14" height="7" rx="2" fill="#7f8c8d"/><ellipse cx="62" cy="38" rx="7" ry="2" fill="#b3241d"/>
+      <path d="M59 36 q-1.6 -2 0 -4 M63 36 q-1.6 -2 0 -4 M66.5 36 q-1.6 -2 0 -4" stroke="#ffffff" stroke-width="1" fill="none" opacity=".85" class="cv-deko-wasser"/>`,
+    'winter-tanne': `<rect x="29.5" y="52" width="5" height="11" fill="#6b4226"/>
+      <path d="M32 2 L46 22 H38 L50 38 H40 L54 54 H10 L24 38 H14 L26 22 H18 Z" fill="#2e6b3a"/>
+      <path d="M32 2 L46 22 H38 L50 38 H40 L54 54 H32 Z" fill="#245a30"/>
+      <path d="M32 2 L38.5 11.5 Q35 9.5 32 11.5 Q29 9.5 25.5 11.5 Z" fill="${SCHNEE}"/>
+      <path d="M25 22 H39 L42 27 Q37 25 32 27.5 Q27 25 22 27 Z" fill="${SCHNEE}"/>
+      <path d="M22 38 H42 L46.5 44 Q39 41.5 32 44.5 Q25 41.5 17.5 44 Z" fill="${SCHNEE}"/>
+      <ellipse cx="32" cy="62" rx="24" ry="3" fill="${SCHNEE}"/>`,
+    'winter-lebkuchenhaus': `<ellipse cx="32" cy="62" rx="30" ry="3.2" fill="${SCHNEE}"/>
+      <rect x="12" y="34" width="40" height="28" fill="#b0743f"/>
+      <path d="M6 36 L32 12 L58 36 Z" fill="#8a5126"/>
+      <path d="M6 36 L32 12 L58 36" fill="none" stroke="${SCHNEE}" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M8 36 q3 5 6 0 q3 5 6 0 q3 5 6 0 q3 5 6 0 q3 5 6 0 q3 5 6 0 q3 5 6 0 q3 5 6 0" fill="none" stroke="${SCHNEE}" stroke-width="2.2" stroke-linecap="round"/>
+      <rect x="42" y="15" width="6" height="12" fill="#7a4620"/><rect x="41" y="13.5" width="8" height="3.4" rx="1.7" fill="${SCHNEE}"/>
+      <circle cx="22" cy="30" r="2.3" fill="#e74c3c"/><circle cx="32" cy="23" r="2.3" fill="#2ecc71"/><circle cx="42" cy="30.5" r="2.3" fill="#3498db"/>
+      <path d="M27 62 V51 a5 5 0 0 1 10 0 V62 Z" fill="#6b3a1a" stroke="${SCHNEE}" stroke-width="1.4"/>
+      <rect x="16" y="41" width="8" height="8" rx="1" fill="#ffd966" stroke="${SCHNEE}" stroke-width="1.6"/>
+      <rect x="40" y="41" width="8" height="8" rx="1" fill="#ffd966" stroke="${SCHNEE}" stroke-width="1.6"/>
+      <path d="M14 50 h12 M38 50 h12" stroke="${SCHNEE}" stroke-width="1.4"/>
+      <path d="M8 61 v-8 a2.2 2.2 0 1 1 4.4 0" fill="none" stroke="#e74c3c" stroke-width="2" stroke-linecap="round"/>
+      <path d="M8 59 l4 -3" stroke="${SCHNEE}" stroke-width="1.2"/>`,
+    'winter-baum': `<ellipse cx="32" cy="62" rx="28" ry="3" fill="${SCHNEE}"/>
+      <rect x="29" y="53" width="6" height="9" fill="#6b4226"/>
+      <path d="M32 8 L44 26 H38 L48 40 H40 L52 56 H12 L24 40 H16 L26 26 H20 Z" fill="#1f8a3f"/>
+      <path d="M32 8 L44 26 H38 L48 40 H40 L52 56 H32 Z" fill="#17722f"/>
+      <path d="M22 30 Q32 37 42 30" stroke="#ffd23f" fill="none" stroke-width="1.6" stroke-dasharray="2 2"/>
+      <path d="M17 46 Q32 54 47 46" stroke="#ffd23f" fill="none" stroke-width="1.6" stroke-dasharray="2 2"/>
+      <circle cx="28" cy="22" r="2.4" fill="#e74c3c"/><circle cx="36" cy="33" r="2.4" fill="#3498db"/><circle cx="25" cy="43" r="2.4" fill="#f1c40f"/>
+      <circle cx="35" cy="48" r="2.4" fill="#e74c3c"/><circle cx="43" cy="51" r="2.2" fill="#3498db"/><circle cx="19" cy="52" r="2.2" fill="#f1c40f"/>
+      <path transform="translate(32 7)" d="M0 -6.5 L1.9 -2 L6.4 -2 L2.8 1 L4 5.8 L0 3 L-4 5.8 L-2.8 1 L-6.4 -2 L-1.9 -2 Z" fill="#ffd23f" stroke="#e0a100" stroke-width=".8"/>
+      <rect x="4" y="54" width="10" height="8" fill="#e74c3c"/><path d="M9 54 v8 M4 58 h10" stroke="#ffd23f" stroke-width="1.4"/>
+      <rect x="50" y="56" width="10" height="6" fill="#3498db"/><path d="M55 56 v6 M50 59 h10" stroke="${SCHNEE}" stroke-width="1.3"/>`,
+  };
+
+  /** Dampfende Tasse Weihnachtspunsch (fuer den Avatar an der Gluehweinhuette), 20 x 20. */
+  function punschTasse(groesse = 20) {
+    return `<svg class="cv-tasse-svg" viewBox="0 0 20 20" width="${groesse}" height="${groesse}" aria-hidden="true">
+      <path d="M7 5 q-1.6 -2 0 -4 M10.5 5 q-1.6 -2 0 -4" stroke="#ffffff" stroke-width="1.3" fill="none" stroke-linecap="round" class="cv-deko-wasser"/>
+      <rect x="4" y="7" width="9" height="10" rx="2" fill="#e74c3c" stroke="#8a1c1c" stroke-width="1"/>
+      <path d="M13 9 q4.5 .5 0 6" fill="none" stroke="#8a1c1c" stroke-width="1.6"/>
+      <path d="M5 9.5 h7" stroke="#ff9f8f" stroke-width="1.2"/></svg>`;
+  }
+
+  function saisonSvg(id, { groesse = 64, klasse = '' } = {}) {
+    if (id === 'winter-schneemann') {
+      return `<svg class="cv-deko ${klasse}" viewBox="0 0 32 32" width="${groesse}" height="${groesse}" aria-hidden="true">${BEGLEITER['beg-schneemann']}</svg>`;
+    }
+    if (!SAISON[id]) return '';
+    const breit = id === 'winter-gluehwein' ? 80 : 64;   // die Huette ist breiter als hoch
+    return `<svg class="cv-deko ${klasse}" viewBox="0 0 ${breit} 64" width="${groesse * breit / 64}" height="${groesse}" aria-hidden="true">${SAISON[id]}</svg>`;
+  }
+
+  // ------------------------------------------------------------------ Jubel-Effekte (Vorschaubild, 64x64)
+  const ZUFALL = [[10, 14], [26, 8], [44, 12], [54, 26], [16, 30], [34, 24], [48, 42], [8, 46], [28, 44], [40, 56], [20, 56], [56, 54]];
+  const EFFEKT_FARBEN = {
+    'effekt-konfetti': ['#a3c02a', '#fbbf24', '#f87171', '#60a5fa', '#f472b6'],
+    'effekt-pixel': ['#0f380f', '#306230', '#8bac0f', '#9bbc0f'],
+    'effekt-sterne': ['#fbbf24', '#f59e0b', '#fde68a'],
+    'effekt-herzen': ['#ef4444', '#f472b6', '#be123c'],
+    'effekt-blasen': ['#7dd3fc', '#a5b4fc', '#99f6e4'],
+    'effekt-feuerwerk': ['#f87171', '#fbbf24', '#34d399', '#60a5fa', '#c084fc'],
+    'effekt-weihnacht': ['#dc2626', '#7dd3fc', '#fbbf24'],
+  };
+  function effektTeil(id, x, y, f, i) {
+    if (id === 'effekt-pixel') return `<rect x="${x - 3}" y="${y - 3}" width="6" height="6" fill="${f}"/>`;
+    if (id === 'effekt-sterne') return `<path transform="translate(${x} ${y}) scale(.9)" d="M0 -6 L1.8 -1.8 L6 -1.8 L2.6 1 L3.8 5.6 L0 2.8 L-3.8 5.6 L-2.6 1 L-6 -1.8 L-1.8 -1.8 Z" fill="${f}"/>`;
+    if (id === 'effekt-weihnacht') {
+      if (i % 3 === 0) return `<g transform="translate(${x} ${y}) scale(.8)"><path d="M3 7 V-3 a3.5 3.5 0 0 0 -7 0" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><path d="M3 7 V-3 a3.5 3.5 0 0 0 -7 0" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="1.5 2.5"/></g>`;
+      if (i % 3 === 1) return `<path transform="translate(${x} ${y})" d="M0 -5 V5 M-4.3 -2.5 L4.3 2.5 M-4.3 2.5 L4.3 -2.5" stroke="${f}" stroke-width="1.6" stroke-linecap="round"/>`;
+      return `<path transform="translate(${x} ${y}) scale(.9)" d="M0 -6 L1.8 -1.8 L6 -1.8 L2.6 1 L3.8 5.6 L0 2.8 L-3.8 5.6 L-2.6 1 L-6 -1.8 L-1.8 -1.8 Z" fill="${f}"/>`;
+    }
+    if (id === 'effekt-herzen') return `<path transform="translate(${x} ${y})" d="M0 4 C-6 -1 -4 -6 0 -3 C4 -6 6 -1 0 4 Z" fill="${f}"/>`;
+    if (id === 'effekt-blasen') return `<circle cx="${x}" cy="${y}" r="${3 + (i % 3) * 1.5}" fill="${f}" fill-opacity=".35" stroke="${f}" stroke-width="1"/>`;
+    return `<rect x="${x - 1.5}" y="${y - 4}" width="3" height="8" rx="1" fill="${f}" transform="rotate(${(i * 47) % 180} ${x} ${y})"/>`;
+  }
+  function effektSvg(id, groesse = 64) {
+    const farben = EFFEKT_FARBEN[id];
+    if (!farben) return '';
+    let innen = '';
+    if (id === 'effekt-feuerwerk') {
+      [[20, 22], [44, 30]].forEach(([cx, cy], k) => {
+        for (let i = 0; i < 10; i += 1) {
+          const w = i * Math.PI / 5;
+          innen += `<line x1="${cx + Math.cos(w) * 4}" y1="${cy + Math.sin(w) * 4}" x2="${cx + Math.cos(w) * 12}" y2="${cy + Math.sin(w) * 12}"`
+            + ` stroke="${farben[(i + k) % farben.length]}" stroke-width="2" stroke-linecap="round"/>`;
+        }
+      });
+      innen += '<path d="M32 62 V44" stroke="#c4a35a" stroke-width="2" stroke-dasharray="2 3"/>';
+    } else {
+      innen = ZUFALL.map(([x, y], i) => effektTeil(id, x, y, farben[i % farben.length], i)).join('');
+    }
+    return `<svg class="cv-effekt" viewBox="0 0 64 64" width="${groesse}" height="${groesse}" aria-hidden="true">${innen}</svg>`;
+  }
+
+  /** Vorschaubild einer Ware im Shop: Avatar-Teile am eigenen Avatar. */
+  function wareVorschau(w, ausruestung) {
+    if (w.art === 'figur') return avatarSvg({ ...ausruestung, figur: w.id }, { groesse: 72 });
+    // Avatar-Teile immer am Schueler-Avatar zeigen - auch wenn eine Lehrkraft gerade den Lehrer-Avatar traegt
+    if (AVATAR_ARTEN.includes(w.art)) return avatarSvg({ ...ausruestung, figur: null, [w.art]: w.id }, { groesse: 72 });
+    if (w.art === 'begleiter') return begleiterSvg(w.id, { groesse: 64 });
+    if (w.art === 'turtle') return turtleSvg(w.id, 72);
+    if (w.art === 'coin') return coinSvg(w.id, 48);
+    if (w.art === 'calliope') return calliopeIcon(w.id, 72);
+    if (w.art === 'deko') return dekoSvg(w.id, { groesse: 72 });
+    if (w.art === 'effekt') return effektSvg(w.id, 72);
+    if (w.art === 'spur') {
+      const pfad = [0, 1, 2, 3, 4].map(i =>
+        `<line x1="${6 + i * 11}" y1="${i % 2 ? 40 : 20}" x2="${17 + i * 11}" y2="${i % 2 ? 20 : 40}" stroke="${spurFarbe(w.id, i)}" stroke-width="3" stroke-linecap="round"/>`).join('');
+      return `<svg viewBox="0 0 64 60" width="72" height="68" aria-hidden="true">${pfad}</svg>`;
+    }
+    return '';
+  }
+
+  root.CvGrafik = {
+    ARTEN, WAREN, EBENEN, AVATAR_ARTEN, ware,
+    avatarInnen, avatarSvg, begleiterInnen, begleiterSvg,
+    turtleGruppe, turtleSvg, spurFarbe, coinInnen, coinSvg, calliopeIcon, dekoSvg, saisonSvg, punschTasse, effektSvg, wareVorschau,
+  };
+}(typeof self !== 'undefined' ? self : this));
 
 ;
 /* ===== Buch: codeventure/static/vendor/blockly/blockly_compressed.js ===== */
