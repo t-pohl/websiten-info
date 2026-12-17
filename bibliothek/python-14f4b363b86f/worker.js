@@ -5,7 +5,7 @@ try{Object.assign(exports,loadPyodide)}catch(_){}
 globalThis.loadPyodide=loadPyodide.loadPyodide;
 //# sourceMappingURL=pyodide.js.map
 
-/* Web Worker der Folie "pyeditor" – wie cv-worker.js im Buch, aber Pyodide kommt aus eingebetteten Daten
+/* Web Worker der Python-Folie (Bibliothek "python", worker.js) – wie cv-worker.js im Buch, aber Pyodide kommt aus eingebetteten Daten
  * (gzip + base64, mitgeschickt mit der Nachricht "init") statt aus dem Netz: Das Tafelbild laeuft offline.
  * pyodide.js steht beim Bauen direkt vor diesem Text. */
 let pyodide = null;

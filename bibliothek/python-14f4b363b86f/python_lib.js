@@ -1,9 +1,9 @@
-/* pyeditor_lib.js – GEBAUT von Python_Editor/bauen.py, nicht von Hand aendern.
-   Skripte des Interaktiven Lehrbuchs fuer die Tafelbild-Folie "pyeditor". */
+/* python_lib.js – von tafelbild aus dem Interaktiven Lehrbuch zusammengesetzt, nicht von Hand aendern.
+   Skripte des Buchs fuer die Python-Folie (art "python"). */
 ;
-window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAkAAAEALAAAAAABAAEAAAICTAEAOw==", "delete-icon.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjQiIGZpbGw9IiMwNDFFNDkiPjxwYXRoIGQ9Ik0yODAtMTIwcS0zMyAwLTU2LjUtMjMuNVQyMDAtMjAwdi01MjBoLTQwdi04MGgyMDB2LTQwaDI0MHY0MGgyMDB2ODBoLTQwdjUyMHEwIDMzLTIzLjUgNTYuNVQ2ODAtMTIwSDI4MFptNDAwLTYwMEgyODB2NTIwaDQwMHYtNTIwWk0zNjAtMjgwaDgwdi0zNjBoLTgwdjM2MFptMTYwIDBoODB2LTM2MGgtODB2MzYwWk0yODAtNzIwdjUyMC01MjBaIi8+PC9zdmc+", "dropdown-arrow.svg": "data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMi43MSIgaGVpZ2h0PSI4Ljc5IiB2aWV3Qm94PSIwIDAgMTIuNzEgOC43OSI+PHRpdGxlPmRyb3Bkb3duLWFycm93PC90aXRsZT48ZyBvcGFjaXR5PSIwLjEiPjxwYXRoIGQ9Ik0xMi43MSwyLjQ0QTIuNDEsMi40MSwwLDAsMSwxMiw0LjE2TDguMDgsOC4wOGEyLjQ1LDIuNDUsMCwwLDEtMy40NSwwTDAuNzIsNC4xNkEyLjQyLDIuNDIsMCwwLDEsMCwyLjQ0LDIuNDgsMi40OCwwLDAsMSwuNzEuNzFDMSwwLjQ3LDEuNDMsMCw2LjM2LDBTMTEuNzUsMC40NiwxMiwuNzFBMi40NCwyLjQ0LDAsMCwxLDEyLjcxLDIuNDRaIiBmaWxsPSIjMjMxZjIwIi8+PC9nPjxwYXRoIGQ9Ik02LjM2LDcuNzlhMS40MywxLjQzLDAsMCwxLTEtLjQyTDEuNDIsMy40NWExLjQ0LDEuNDQsMCwwLDEsMC0yYzAuNTYtLjU2LDkuMzEtMC41Niw5Ljg3LDBhMS40NCwxLjQ0LDAsMCwxLDAsMkw3LjM3LDcuMzdBMS40MywxLjQzLDAsMCwxLDYuMzYsNy43OVoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=", "foldout-icon.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjQiIGZpbGw9IiMwNDFFNDkiPjxwYXRoIGQ9Ik00ODAtMzYwIDI4MC01NjBoNDAwTDQ4MC0zNjBaIi8+PC9zdmc+", "pilcrow.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAA+CAYAAABQmvmRAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAHYcAAB2HAY/l8WUAAAAYdEVYdFNvZnR3YXJlAHBhaW50Lm5ldCA0LjEuNv1OCegAAANjSURBVGhD7Zrdiw1hHMd3rXdrI6RtwwVWsrlAqZVw5aV150Jpb5Tc4Er5F4QQSV7CIhFJcoFEebmwKCU3UgiFC8r7+/p8z/M72mfOnHPmOGfGTJ1PfS525vd75ruzZ2eeec401KlTA/r6+pqwFTtwAS43u3AJLsS52I5jcIC1loXaFpyBK7DbNlcGjY04DTfhVfyAv81i5PfL7/gC7+NtvInX8BLewAf4HD/iL8yPq742i1EeihV0Nl5GDZQ0r3GkxSkNhUNwK/7A/8Ez7LQ4paFwMJ5T1z+gX1Afma+5n3y+YKkT8A17cSM2W5zSUKiPgc5sOfQReYj7cQ3Ox/E4FPULH8Mg+mfU/mZcpA0B7mCjRYkGDbOw1Fn4jAdxurWEwv4eFQeYZ7u1f6bb5NFru6ND00XXG8o9nGKlJaEu/sA0TMJiV4O72GKlZaE2kcDrXF8Bn7DdyiJBfSKBj7q+AnqsJDLqca0eNQ/8yPUVsNhKIkNPIoHfuz6PnzjaSiJDT7yBKdb1Mexi/8ZKKoK+2AMPx7DAj62kIuiLPbDucJotBXlpJRVBXyKf4Seuz0P392j39X7Qk0jgk67PQ3PTZVYSGXoSCbze9RWg+XDkpwZBfSKBJ2N+tt8f3a5XW1kkqI8/sKDpiustQFeQVRhp+kddYoE7sdj0Umf/OE7EksHZn1hgXd525dqLo7N9HnXGJ+BAa/8L25IJLGjU89yF3BDl0WXvFeoJeAfqyXot3sIg8QQWNOtWfSQ3TO2IL3AeBtGCxtPccNUTf2DBQMOwG69j2O07KskE7g+DjsOluBnPoB6dtIagRY+3mH/ED7ueJx84DA40CPVXGIFaGxuFJzBIOgKHwcEPuQweqQ58wGXwSHXgfS6DR6oD73UZPFIdeI/L4JHqwLtdBo9UB97pMnikOvB2l8Ej1YG3uQweqQ68xWXwSHVgzTWC1M9wzeDgmfsMZ+4qkbnrcObudJmbS2Rutpa5+XDmnjgy90wX+uW47db+OW6Th74aruzL8WrQwVCvvxxGvWoQRCtIWnvT6wVhq0laNT2FHTZkfHCQqXjaDlotGkOrn602fG1h4A0Ydkar5R122WFqAwOuzA0dH/p2dqwdrnoYrA01M9PSlBa5a+VZ1IsketulyQ5Xp45PQ8Mfso+5zQ0eDnMAAAAASUVORK5CYII=", "quote0.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAkCAQAAABY3hDnAAAABGdBTUEAALGPC/xhBQAAAAJiS0dEAP+Hj8y/AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH4gkXExow3xLKIAAAAiJJREFUSMe9ls1LlUEUxge5dCvqhn2YdeVCJEkaSosoLQ2tKBcihEQtQgkiKGoVLVwUBX1gi4K2EYhRGBRRCyGhFi0kCKGF0CJod+m/+LXwvjTn3Jkz46Zn/eNh3nPmed5xLiFaecZjWlyW2MA071ifBs/wB4DDWbb9/ARg3MZ284pCi2zO+LJCy7TFwQmkLpm2I/wW9KMwVmFW2dYZjpqWuYfWhRBYZUlhd9hijGBR0U/YEQL38kNg3+gxRtCuDrHCQBjc19hroWusW4PtAzaGwZo67ZC5sG18FfREDKyIadXpNW3LvBW2w3H0obA9mLi3V4TtqTg4IMATCduuRiJXdT4OVvjsgfcTtnIMr40FM+mBy7QnjE+KoXVa+13KDa9zbGLBo6ctdNQDf1FLGPeJbXTHwRaee+CHVJtyw6O/xMPu2MV3D72VrPKPYnEly9jP21jCuCpCf9VCD6mCnGOOeea5y/HmsdChYl/QM5xWTcEQcdU5K/936vu0Jr07bRoDvPHPTVtTW0t9ojXXGC5HZxxSkVsOiNyHtEI1OuOQunOmtqqjazgxXMxHz3n3eCFJXw9l30Kdc5RUwVu0Ku2Qprz1jecbdyXXN2pEpFk3/xX3+wTaJ0LyIkEPxmKtNavS16keVFKyH405BxqaMcO41+pZ37Yn69FovUXYz4zCnrI92oo1bqulvzT+PpTZwxEGGaGfrcmndomOBn2Mne5/6C/wePZF3qWi9AAAACV0RVh0ZGF0ZTpjcmVhdGUAMjAxOC0wOS0yM1QxOToyNjo0OCswMDowMBjAoqIAAAAldEVYdGRhdGU6bW9kaWZ5ADIwMTgtMDktMjNUMTk6MjY6NDgrMDA6MDBpnRoeAAAAAElFTkSuQmCC", "quote1.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAkCAQAAABY3hDnAAAAAmJLR0QA/4ePzL8AAAAJcEhZcwAACxMAAAsTAQCanBgAAAAHdElNRQffBQoVHjaJ96CTAAACc0lEQVRIx7WWz0tUURTHv28wHadMGquZfmCFlpUwElJT0gzpGBQhSrgoiIQ2QUF/QIuCIIsKEtoHUtQiimgVPGjTwn5QVJAIGbVQ0U21i+lF3xYz87z3ee89r0VndQ983vede849517gP5mnOsxgK+oRIMAM5r3f7k+ZRgcaESDAAua8sg1r5V2qNs8LbLWKruYYdbvGHSawSLMNG2U7OW2kz0XBHO02YNjbtJU+rYJJPnEIf2G7JpvgOF22exEt0G23NeEugX7MBgBIAMgLJ6ebGxVvvUDvxeaacFlAc+hWvIxAZ3CgJizbSdaF6yaRHuKKuMIpLAvXCyK9Bc0V4R8x0HS4nhXpMv5UhN/EQBdb/ysmxSy3AAnAm8SogDaA4XCZxZgonK7l+AZ8J/odgeLdwYPYQ471HHEc+vdcF+m+o5xz8EVtbDKFAkrYBOAXgBOK0gcc8WYioSSRRx+2V+kS1F/v8V7b93BGiWCKG4QdD0T3ZznHrENBcT/hm5BLdRYHrs5bjqzi+d5PZ7xJ7Ffcd44m4k6tGF1CIvQJfdgV8ZCyforPQiL60RauX+CVPYJ27TD1C/Fm+VahR1xn+r4CPqwMbofwZYV+xpV28Jh2V3cIsiWtGj128KD1cjTRu7SkXbGDvZqskAbmNFnfmgYOa7LP2eKULUbmifl5wxRHNXCCWefQOqvRU9xmBnv48R9kO/kyEm2bCVvDm5Gx53OVVbSZFyP0hHFE8fiSaXrJXjL2LpnD45aS8WrkQdXnLNipOI/GCrpWachb9hRU6Sb6IX2P7lcRB6t13RfrEstXO/KQjCb5iOfZGPN2TPC6vDPgL0FuY1v91jVtAAAAAElFTkSuQmCC", "resize-handle.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iOCIgdmlld0JveD0iMCAwIDggOCIgd2lkdGg9IjgiIGZpbGw9IiMwNDFFNDkiIHN0cm9rZT0iIzAwMCI+CjxnPjxsaW5lIHgxPSIyLjY3IiB5MT0iNyIgeDI9IjciIHkyPSIyLjY3Ij48L2xpbmU+PGxpbmUgeDE9IjUuMzMiIHkxPSI3IiB4Mj0iNyIgeTI9IjUuMzMiPjwvbGluZT48L2c+Cjwvc3ZnPgo=", "sprites.svg": "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiIHdpZHRoPSI5NnB4IiBoZWlnaHQ9IjEyNHB4Ij4KICA8c3R5bGUgdHlwZT0idGV4dC9jc3MiPgojYmFja2dyb3VuZCB7CiAgZmlsbDogbm9uZTsKfQouYXJyb3dzIHsKICBmaWxsOiAjMDAwOwogIHN0cm9rZTogbm9uZTsKfQouc2VsZWN0ZWQ+LmFycm93cyB7CiAgZmlsbDogI2ZmZjsKfQouY2hlY2ttYXJrIHsKICBmaWxsOiAjMDAwOwogIGZvbnQtZmFtaWx5OiBzYW5zLXNlcmlmOwogIGZvbnQtc2l6ZTogMTBwdDsKICB0ZXh0LWFuY2hvcjogbWlkZGxlOwp9Ci50cmFzaCB7CiAgZmlsbDogIzg4ODsKfQouem9vbSB7CiAgZmlsbDogbm9uZTsKICBzdHJva2U6ICM4ODg7CiAgc3Ryb2tlLXdpZHRoOiAyOwogIHN0cm9rZS1saW5lY2FwOiByb3VuZDsKfQouem9vbT4uY2VudGVyIHsKICBmaWxsOiAjODg4OwogIHN0cm9rZS13aWR0aDogMDsKfQogIDwvc3R5bGU+CiAgPHJlY3QgaWQ9ImJhY2tncm91bmQiIHdpZHRoPSI5NiIgaGVpZ2h0PSIxMjQiIHg9IjAiIHk9IjAiIC8+CgogIDxnPgogICAgPHBhdGggY2xhc3M9ImFycm93cyIgZD0iTSAxMywxLjUgMTMsMTQuNSAxLjc0LDggeiIgLz4KICAgIDxwYXRoIGNsYXNzPSJhcnJvd3MiIGQ9Ik0gMTcuNSwzIDMwLjUsMyAyNCwxNC4yNiB6IiAvPgogICAgPHBhdGggY2xhc3M9ImFycm93cyIgZD0iTSAzNSwxLjUgMzUsMTQuNSA0Ni4yNiw4IHoiIC8+CiAgPC9nPgogIDxnIGNsYXNzPSJzZWxlY3RlZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwgMTYpIj4KICAgIDxwYXRoIGNsYXNzPSJhcnJvd3MiIGQ9Ik0gMTMsMS41IDEzLDE0LjUgMS43NCw4IHoiIC8+CiAgICA8cGF0aCBjbGFzcz0iYXJyb3dzIiBkPSJNIDE3LjUsMyAzMC41LDMgMjQsMTQuMjYgeiIgLz4KICAgIDxwYXRoIGNsYXNzPSJhcnJvd3MiIGQ9Ik0gMzUsMS41IDM1LDE0LjUgNDYuMjYsOCB6IiAvPgogIDwvZz4KCiAgPHRleHQgY2xhc3M9ImNoZWNrbWFyayIgeD0iNTUuNSIgeT0iMjgiPiYjMTAwMDM7PC90ZXh0PgoKICA8ZyBjbGFzcz0idHJhc2giPgogICAgPHBhdGggZD0iTSAyLDQxIHYgNiBoIDQyIHYgLTYgaCAtMTAuNSBsIC0zLC0zIGggLTE1IGwgLTMsMyB6IiAvPgogICAgPHJlY3Qgd2lkdGg9IjM2IiBoZWlnaHQ9IjIwIiB4PSI1IiB5PSI1MCIgLz4KICAgIDxyZWN0IHdpZHRoPSIzNiIgaGVpZ2h0PSI0MiIgeD0iNSIgeT0iNTAiIHJ4PSI0IiByeT0iNCIgLz4KICA8L2c+CgogIDxnIGNsYXNzPSJ6b29tIj4KICAgIDxjaXJjbGUgcj0iMTEuNSIgY3g9IjE2IiBjeT0iMTA4IiAvPgogICAgPGNpcmNsZSByPSI0LjMiIGN4PSIxNiIgY3k9IjEwOCIgY2xhc3M9ImNlbnRlciIgLz4KICAgIDxwYXRoIGQ9Im0gMjgsMTA4IGgzIiAvPgogICAgPHBhdGggZD0ibSAxLDEwOCBoMyIgLz4KICAgIDxwYXRoIGQ9Im0gMTYsMTIwIHYzIiAvPgogICAgPHBhdGggZD0ibSAxNiw5MyB2MyIgLz4KICA8L2c+CgogIDxnIGNsYXNzPSJ6b29tIj4KICAgIDxjaXJjbGUgcj0iMTUiIGN4PSI0OCIgY3k9IjEwOCIgLz4KICAgIDxwYXRoIGQ9Im0gNDgsMTAxLjYgdjEyLjgiIC8+CiAgICA8cGF0aCBkPSJtIDQxLjYsMTA4IGgxMi44IiAvPgogIDwvZz4KCiAgPGcgY2xhc3M9Inpvb20iPgogICAgPGNpcmNsZSByPSIxNSIgY3g9IjgwIiBjeT0iMTA4IiAvPgogICAgPHBhdGggZD0ibSA3My42LDEwOCBoMTIuOCIgLz4KICA8L2c+Cjwvc3ZnPgo="};
+window.TAFEL_PYTHON_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAkAAAEALAAAAAABAAEAAAICTAEAOw==", "delete-icon.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjQiIGZpbGw9IiMwNDFFNDkiPjxwYXRoIGQ9Ik0yODAtMTIwcS0zMyAwLTU2LjUtMjMuNVQyMDAtMjAwdi01MjBoLTQwdi04MGgyMDB2LTQwaDI0MHY0MGgyMDB2ODBoLTQwdjUyMHEwIDMzLTIzLjUgNTYuNVQ2ODAtMTIwSDI4MFptNDAwLTYwMEgyODB2NTIwaDQwMHYtNTIwWk0zNjAtMjgwaDgwdi0zNjBoLTgwdjM2MFptMTYwIDBoODB2LTM2MGgtODB2MzYwWk0yODAtNzIwdjUyMC01MjBaIi8+PC9zdmc+", "dropdown-arrow.svg": "data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMi43MSIgaGVpZ2h0PSI4Ljc5IiB2aWV3Qm94PSIwIDAgMTIuNzEgOC43OSI+PHRpdGxlPmRyb3Bkb3duLWFycm93PC90aXRsZT48ZyBvcGFjaXR5PSIwLjEiPjxwYXRoIGQ9Ik0xMi43MSwyLjQ0QTIuNDEsMi40MSwwLDAsMSwxMiw0LjE2TDguMDgsOC4wOGEyLjQ1LDIuNDUsMCwwLDEtMy40NSwwTDAuNzIsNC4xNkEyLjQyLDIuNDIsMCwwLDEsMCwyLjQ0LDIuNDgsMi40OCwwLDAsMSwuNzEuNzFDMSwwLjQ3LDEuNDMsMCw2LjM2LDBTMTEuNzUsMC40NiwxMiwuNzFBMi40NCwyLjQ0LDAsMCwxLDEyLjcxLDIuNDRaIiBmaWxsPSIjMjMxZjIwIi8+PC9nPjxwYXRoIGQ9Ik02LjM2LDcuNzlhMS40MywxLjQzLDAsMCwxLTEtLjQyTDEuNDIsMy40NWExLjQ0LDEuNDQsMCwwLDEsMC0yYzAuNTYtLjU2LDkuMzEtMC41Niw5Ljg3LDBhMS40NCwxLjQ0LDAsMCwxLDAsMkw3LjM3LDcuMzdBMS40MywxLjQzLDAsMCwxLDYuMzYsNy43OVoiIGZpbGw9IiNmZmYiLz48L3N2Zz4=", "foldout-icon.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgLTk2MCA5NjAgOTYwIiB3aWR0aD0iMjQiIGZpbGw9IiMwNDFFNDkiPjxwYXRoIGQ9Ik00ODAtMzYwIDI4MC01NjBoNDAwTDQ4MC0zNjBaIi8+PC9zdmc+", "pilcrow.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAA+CAYAAABQmvmRAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAAHYcAAB2HAY/l8WUAAAAYdEVYdFNvZnR3YXJlAHBhaW50Lm5ldCA0LjEuNv1OCegAAANjSURBVGhD7Zrdiw1hHMd3rXdrI6RtwwVWsrlAqZVw5aV150Jpb5Tc4Er5F4QQSV7CIhFJcoFEebmwKCU3UgiFC8r7+/p8z/M72mfOnHPmOGfGTJ1PfS525vd75ruzZ2eeec401KlTA/r6+pqwFTtwAS43u3AJLsS52I5jcIC1loXaFpyBK7DbNlcGjY04DTfhVfyAv81i5PfL7/gC7+NtvInX8BLewAf4HD/iL8yPq742i1EeihV0Nl5GDZQ0r3GkxSkNhUNwK/7A/8Ez7LQ4paFwMJ5T1z+gX1Afma+5n3y+YKkT8A17cSM2W5zSUKiPgc5sOfQReYj7cQ3Ox/E4FPULH8Mg+mfU/mZcpA0B7mCjRYkGDbOw1Fn4jAdxurWEwv4eFQeYZ7u1f6bb5NFru6ND00XXG8o9nGKlJaEu/sA0TMJiV4O72GKlZaE2kcDrXF8Bn7DdyiJBfSKBj7q+AnqsJDLqca0eNQ/8yPUVsNhKIkNPIoHfuz6PnzjaSiJDT7yBKdb1Mexi/8ZKKoK+2AMPx7DAj62kIuiLPbDucJotBXlpJRVBXyKf4Seuz0P392j39X7Qk0jgk67PQ3PTZVYSGXoSCbze9RWg+XDkpwZBfSKBJ2N+tt8f3a5XW1kkqI8/sKDpiustQFeQVRhp+kddYoE7sdj0Umf/OE7EksHZn1hgXd525dqLo7N9HnXGJ+BAa/8L25IJLGjU89yF3BDl0WXvFeoJeAfqyXot3sIg8QQWNOtWfSQ3TO2IL3AeBtGCxtPccNUTf2DBQMOwG69j2O07KskE7g+DjsOluBnPoB6dtIagRY+3mH/ED7ueJx84DA40CPVXGIFaGxuFJzBIOgKHwcEPuQweqQ58wGXwSHXgfS6DR6oD73UZPFIdeI/L4JHqwLtdBo9UB97pMnikOvB2l8Ej1YG3uQweqQ68xWXwSHVgzTWC1M9wzeDgmfsMZ+4qkbnrcObudJmbS2Rutpa5+XDmnjgy90wX+uW47db+OW6Th74aruzL8WrQwVCvvxxGvWoQRCtIWnvT6wVhq0laNT2FHTZkfHCQqXjaDlotGkOrn602fG1h4A0Ydkar5R122WFqAwOuzA0dH/p2dqwdrnoYrA01M9PSlBa5a+VZ1IsketulyQ5Xp45PQ8Mfso+5zQ0eDnMAAAAASUVORK5CYII=", "quote0.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAkCAQAAABY3hDnAAAABGdBTUEAALGPC/xhBQAAAAJiS0dEAP+Hj8y/AAAACXBIWXMAAAsTAAALEwEAmpwYAAAAB3RJTUUH4gkXExow3xLKIAAAAiJJREFUSMe9ls1LlUEUxge5dCvqhn2YdeVCJEkaSosoLQ2tKBcihEQtQgkiKGoVLVwUBX1gi4K2EYhRGBRRCyGhFi0kCKGF0CJod+m/+LXwvjTn3Jkz46Zn/eNh3nPmed5xLiFaecZjWlyW2MA071ifBs/wB4DDWbb9/ARg3MZ284pCi2zO+LJCy7TFwQmkLpm2I/wW9KMwVmFW2dYZjpqWuYfWhRBYZUlhd9hijGBR0U/YEQL38kNg3+gxRtCuDrHCQBjc19hroWusW4PtAzaGwZo67ZC5sG18FfREDKyIadXpNW3LvBW2w3H0obA9mLi3V4TtqTg4IMATCduuRiJXdT4OVvjsgfcTtnIMr40FM+mBy7QnjE+KoXVa+13KDa9zbGLBo6ctdNQDf1FLGPeJbXTHwRaee+CHVJtyw6O/xMPu2MV3D72VrPKPYnEly9jP21jCuCpCf9VCD6mCnGOOeea5y/HmsdChYl/QM5xWTcEQcdU5K/936vu0Jr07bRoDvPHPTVtTW0t9ojXXGC5HZxxSkVsOiNyHtEI1OuOQunOmtqqjazgxXMxHz3n3eCFJXw9l30Kdc5RUwVu0Ku2Qprz1jecbdyXXN2pEpFk3/xX3+wTaJ0LyIkEPxmKtNavS16keVFKyH405BxqaMcO41+pZ37Yn69FovUXYz4zCnrI92oo1bqulvzT+PpTZwxEGGaGfrcmndomOBn2Mne5/6C/wePZF3qWi9AAAACV0RVh0ZGF0ZTpjcmVhdGUAMjAxOC0wOS0yM1QxOToyNjo0OCswMDowMBjAoqIAAAAldEVYdGRhdGU6bW9kaWZ5ADIwMTgtMDktMjNUMTk6MjY6NDgrMDA6MDBpnRoeAAAAAElFTkSuQmCC", "quote1.png": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACwAAAAkCAQAAABY3hDnAAAAAmJLR0QA/4ePzL8AAAAJcEhZcwAACxMAAAsTAQCanBgAAAAHdElNRQffBQoVHjaJ96CTAAACc0lEQVRIx7WWz0tUURTHv28wHadMGquZfmCFlpUwElJT0gzpGBQhSrgoiIQ2QUF/QIuCIIsKEtoHUtQiimgVPGjTwn5QVJAIGbVQ0U21i+lF3xYz87z3ee89r0VndQ983vede849517gP5mnOsxgK+oRIMAM5r3f7k+ZRgcaESDAAua8sg1r5V2qNs8LbLWKruYYdbvGHSawSLMNG2U7OW2kz0XBHO02YNjbtJU+rYJJPnEIf2G7JpvgOF22exEt0G23NeEugX7MBgBIAMgLJ6ebGxVvvUDvxeaacFlAc+hWvIxAZ3CgJizbSdaF6yaRHuKKuMIpLAvXCyK9Bc0V4R8x0HS4nhXpMv5UhN/EQBdb/ysmxSy3AAnAm8SogDaA4XCZxZgonK7l+AZ8J/odgeLdwYPYQ471HHEc+vdcF+m+o5xz8EVtbDKFAkrYBOAXgBOK0gcc8WYioSSRRx+2V+kS1F/v8V7b93BGiWCKG4QdD0T3ZznHrENBcT/hm5BLdRYHrs5bjqzi+d5PZ7xJ7Ffcd44m4k6tGF1CIvQJfdgV8ZCyforPQiL60RauX+CVPYJ27TD1C/Fm+VahR1xn+r4CPqwMbofwZYV+xpV28Jh2V3cIsiWtGj128KD1cjTRu7SkXbGDvZqskAbmNFnfmgYOa7LP2eKULUbmifl5wxRHNXCCWefQOqvRU9xmBnv48R9kO/kyEm2bCVvDm5Gx53OVVbSZFyP0hHFE8fiSaXrJXjL2LpnD45aS8WrkQdXnLNipOI/GCrpWachb9hRU6Sb6IX2P7lcRB6t13RfrEstXO/KQjCb5iOfZGPN2TPC6vDPgL0FuY1v91jVtAAAAAElFTkSuQmCC", "resize-handle.svg": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGhlaWdodD0iOCIgdmlld0JveD0iMCAwIDggOCIgd2lkdGg9IjgiIGZpbGw9IiMwNDFFNDkiIHN0cm9rZT0iIzAwMCI+CjxnPjxsaW5lIHgxPSIyLjY3IiB5MT0iNyIgeDI9IjciIHkyPSIyLjY3Ij48L2xpbmU+PGxpbmUgeDE9IjUuMzMiIHkxPSI3IiB4Mj0iNyIgeTI9IjUuMzMiPjwvbGluZT48L2c+Cjwvc3ZnPgo=", "sprites.svg": "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB2ZXJzaW9uPSIxLjEiIHdpZHRoPSI5NnB4IiBoZWlnaHQ9IjEyNHB4Ij4KICA8c3R5bGUgdHlwZT0idGV4dC9jc3MiPgojYmFja2dyb3VuZCB7CiAgZmlsbDogbm9uZTsKfQouYXJyb3dzIHsKICBmaWxsOiAjMDAwOwogIHN0cm9rZTogbm9uZTsKfQouc2VsZWN0ZWQ+LmFycm93cyB7CiAgZmlsbDogI2ZmZjsKfQouY2hlY2ttYXJrIHsKICBmaWxsOiAjMDAwOwogIGZvbnQtZmFtaWx5OiBzYW5zLXNlcmlmOwogIGZvbnQtc2l6ZTogMTBwdDsKICB0ZXh0LWFuY2hvcjogbWlkZGxlOwp9Ci50cmFzaCB7CiAgZmlsbDogIzg4ODsKfQouem9vbSB7CiAgZmlsbDogbm9uZTsKICBzdHJva2U6ICM4ODg7CiAgc3Ryb2tlLXdpZHRoOiAyOwogIHN0cm9rZS1saW5lY2FwOiByb3VuZDsKfQouem9vbT4uY2VudGVyIHsKICBmaWxsOiAjODg4OwogIHN0cm9rZS13aWR0aDogMDsKfQogIDwvc3R5bGU+CiAgPHJlY3QgaWQ9ImJhY2tncm91bmQiIHdpZHRoPSI5NiIgaGVpZ2h0PSIxMjQiIHg9IjAiIHk9IjAiIC8+CgogIDxnPgogICAgPHBhdGggY2xhc3M9ImFycm93cyIgZD0iTSAxMywxLjUgMTMsMTQuNSAxLjc0LDggeiIgLz4KICAgIDxwYXRoIGNsYXNzPSJhcnJvd3MiIGQ9Ik0gMTcuNSwzIDMwLjUsMyAyNCwxNC4yNiB6IiAvPgogICAgPHBhdGggY2xhc3M9ImFycm93cyIgZD0iTSAzNSwxLjUgMzUsMTQuNSA0Ni4yNiw4IHoiIC8+CiAgPC9nPgogIDxnIGNsYXNzPSJzZWxlY3RlZCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCwgMTYpIj4KICAgIDxwYXRoIGNsYXNzPSJhcnJvd3MiIGQ9Ik0gMTMsMS41IDEzLDE0LjUgMS43NCw4IHoiIC8+CiAgICA8cGF0aCBjbGFzcz0iYXJyb3dzIiBkPSJNIDE3LjUsMyAzMC41LDMgMjQsMTQuMjYgeiIgLz4KICAgIDxwYXRoIGNsYXNzPSJhcnJvd3MiIGQ9Ik0gMzUsMS41IDM1LDE0LjUgNDYuMjYsOCB6IiAvPgogIDwvZz4KCiAgPHRleHQgY2xhc3M9ImNoZWNrbWFyayIgeD0iNTUuNSIgeT0iMjgiPiYjMTAwMDM7PC90ZXh0PgoKICA8ZyBjbGFzcz0idHJhc2giPgogICAgPHBhdGggZD0iTSAyLDQxIHYgNiBoIDQyIHYgLTYgaCAtMTAuNSBsIC0zLC0zIGggLTE1IGwgLTMsMyB6IiAvPgogICAgPHJlY3Qgd2lkdGg9IjM2IiBoZWlnaHQ9IjIwIiB4PSI1IiB5PSI1MCIgLz4KICAgIDxyZWN0IHdpZHRoPSIzNiIgaGVpZ2h0PSI0MiIgeD0iNSIgeT0iNTAiIHJ4PSI0IiByeT0iNCIgLz4KICA8L2c+CgogIDxnIGNsYXNzPSJ6b29tIj4KICAgIDxjaXJjbGUgcj0iMTEuNSIgY3g9IjE2IiBjeT0iMTA4IiAvPgogICAgPGNpcmNsZSByPSI0LjMiIGN4PSIxNiIgY3k9IjEwOCIgY2xhc3M9ImNlbnRlciIgLz4KICAgIDxwYXRoIGQ9Im0gMjgsMTA4IGgzIiAvPgogICAgPHBhdGggZD0ibSAxLDEwOCBoMyIgLz4KICAgIDxwYXRoIGQ9Im0gMTYsMTIwIHYzIiAvPgogICAgPHBhdGggZD0ibSAxNiw5MyB2MyIgLz4KICA8L2c+CgogIDxnIGNsYXNzPSJ6b29tIj4KICAgIDxjaXJjbGUgcj0iMTUiIGN4PSI0OCIgY3k9IjEwOCIgLz4KICAgIDxwYXRoIGQ9Im0gNDgsMTAxLjYgdjEyLjgiIC8+CiAgICA8cGF0aCBkPSJtIDQxLjYsMTA4IGgxMi44IiAvPgogIDwvZz4KCiAgPGcgY2xhc3M9Inpvb20iPgogICAgPGNpcmNsZSByPSIxNSIgY3g9IjgwIiBjeT0iMTA4IiAvPgogICAgPHBhdGggZD0ibSA3My42LDEwOCBoMTIuOCIgLz4KICA8L2c+Cjwvc3ZnPgo="};
 ;
-/* ===== Buch: ventures_kern/static/js/oop-game-core.js ===== */
+/* ===== Buch: app/ventures_kern/static/js/oop-game-core.js ===== */
 /* OOPventure – reine Logik ohne DOM (im Browser und in Node testbar).
  *
  * Die Engine liefert pro Testfall einen Startzustand und eine Liste von Events.
@@ -702,7 +702,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
 }));
 
 ;
-/* ===== Buch: ventures_kern/static/js/abspiel-symbole.js ===== */
+/* ===== Buch: app/ventures_kern/static/js/abspiel-symbole.js ===== */
 /* Symbole der Abspiel-Knoepfe (.ov-steuerung: Anfang, Schritt zurueck, Abspielen/Anhalten, Schritt weiter, Ende) als SVG.
  *
  * Bisher standen dort Schriftzeichen (⏮ |⏴ ▶ ⏸ ⏵| ⏭). iOS zeigt ⏮, ⏸ und ⏭ als bunte Emojis mit grauem Kasten,
@@ -743,7 +743,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
 }());
 
 ;
-/* ===== Buch: ventures_kern/static/js/python-editor-core.js ===== */
+/* ===== Buch: app/ventures_kern/static/js/python-editor-core.js ===== */
 /* Python-Editor – reine Logik ohne DOM (im Browser und in Node testbar).
  *
  * Platzhalter: Bausteine aus der Palette bringen Luecken mit, z. B.
@@ -1244,7 +1244,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
 }));
 
 ;
-/* ===== Buch: ventures_kern/static/js/python-editor.js ===== */
+/* ===== Buch: app/ventures_kern/static/js/python-editor.js ===== */
 (function () {
   const keywords = new Set([
     'False', 'None', 'True', 'and', 'as', 'assert', 'break', 'class', 'continue',
@@ -2360,7 +2360,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
   document.querySelectorAll('[data-python-editor]:not([data-python-editor="manual"])').forEach(setupEditor);
 }());
 ;
-/* ===== Buch: codeventure/static/js/cv-python.js ===== */
+/* ===== Buch: app/codeventure/static/js/cv-python.js ===== */
 /* ProgVenture – Verbindung zum Python-Worker: laden, ausfuehren, bei Endlosschleifen neu starten. */
 (function () {
   'use strict';
@@ -2433,7 +2433,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
 }());
 
 ;
-/* ===== Buch: codeventure/static/js/cv-turtle-core.js ===== */
+/* ===== Buch: app/codeventure/static/js/cv-turtle-core.js ===== */
 /* ProgVenture – Turtle ohne DOM (im Browser und in Node testbar).
  *
  * - Mini-Interpreter fuer Mockup und Vorschau beim Ordnen: versteht einen kleinen Ausschnitt
@@ -2966,7 +2966,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
 }));
 
 ;
-/* ===== Buch: codeventure/static/js/cv-mock-grafik.js ===== */
+/* ===== Buch: app/codeventure/static/js/cv-mock-grafik.js ===== */
 /* ProgVenture-Mockup – Grafiken als SVG-Text und die Fake-Waren des Shops.
  *
  * Avatar-Ebenen sind 64x64 und schauen nach rechts. Fuer den Blick nach links
@@ -3629,7 +3629,7 @@ window.PYED_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///
 }(typeof self !== 'undefined' ? self : this));
 
 ;
-/* ===== Buch: codeventure/static/vendor/blockly/blockly_compressed.js ===== */
+/* ===== Buch: app/codeventure/static/vendor/blockly/blockly_compressed.js ===== */
 // Do not edit this file; automatically generated.
 
 /* eslint-disable */
@@ -5430,7 +5430,7 @@ return $.__chunk_blockly;
 //# sourceMappingURL=blockly_compressed.js.map
 
 ;
-/* ===== Buch: codeventure/static/vendor/blockly/msg/de.js ===== */
+/* ===== Buch: app/codeventure/static/vendor/blockly/msg/de.js ===== */
 /* eslint-disable */
 ;(function(root, factory) {
   if (typeof define === 'function' && define.amd) { // AMD
@@ -6156,7 +6156,7 @@ return Blockly.Msg;
 }));
 
 ;
-/* ===== Buch: codeventure/static/js/cv-blockcode-core.js ===== */
+/* ===== Buch: app/codeventure/static/js/cv-blockcode-core.js ===== */
 /* ProgVenture – Blockmodus: Python-Code <-> Bloecke (Blockly-JSON), ohne DOM und ohne Blockly.
  *
  * Gespeichert, ausgefuehrt und geprueft wird immer Python. Die Bloecke sind nur eine andere Sicht:
@@ -7233,7 +7233,7 @@ return Blockly.Msg;
 }));
 
 ;
-/* ===== Buch: codeventure/static/js/cv-blockeditor.js ===== */
+/* ===== Buch: app/codeventure/static/js/cv-blockeditor.js ===== */
 /* ProgVenture – Blockeditor (Blockly) mit derselben Schnittstelle wie der Texteditor (python-editor.js):
  * getCode, setCode, markLine, markRunLine. Gespeichert und ausgefuehrt wird Python: Die Bloecke kommen aus dem
  * Code und werden zu Code (cv-blockcode-core.js). Darum baut jeder Wechsel (Beschriftung, Palette, Sprache)

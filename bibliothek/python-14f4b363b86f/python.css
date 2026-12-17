@@ -1,5 +1,5 @@
-/* pyeditor.css – GEBAUT von Python_Editor/bauen.py, nicht von Hand aendern. */
-/* ===== Buch: ventures_kern/static/css/basis.css (auf .pyed beschraenkt) ===== */
+/* python.css – von tafelbild aus dem Interaktiven Lehrbuch zusammengesetzt, nicht von Hand aendern. */
+/* ===== Buch: app/ventures_kern/static/css/basis.css (auf .pyed beschraenkt) ===== */
 .pyed *, .pyed *::before, .pyed *::after {box-sizing: border-box; margin: 0; padding: 0;}
 .pyed {font-family: 'Segoe UI', system-ui, sans-serif; background: #f7f8fa; color: #1a1a2e; line-height: 1.6;}
 .pyed a {color: #4a90d9; text-decoration: none;}
@@ -7,7 +7,7 @@
 .pyed .data-table {width: 100%; border-collapse: collapse;}
 .pyed .data-table th, .pyed .data-table td {padding: calc(.6 * var(--pr)) calc(.75 * var(--pr)); border-bottom: calc(1 * var(--pp)) solid #eee; text-align: left;}
 .pyed .data-table th {background: #f8f9fa; font-weight: 600;}
-/* ===== Buch: ventures_kern/static/css/editor.css (auf .pyed beschraenkt) ===== */
+/* ===== Buch: app/ventures_kern/static/css/editor.css (auf .pyed beschraenkt) ===== */
 .pyed .python-editor {display: grid; gap: calc(.85 * var(--pr));}
 .pyed .python-editor-toolbar {display: flex; align-items: center; gap: calc(.6 * var(--pr)); flex-wrap: wrap;}
 .pyed .python-code-shell {position: relative; min-height: calc(360 * var(--pp)); border: calc(1 * var(--pp)) solid #cbd5e1; border-radius: calc(8 * var(--pp));
@@ -65,7 +65,7 @@
   border: calc(1 * var(--pp)) solid #334155; background: rgba(15,23,42,.85); color: #cbd5e1;}
 .pyed .python-falt-leiste button:hover {background: #1e293b; color: #fff;}
 .pyed .python-line.gedaempft {opacity: .42;}
-/* ===== Buch: ventures_kern/static/css/ventures.css (auf .pyed beschraenkt) ===== */
+/* ===== Buch: app/ventures_kern/static/css/ventures.css (auf .pyed beschraenkt) ===== */
 .pyed {--ov-gruen: #7f9a0f;
   --ov-gruen-dunkel: #5d7209;
   --ov-gruen-hell: #e7efc6;
@@ -1217,7 +1217,7 @@
 .pyed .rg-alpha {--rg-farbe: #dc2626; --rg-hell: #fee2e2;}
 .pyed .rg-beta {--rg-farbe: #eab308; --rg-hell: #fef9c3;}
 .pyed .rg-release {--rg-farbe: #16a34a; --rg-hell: #dcfce7;}
-/* ===== Buch: codeventure/static/css/codeventure.css (auf .pyed beschraenkt) ===== */
+/* ===== Buch: app/codeventure/static/css/codeventure.css (auf .pyed beschraenkt) ===== */
 .pyed [hidden] {display: none !important;}
 .pyed .cv-mock-leiste {display: flex; align-items: center; gap: calc(1 * var(--pr)); flex-wrap: wrap; padding: calc(.4 * var(--pr)) calc(1.25 * var(--pr));
   background: repeating-linear-gradient(-45deg, #2b2f3a, #2b2f3a calc(12 * var(--pp)), #323745 calc(12 * var(--pp)), #323745 calc(24 * var(--pp))); color: #fff;
@@ -1751,6 +1751,8 @@
 .pyed .cv-stunde-module select {width: auto;}
 .pyed .cv-stunde-liste {list-style: none; padding: 0; margin: 0; display: grid; gap: calc(.3 * var(--pr));}
 .pyed .cv-stunde-liste li.ist-laufend {font-weight: 600;}
+.pyed .cv-stunde-liste li.ist-in-arbeit {background: #fef3c7; border-radius: calc(6 * var(--pp)); padding: calc(.15 * var(--pr)) calc(.3 * var(--pr));}
+.pyed .cv-stunde-bearbeiten-hinweis {margin: 0; padding: calc(.4 * var(--pr)) calc(.7 * var(--pr)); border-radius: calc(8 * var(--pp)); background: #fef3c7; border: calc(1 * var(--pp)) solid #f59e0b; font-weight: 600;}
 .pyed .cv-stunde-loeschen {margin-left: calc(.4 * var(--pr)); font-size: calc(.8 * var(--pr)); padding: calc(.1 * var(--pr)) calc(.5 * var(--pr)); border-radius: calc(6 * var(--pp)); border: calc(1 * var(--pp)) solid var(--ov-rand); background: #fff; cursor: pointer;}
 .pyed .cvu-ansichten {display: flex; flex-wrap: wrap; gap: calc(.3 * var(--pr)) calc(.6 * var(--pr)); align-items: center; margin: calc(.9 * var(--pr)) 0 0; font-size: calc(.9 * var(--pr));}
 .pyed .cvu-ansichten a {padding: calc(.2 * var(--pr)) calc(.7 * var(--pr)); border-radius: calc(999 * var(--pp)); border: calc(1 * var(--pp)) solid var(--ov-rand); text-decoration: none;}
@@ -1852,15 +1854,31 @@
 .pyed .cv-ansicht-karte input {justify-self: start;}
 .pyed .cv-ansicht-bild {width: calc(130 * var(--pp)); height: auto; display: block;}
 .pyed .cv-ansicht-wahl .cv-legende-text {flex-basis: 100%;}
-.pyed #cv-stunde-form {display: grid; gap: calc(.8 * var(--pr)); justify-items: start;}
+.pyed #cv-stunde-form {scroll-margin-top: calc(5 * var(--pr)); display: grid; gap: calc(.8 * var(--pr)); justify-items: start;}
 .pyed #cv-stunde-form > * {max-width: 100%;}
 .pyed #cv-stunde-form > label {display: flex; gap: calc(.4 * var(--pr)); align-items: center; font-weight: 400;}
 .pyed .cv-stunde-module td label {display: inline-flex; gap: calc(.3 * var(--pr)); align-items: center; white-space: nowrap;}
 .pyed .cv-ansicht-karte span {text-align: center; font-size: calc(.85 * var(--pr));}
-/* ===== eigen: Python_Editor/layout.css ===== */
-/* Folie "pyeditor": Die Code-Spalte des Buchs fuellt die Folie. Alle px/rem des Buchs laufen ueber --pp/--pr
-   (folie.js setzt sie nach der Foliengroesse), so waechst der Editor wie ein Bild mit dem Fenster.
-   Was hier steht, ersetzt die @media-Regeln des Buchs (die gelten fuer ganze Seiten, nicht fuer eine Folie). */
+.pyed .cv-lk-vormerk {position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: calc(.6 * var(--pr)) calc(1 * var(--pr)); align-items: center;
+  background: #eef4ff; border: calc(1 * var(--pp)) solid #b9cdf2; border-radius: calc(.5 * var(--pr)); padding: calc(.5 * var(--pr)) calc(.8 * var(--pr)); margin: calc(.5 * var(--pr)) 0;}
+.pyed .cv-lk-vormerk select {font-size: calc(16 * var(--pp)); padding: calc(.25 * var(--pr)) calc(.4 * var(--pr));}
+.pyed .cv-lk-vormerk-meldung {color: #a33;}
+.pyed .cv-lk-schritt {position: relative;}
+.pyed .cv-lk-pin {position: absolute; right: calc(.3 * var(--pr)); top: calc(.3 * var(--pr)); min-width: calc(2.2 * var(--pr)); min-height: calc(2.2 * var(--pr)); border: calc(1 * var(--pp)) solid #c9c9c9;
+  border-radius: 50%; background: #fff; opacity: .55; cursor: pointer; font-size: calc(1 * var(--pr));}
+.pyed .cv-lk-pin:hover, .pyed .cv-lk-pin.ist-an {opacity: 1;}
+.pyed .cv-lk-pin.ist-an {background: #ffe9a8; border-color: #d4a017;}
+.pyed .cv-stunde-besprechen {margin: calc(.3 * var(--pr)) 0 calc(.3 * var(--pr)) calc(1 * var(--pr)); font-size: .95em;}
+.pyed .cv-wunsch {display: flex; flex-wrap: wrap; gap: calc(.4 * var(--pr)) calc(.6 * var(--pr)); align-items: center; margin: calc(.2 * var(--pr)) 0 calc(.8 * var(--pr)); font-size: .9em; color: #555;}
+.pyed .cv-wunsch-knopf {min-height: calc(2.2 * var(--pr)); padding: calc(.2 * var(--pr)) calc(.7 * var(--pr)); border: calc(1 * var(--pp)) solid #b9cdf2; border-radius: calc(1 * var(--pr)); background: #f4f8ff; cursor: pointer; font-size: calc(16 * var(--pp));}
+.pyed .cv-wunsch-ok {color: #2a7a2a;}
+.pyed .cv-wunsch-fehler {color: #a33;}
+.pyed .cv-lk-wunsch {margin: calc(.3 * var(--pr)) 0; font-size: .95em;}
+/* ===== eigen: tafelbild folien/python.css ===== */
+/* Python-Folie (art "python"): Die Code-Spalte des Buchs fuellt die Folie. Alle px/rem des Buchs laufen ueber --pp/--pr
+   (python.js setzt sie nach der Foliengroesse), so waechst der Editor wie ein Bild mit dem Fenster.
+   Was hier steht, ersetzt die @media-Regeln des Buchs (die gelten fuer ganze Seiten, nicht fuer eine Folie).
+   tafelbild haengt diese Datei an die auf .pyed beschraenkten Stile des Buchs (Bibliothek "python", python.css). */
 .block-pyed { display: flex; flex-direction: column; min-height: 0; }
 .pyed {
   --pp: 1px; --pr: 15px;
@@ -1899,4 +1917,7 @@
 .pyed .pyed-variablen { padding: calc(8 * var(--pp)) calc(10 * var(--pp)); overflow: auto; }
 .pyed .pyed-variablen .cv-variablen-tabelle, .pyed .pyed-variablen .ov-inspektor-leer { font-size: calc(16 * var(--pp)); }
 .pyed .pyed-variablen .ov-inspektor-leer { color: #94a3b8; }
+/* Turtle: Ausgabe | Variablen flacher als im Buch (32 %, mindestens 140), der Editor bekommt den Platz. Turtle-Programme
+   geben selten etwas aus; vorher zeigte "Schleifen" #4 (12 Zeilen) auf Beamer 16:9 nur 8 Zeilen (Entscheidung 16.12.2026). */
+.pyed.pyed-mit-welt .ov-shell { height: 20%; min-height: calc(96 * var(--pp)); }
 

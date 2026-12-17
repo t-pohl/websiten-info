@@ -1,11 +1,11 @@
 {
-  "name": "pyeditor",
-  "beschreibung": "Python-Editor des Interaktiven Lehrbuchs (ProgVenture) mit Pyodide, gebaut von Python_Editor/bauen.py",
+  "name": "python",
   "skripte": [
-    "pyeditor_lib.js"
+    "python_lib.js",
+    "python.js"
   ],
   "stile": [
-    "pyeditor.css"
+    "python.css"
   ],
   "dateien": [
     "worker.js",
