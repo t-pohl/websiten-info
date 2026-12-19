@@ -1,5 +1,5 @@
 {
- "version": "afafbc637fd93495",
+ "version": "b6c094bc7c57cf92",
  "dateien": [
   {
    "url": "",
@@ -21,13 +21,13 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/affenpuzzle/",
-   "hash": "418f551379dd290c",
+   "hash": "bd51d07323ae890d",
    "bytes": 62090,
    "art": "seite"
   },
   {
    "url": "10hf/informatisches-problemloesen/minimaler-spannbaum/",
-   "hash": "dc97d0ed0444872f",
+   "hash": "3931a41b4df228a3",
    "bytes": 40440,
    "art": "seite"
   },
@@ -39,7 +39,7 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/schatzkiste/",
-   "hash": "1ba9cdb91b6e0a6a",
+   "hash": "2d0947240a9c811d",
    "bytes": 6494848,
    "art": "seite"
   },
@@ -51,7 +51,7 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/waffenschmiede/",
-   "hash": "95ec8200d109f9af",
+   "hash": "7dbd9f20f8419b1f",
    "bytes": 2933667,
    "art": "seite"
   },
@@ -63,13 +63,13 @@
   },
   {
    "url": "10hf/physical-computing/schleifen/",
-   "hash": "e3dfaeec51c5475b",
+   "hash": "dad2096da75810af",
    "bytes": 13223,
    "art": "seite"
   },
   {
    "url": "10hf/physical-computing/verzweigungen/",
-   "hash": "905eb86a00c0c9b4",
+   "hash": "2b3af8a5edd17146",
    "bytes": 7331,
    "art": "seite"
   },
@@ -105,134 +105,116 @@
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/distinct/",
-   "hash": "8f90c6365fc82129",
+   "hash": "e33ac5f5adb0a9c0",
    "bytes": 72705,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/fremdschluessel/",
-   "hash": "fcd3b841ebb0b5b2",
+   "hash": "a9e0b644392a934b",
    "bytes": 111995,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/merkkarte-ii/",
-   "hash": "c984f67f7f751205",
+   "hash": "3222294a0d63375b",
    "bytes": 100528,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/order-by/",
-   "hash": "efdc1833d3f56c54",
+   "hash": "f44b3cff553482c0",
    "bytes": 52823,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/primaerschluessel/",
-   "hash": "55fea46d0d5df8ae",
+   "hash": "9732793c8748fc34",
    "bytes": 55413,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/rechnen/",
-   "hash": "b1976714bbd0ffb9",
+   "hash": "95b45ce769fa81ac",
    "bytes": 54545,
    "art": "seite"
   },
   {
-   "url": "bibliothek/python-14f4b363b86f/bibliothek.json",
+   "url": "bibliothek/python-5dc0113729fa/bibliothek.json",
    "hash": "ea7fff4ba153e1a0",
    "bytes": 277,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/python-14f4b363b86f/engine.zip",
+   "url": "bibliothek/python-5dc0113729fa/engine.zip",
    "hash": "938e0b5fac211fee",
    "bytes": 26439,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/python-14f4b363b86f/pyodide.asm.js.gz",
+   "url": "bibliothek/python-5dc0113729fa/pyodide.asm.js.gz",
    "hash": "9bac3239fc2259fa",
    "bytes": 235105,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/python-14f4b363b86f/pyodide.asm.wasm.gz",
+   "url": "bibliothek/python-5dc0113729fa/pyodide.asm.wasm.gz",
    "hash": "e73599a37b51f2f5",
    "bytes": 3137210,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/python-14f4b363b86f/pyodide_lock.json.gz",
+   "url": "bibliothek/python-5dc0113729fa/pyodide_lock.json.gz",
    "hash": "1075b323a53a4c25",
    "bytes": 24908,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/python-14f4b363b86f/python.css",
-   "hash": "42b5e1e1e74eaa9a",
-   "bytes": 220165,
+   "url": "bibliothek/python-5dc0113729fa/python.css",
+   "hash": "98d9fddc7d5826ca",
+   "bytes": 220577,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/python-14f4b363b86f/python.js",
+   "url": "bibliothek/python-5dc0113729fa/python.js",
    "hash": "a4fa3cd2105ddaf5",
    "bytes": 33405,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/python-14f4b363b86f/python_lib.js",
+   "url": "bibliothek/python-5dc0113729fa/python_lib.js",
    "hash": "ebf7b9d6bfd7018f",
    "bytes": 963108,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/python-14f4b363b86f/python_stdlib.zip.gz",
+   "url": "bibliothek/python-5dc0113729fa/python_stdlib.zip.gz",
    "hash": "2ef42c8cfac32137",
    "bytes": 2320619,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/python-14f4b363b86f/worker.js",
+   "url": "bibliothek/python-5dc0113729fa/worker.js",
    "hash": "14c109be325588a5",
    "bytes": 17724,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/tafelbild-69d5c95e4672/bibliothek.json",
+   "url": "bibliothek/tafelbild-fd0b3e9e7981/bibliothek.json",
    "hash": "125c82f320a45c2d",
    "bytes": 120,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/tafelbild-69d5c95e4672/tafelbild.css",
-   "hash": "fec0c10f286d40ba",
-   "bytes": 40624,
+   "url": "bibliothek/tafelbild-fd0b3e9e7981/tafelbild.css",
+   "hash": "130e5ae97d0c3c40",
+   "bytes": 40914,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/tafelbild-69d5c95e4672/tafelbild.js",
-   "hash": "8ca19e81d933b45a",
-   "bytes": 245214,
-   "art": "bibliothek"
-  },
-  {
-   "url": "bibliothek/tafelbild-f0877745d65f/bibliothek.json",
-   "hash": "125c82f320a45c2d",
-   "bytes": 120,
-   "art": "bibliothek"
-  },
-  {
-   "url": "bibliothek/tafelbild-f0877745d65f/tafelbild.css",
-   "hash": "fec0c10f286d40ba",
-   "bytes": 40624,
-   "art": "bibliothek"
-  },
-  {
-   "url": "bibliothek/tafelbild-f0877745d65f/tafelbild.js",
-   "hash": "d77395d269a04593",
-   "bytes": 244385,
+   "url": "bibliothek/tafelbild-fd0b3e9e7981/tafelbild.js",
+   "hash": "4fa58071802b5638",
+   "bytes": 254109,
    "art": "bibliothek"
   },
   {

@@ -351,6 +351,9 @@
 .pyed .ov-python-neu-laden {margin-left: calc(.3 * var(--pr)); border: calc(1 * var(--pp)) solid #f87171; background: transparent; color: #fecaca; border-radius: calc(999 * var(--pp)); padding: calc(.1 * var(--pr)) calc(.6 * var(--pr)); cursor: pointer;}
 .pyed .ov-python-status.ist-bereit {color: #86efac;}
 .pyed .ov-python-status.ist-fehler {color: #fca5a5;}
+.pyed .ov-status-echo {display: none; border: calc(1.5 * var(--pp)) solid #fbbf24; background: #fef3c7; color: #78350f; border-radius: calc(999 * var(--pp));
+  font: inherit; font-weight: 700; font-size: calc(.9 * var(--pr)); padding: calc(.3 * var(--pr)) calc(.8 * var(--pr)); cursor: pointer; white-space: nowrap;}
+.pyed .ov-status-echo.ist-fehler {border-color: #f87171; background: #fee2e2; color: #7f1d1d;}
 .pyed .ov-aufgabe-gross-knopf {float: right; position: sticky; top: 0; z-index: 2; margin: 0 0 calc(.3 * var(--pr)) calc(.5 * var(--pr));
   border: calc(1 * var(--pp)) solid var(--ov-rand); border-radius: calc(999 * var(--pp)); background: #fff; color: var(--ov-gruen-dunkel);
   font-weight: 700; font-size: calc(.9 * var(--pr)); line-height: 1.1; padding: calc(.3 * var(--pr)) calc(.6 * var(--pr)); cursor: pointer; box-shadow: 0 calc(1 * var(--pp)) calc(3 * var(--pp)) rgba(0,0,0,.12);}
