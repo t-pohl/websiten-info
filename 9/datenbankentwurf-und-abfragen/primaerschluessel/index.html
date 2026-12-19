@@ -20,9 +20,9 @@
   <meta name="apple-mobile-web-app-title" content="SQL – Der Primärschl">
   <meta name="generator" content="tafelbild (schule/tafelbild_via_claude)">
   <!-- tafelbild-werkzeug: stile geteilt -->
-  <meta name="tafel-bibliothek" content="bibliothek/tafelbild-7e3abc1d401c/">
+  <meta name="tafel-bibliothek" content="bibliothek/tafelbild-bb064c307ca5/">
   <meta name="tafel-bibliothek" content="bibliothek/vorlage-7813435cd043/">
-  <link rel="stylesheet" href="../../../bibliothek/tafelbild-7e3abc1d401c/tafelbild.css">
+  <link rel="stylesheet" href="../../../bibliothek/tafelbild-bb064c307ca5/tafelbild.css">
   <script type="application/json" id="tafelbild-quelle">{"titel": "SQL – Der Primärschlüssel", "folien": [{"art": "sql", "reiter": "SQL", "datenbank": "schule", "tabellen": {"schueler": {"spalten": ["SNR", "Vorname", "Nachname", "Klasse"], "zeilen": [[1, "Mia", "Wagner", "9a"], [2, "Jonas", "Becker", "9b"], [3, "Lea", "Schmidt", "9b"], [4, "Paul", "Fischer", "9a"], [5, "Jan", "Lorenz", "9a"], [6, "Emma", "Hoffmann", "9c"], [7, "Ben", "Schulz", "9b"], [8, "Hanna", "Koch", "9c"], [9, "Elias", "Wolf", "9a"], [10, "Lina", "Braun", "9c"], [11, "Noah", "Zimmermann", "9b"], [12, "Lea", "Schmidt", "9b"], [13, "Finn", "Krüger", "9c"], [14, "Sophie", "Hartmann", "9a"], [15, "Jan", "Lorenz", "9c"], [16, "Ella", "Neumann", "9b"], [17, "Luca", "Werner", "9c"], [18, "Marie", "Schwarz", "9a"]], "typen": {"SNR": "integer", "Vorname": "varchar(30)", "Nachname": "varchar(30)", "Klasse": "varchar(5)"}}, "note": {"spalten": ["SNR", "Fach", "Note"], "zeilen": [[1, "Mathe", 2], [1, "Informatik", 1], [2, "Mathe", 3], [2, "Informatik", 2], [3, "Mathe", 2]], "typen": {"SNR": "integer", "Fach": "varchar(30)", "Note": "integer"}}}, "schluessel": {"schueler": ["SNR"], "note": ["SNR", "Fach"]}, "start": "SELECT *\nFROM schueler", "schritte": [{"teil": "schueler:"}, {"kurz": "Alle", "impuls": "Die Tabelle schueler.", "sql": "SELECT *\nFROM schueler"}, {"kurz": "Sortiert", "impuls": "Alle Namen alphabetisch sortiert. Fällt euch etwas auf?", "sql": "SELECT Vorname, Nachname\nFROM schueler\nORDER BY Nachname, Vorname"}, {"kurz": "DISTINCT", "impuls": "Jeder Name soll nur einmal vorkommen. Was geht dabei verloren?", "sql": "SELECT DISTINCT Vorname, Nachname\nFROM schueler\nORDER BY Nachname, Vorname"}, {"kurz": "Wer ist wer?", "impuls": "Frau Klein trägt eine Note für „Lea Schmidt“ ein. Woran erkennt die Datenbank, welche Lea gemeint ist?", "sql": "SELECT *\nFROM schueler\nORDER BY Nachname, Vorname", "schluessel": ["schueler"]}, {"teil": "note:"}, {"kurz": "Noten", "impuls": "Die Tabelle note. Ist SNR hier auch eindeutig?", "sql": "SELECT *\nFROM note"}]}]}</script>
   <style>
 /* ===== SQL-Folie (art "sql"): links Schema/Schritte/Eingabe, rechts das Ergebnis. Schrift waechst mit dem Fenster. ===== */
@@ -233,7 +233,7 @@ async (block, konfig) => {
 </section>
 </main>
 <!-- tafelbild-werkzeug: skripte geteilt -->
-<script src="../../../bibliothek/tafelbild-7e3abc1d401c/tafelbild.js"></script>
+<script src="../../../bibliothek/tafelbild-bb064c307ca5/tafelbild.js"></script>
 <script>
 /* ===== SQL-Folie (art "sql", tafelbild.py): kleine SQL-Simulation fuers Plenum =====
    Links: Datenbank/Schema, Schritt-Knoepfe (laden eine Abfrage ins Feld, erst vermuten, dann "Ausfuehren"),

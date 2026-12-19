@@ -1,5 +1,5 @@
 {
- "version": "e079cb8077a1a3bd",
+ "version": "949f6276c9b5d6b6",
  "dateien": [
   {
    "url": "",
@@ -21,13 +21,13 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/affenpuzzle/",
-   "hash": "f156dd92cdd6f981",
+   "hash": "3f891409cec81fb3",
    "bytes": 62090,
    "art": "seite"
   },
   {
    "url": "10hf/informatisches-problemloesen/minimaler-spannbaum/",
-   "hash": "6c4ef3770cc9b308",
+   "hash": "554f55154be8a208",
    "bytes": 40440,
    "art": "seite"
   },
@@ -39,7 +39,7 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/schatzkiste/",
-   "hash": "ee1ee80b9e26aa76",
+   "hash": "22b7c7db6078fe26",
    "bytes": 6494848,
    "art": "seite"
   },
@@ -51,7 +51,7 @@
   },
   {
    "url": "10hf/informatisches-problemloesen/waffenschmiede/",
-   "hash": "247f2501421c54dc",
+   "hash": "7642e80f76e78f0c",
    "bytes": 2933667,
    "art": "seite"
   },
@@ -63,13 +63,13 @@
   },
   {
    "url": "10hf/physical-computing/schleifen/",
-   "hash": "c974f633259532c9",
+   "hash": "1bebcea38a720b29",
    "bytes": 13223,
    "art": "seite"
   },
   {
    "url": "10hf/physical-computing/verzweigungen/",
-   "hash": "15a7e461b259eafc",
+   "hash": "c8d9f507a957a01c",
    "bytes": 7331,
    "art": "seite"
   },
@@ -105,37 +105,37 @@
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/distinct/",
-   "hash": "18a5baeab18eaa7d",
+   "hash": "514d07bf55f01919",
    "bytes": 72705,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/fremdschluessel/",
-   "hash": "15bd735da1dbcba2",
+   "hash": "a41577aee43b9848",
    "bytes": 111995,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/merkkarte-ii/",
-   "hash": "ef5d3dc810ce0e81",
+   "hash": "cdf808e81da38ff3",
    "bytes": 100528,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/order-by/",
-   "hash": "1a6364303f554d7a",
+   "hash": "d76698e08eeb4be8",
    "bytes": 52823,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/primaerschluessel/",
-   "hash": "0427c7ff79b0a1da",
+   "hash": "25402125e178877d",
    "bytes": 55413,
    "art": "seite"
   },
   {
    "url": "9/datenbankentwurf-und-abfragen/rechnen/",
-   "hash": "b6c172cffbd4eb48",
+   "hash": "76900ac89e64a8cf",
    "bytes": 54545,
    "art": "seite"
   },
@@ -200,21 +200,21 @@
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/tafelbild-7e3abc1d401c/bibliothek.json",
+   "url": "bibliothek/tafelbild-bb064c307ca5/bibliothek.json",
    "hash": "125c82f320a45c2d",
    "bytes": 120,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/tafelbild-7e3abc1d401c/tafelbild.css",
+   "url": "bibliothek/tafelbild-bb064c307ca5/tafelbild.css",
    "hash": "130e5ae97d0c3c40",
    "bytes": 40914,
    "art": "bibliothek"
   },
   {
-   "url": "bibliothek/tafelbild-7e3abc1d401c/tafelbild.js",
-   "hash": "4129c8a9434d6189",
-   "bytes": 256525,
+   "url": "bibliothek/tafelbild-bb064c307ca5/tafelbild.js",
+   "hash": "1211350504beec9d",
+   "bytes": 264307,
    "art": "bibliothek"
   },
   {
