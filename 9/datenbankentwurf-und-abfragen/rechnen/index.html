@@ -20,9 +20,9 @@
   <meta name="apple-mobile-web-app-title" content="SQL – Rechnen">
   <meta name="generator" content="tafelbild (schule/tafelbild_via_claude)">
   <!-- tafelbild-werkzeug: stile geteilt -->
-  <meta name="tafel-bibliothek" content="bibliothek/tafelbild-87c3caabc168/">
+  <meta name="tafel-bibliothek" content="bibliothek/tafelbild-7e3abc1d401c/">
   <meta name="tafel-bibliothek" content="bibliothek/vorlage-7813435cd043/">
-  <link rel="stylesheet" href="../../../bibliothek/tafelbild-87c3caabc168/tafelbild.css">
+  <link rel="stylesheet" href="../../../bibliothek/tafelbild-7e3abc1d401c/tafelbild.css">
   <script type="application/json" id="tafelbild-quelle">{"titel": "SQL – Rechnen", "folien": [{"art": "sql", "reiter": "SQL", "datenbank": "spieleshop", "tabellen": {"spiel": {"spalten": ["Titel", "Genre", "Jahr", "Preis", "USK"], "zeilen": [["Sternenjäger", "Strategie", 2024, 60, 12], ["Fußballmanager", "Simulation", 2022, 20, 0], ["Schattenburg", "Abenteuer", 2023, 40, 16], ["Turbo Kart", "Rennen", 2024, 30, 0], ["Basketball Pro", "Sport", 2021, 15, 0], ["Urzeitdorf", "Simulation", 2024, 50, 6], ["Stadtjagd", "Action", 2022, 25, 18], ["Eiszeit", "Action", 2023, 20, 12], ["Turmbau", "Simulation", 2023, 10, 0]], "typen": {"Titel": "varchar(40)", "Genre": "varchar(20)", "Jahr": "integer", "Preis": "integer", "USK": "integer"}}}, "start": "SELECT *\nFROM spiel", "schritte": [{"kurz": "Spielalter", "impuls": "Wie alt ist jedes Spiel im Jahr 2026?", "sql": "SELECT Titel, Jahr, 2026 - Jahr\nFROM spiel"}, {"kurz": "AS", "impuls": "Die neue Spalte bekommt einen besseren Namen.", "sql": "SELECT Titel, Jahr, 2026 - Jahr AS Spielalter\nFROM spiel"}, {"kurz": "Sale", "impuls": "Sale: Alle Spiele kosten 20 % weniger.", "sql": "SELECT Titel, Preis, Preis * 0.8 AS Salepreis\nFROM spiel"}, {"kurz": "Teilen", "impuls": "Vier Freunde kaufen ein Spiel zusammen. Wie viel zahlt jeder?", "sql": "SELECT Titel, Preis, Preis / 4 AS ProPerson\nFROM spiel"}, {"kurz": "4.0", "impuls": "Zweiter Versuch: Was ändert sich?", "sql": "SELECT Titel, Preis, Preis / 4.0 AS ProPerson\nFROM spiel"}, {"kurz": "Alter", "impuls": "Geht auch ein kürzerer Name für das Spielalter?", "sql": "SELECT Titel, 2026 - Jahr AS Alter\nFROM spiel", "fehler": true}]}]}</script>
   <style>
 /* ===== SQL-Folie (art "sql"): links Schema/Schritte/Eingabe, rechts das Ergebnis. Schrift waechst mit dem Fenster. ===== */
@@ -233,7 +233,7 @@ async (block, konfig) => {
 </section>
 </main>
 <!-- tafelbild-werkzeug: skripte geteilt -->
-<script src="../../../bibliothek/tafelbild-87c3caabc168/tafelbild.js"></script>
+<script src="../../../bibliothek/tafelbild-7e3abc1d401c/tafelbild.js"></script>
 <script>
 /* ===== SQL-Folie (art "sql", tafelbild.py): kleine SQL-Simulation fuers Plenum =====
    Links: Datenbank/Schema, Schritt-Knoepfe (laden eine Abfrage ins Feld, erst vermuten, dann "Ausfuehren"),
