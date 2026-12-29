@@ -14,6 +14,13 @@
               "beschreibung": "Calliope-Übungsumgebung (basiert auf Open Roberta Lab)",
               "datum": "2026-11-20",
               "art": "programm"
+            },
+            {
+              "id": "trickfilm-kino",
+              "titel": "Trickfilm-Kino",
+              "beschreibung": "Beispielfilme für die 5×5-LEDs des Calliope",
+              "datum": "2027-01-13",
+              "art": "simulation"
             }
           ]
         }

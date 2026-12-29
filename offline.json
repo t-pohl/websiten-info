@@ -1,10 +1,10 @@
 {
- "version": "949f6276c9b5d6b6",
+ "version": "d6419dad7176d60a",
  "dateien": [
   {
    "url": "",
-   "hash": "5caf107041dac01b",
-   "bytes": 2591,
+   "hash": "150129736f82c1da",
+   "bytes": 2592,
    "art": "uebersicht"
   },
   {
@@ -75,20 +75,26 @@
   },
   {
    "url": "7/",
-   "hash": "8d0ac20fc21d535e",
-   "bytes": 1568,
+   "hash": "e61dd0dff796d7a3",
+   "bytes": 1569,
    "art": "uebersicht"
   },
   {
    "url": "7/entwurf-und-blockbasierte-implementierung/",
-   "hash": "90dcfd145e6033ed",
-   "bytes": 1742,
+   "hash": "6974e2d5659909c5",
+   "bytes": 2089,
    "art": "uebersicht"
   },
   {
    "url": "7/entwurf-und-blockbasierte-implementierung/maehroboter-lab/",
    "hash": "700e1f43d9a83536",
    "bytes": 2965413,
+   "art": "seite"
+  },
+  {
+   "url": "7/entwurf-und-blockbasierte-implementierung/trickfilm-kino/",
+   "hash": "fd9296b5dd9c4286",
+   "bytes": 228906,
    "art": "seite"
   },
   {
