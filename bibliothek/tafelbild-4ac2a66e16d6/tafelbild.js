@@ -525,6 +525,255 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   addEventListener('resize', () => { if (an) groesse(); });
 }());
 
+/* --- Eigene Farbe (TafelFarbe): Farbkreis wie in Goodnotes, Fenster mit Farbkreis und Hexcode an einem Knopf der
+       Stiftleiste (stift.js) und die gemerkte eigene Farbe.
+       - Die eigene Farbe gilt ueberall: in jedem Dokument von myNotes und in jedem Tafelbild derselben Site (localStorage;
+         ein zweites offenes Fenster erfaehrt es sofort). Jede Home-Bildschirm-App des iPads hat ihren eigenen Speicher,
+         getrennt von Safari: dort waehlt man sie einmal neu. Jeder Wechsel meldet das Ereignis "tafel-eigene-farbe".
+       - Farbkreis (kreis): aussen der Ring mit dem Farbton (Rot rechts, gegen den Uhrzeiger Gelb, Gruen, Blau), innen
+         die Scheibe mit Saettigung und Helligkeit (oben links weiss, oben rechts die reine Farbe, unten schwarz). Die
+         Scheibe ist das uebliche Quadrat (rechts satter, oben heller), elliptisch auf den Kreis abgebildet: Der Rand
+         des Quadrats liegt genau auf dem Rand der Scheibe, wer ueber den Rand zieht, bekommt also volle Saettigung bzw.
+         Helligkeit. Auch im Fenster "Farbe für ..." der Ordner in myNotes (js/start.js). --- */
+window.TafelFarbe = (function () {
+  'use strict';
+  const SPEICHER = 'tafel-eigene-farbe';
+  const START = '#ff0000';                   // Farbkreis, solange noch nie eine Farbe gewaehlt wurde (kraeftig: dann
+                                             // wirkt auch der Ring sofort; bei Schwarz oder Grau taete er scheinbar nichts)
+
+  // '#abc', 'abc', '#aabbcc', 'AABBCC' -> '#aabbcc'; alles andere -> null
+  function hexLesen(s) {
+    const t = String(s ?? '').trim().replace(/^#/, '').toLowerCase();
+    if (/^[0-9a-f]{3}$/.test(t)) return '#' + [...t].map(c => c + c).join('');
+    return /^[0-9a-f]{6}$/.test(t) ? '#' + t : null;
+  }
+
+  /* --- die gemerkte eigene Farbe --- */
+  const lesen = () => { try { return hexLesen(localStorage.getItem(SPEICHER)); } catch (_) { return null; } };
+  let gemerkt = lesen();
+  function merken(farbe, speichern = true) {  // speichern false: waehrend des Ziehens nur zeigen
+    if (speichern) try { localStorage.setItem(SPEICHER, farbe); } catch (_) { /* privater Modus: nur fuer diese Sitzung */ }
+    if (farbe === gemerkt) return;
+    gemerkt = farbe;
+    document.dispatchEvent(new Event('tafel-eigene-farbe'));
+  }
+  const neuLesen = () => { const f = lesen(); if (f) merken(f, false); };
+  window.addEventListener('storage', e => { if (e.key === SPEICHER) neuLesen(); });   // in einem anderen Fenster gewaehlt
+  window.addEventListener('pageshow', e => { if (e.persisted) neuLesen(); });         // zurueck aus dem Seitenspeicher
+
+  /* --- Farbrechnung: h 0..360, s und v 0..1 --- */
+  const kanal = (h, n) => { const k = (n + h / 60) % 6; return 1 - Math.max(0, Math.min(k, 4 - k, 1)); };   // reine Farbe, 0..1
+  const ton = h => [kanal(h, 5), kanal(h, 3), kanal(h, 1)];
+  const hsvHex = (h, s, v) => '#' + ton(h).map(t => Math.round(255 * v * (1 - s * (1 - t))).toString(16).padStart(2, '0')).join('');
+  function hexHsv(hex) {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    const h = !d ? 0 : max === r ? (g - b) / d : max === g ? 2 + (b - r) / d : 4 + (r - g) / d;
+    return {h: (h * 60 + 360) % 360, s: max ? d / max : 0, v: max, grau: !d};
+  }
+  // Quadrat (Saettigung, Helligkeit) <-> Scheibe (x nach rechts, y nach oben, Radius 1)
+  function zurScheibe(s, v) {
+    const x = 2 * s - 1, y = 2 * v - 1;
+    return [x * Math.sqrt(1 - y * y / 2), y * Math.sqrt(1 - x * x / 2)];
+  }
+  function vonScheibe(x, y) {
+    const r = Math.hypot(x, y);
+    if (r > 1) { x /= r; y /= r; }
+    const w = z => Math.sqrt(Math.max(0, z)), q = x * x - y * y, k = 2 * Math.SQRT2;
+    const auf = z => Math.max(0, Math.min(1, (z + 1) / 2));
+    return [auf((w(2 + q + k * x) - w(2 + q - k * x)) / 2), auf((w(2 - q + k * y) - w(2 - q - k * y)) / 2)];
+  }
+
+  const PX = 260;                            // Aufloesung der Scheibe
+  let tafel = null;                          // je Pixel Saettigung und Helligkeit (haengen nicht vom Farbton ab)
+  function scheibeMalen(ctx, h) {
+    if (!tafel) {
+      tafel = new Float32Array(2 * PX * PX);
+      for (let j = 0, n = 0; j < PX; j++) for (let i = 0; i < PX; i++) {
+        const [s, v] = vonScheibe((2 * i + 1) / PX - 1, 1 - (2 * j + 1) / PX);
+        tafel[n++] = s; tafel[n++] = v;
+      }
+    }
+    const bild = ctx.createImageData(PX, PX), d = bild.data, t = ton(h).map(x => 1 - x);
+    for (let n = 0, p = 0; p < d.length; n += 2, p += 4) {
+      const s = tafel[n], v = 255 * tafel[n + 1];
+      d[p] = v * (1 - s * t[0]); d[p + 1] = v * (1 - s * t[1]); d[p + 2] = v * (1 - s * t[2]); d[p + 3] = 255;
+    }
+    ctx.putImageData(bild, 0, 0);
+  }
+
+  /* Farbkreis. aendern(farbe, fertig): bei jeder Bewegung (fertig false) und beim Loslassen (true).
+     -> {element, setzen(farbe)}; setzen meldet nichts. Bedienung mit Finger, Pencil, Maus und Pfeiltasten (Umschalt: groessere Schritte). */
+  const RING = .904, INNEN = .62;            // Mitte des Rings, Radius der Scheibe (Anteil des Kreises, wie in tinte.css)
+  function kreis({farbe, aendern}) {
+    const el = document.createElement('div');
+    el.className = 'farbrad';
+    el.innerHTML = `<div class="farbrad-ring"></div><canvas class="farbrad-scheibe" width="${PX}" height="${PX}"></canvas>` +
+      '<span class="farbrad-punkt" role="slider" tabindex="0" aria-label="Sättigung und Helligkeit"></span>' +
+      '<span class="farbrad-griff" role="slider" tabindex="0" aria-label="Farbton" aria-valuemin="0" aria-valuemax="359"></span>';
+    const ctx = el.querySelector('canvas').getContext('2d');
+    const punkt = el.querySelector('.farbrad-punkt'), griff = el.querySelector('.farbrad-griff');
+    let {h, s, v} = hexHsv(farbe), hex = farbe, gemalt = null, zieht = null;
+    const lage = (e, x, y) => { e.style.left = 50 + 50 * x + '%'; e.style.top = 50 - 50 * y + '%'; };
+    function zeigen() {
+      if (gemalt !== h) { scheibeMalen(ctx, h); gemalt = h; }
+      const [x, y] = zurScheibe(s, v), w = h * Math.PI / 180;
+      lage(punkt, x * INNEN, y * INNEN);
+      lage(griff, Math.cos(w) * RING, Math.sin(w) * RING);
+      el.style.setProperty('--wahl', hex);
+      griff.setAttribute('aria-valuenow', Math.round(h) % 360);
+      punkt.setAttribute('aria-valuenow', Math.round(100 * s));
+      punkt.setAttribute('aria-valuetext', `Sättigung ${Math.round(100 * s)} %, Helligkeit ${Math.round(100 * v)} %`);
+    }
+    function setzen(neu) {
+      if (neu === hex) return;               // sonst spraenge der Punkt durch das Runden
+      const n = hexHsv(neu);
+      if (!n.grau) h = n.h;                  // Grau hat keinen Farbton: der Ring bleibt stehen
+      s = n.s; v = n.v; hex = neu;
+      zeigen();
+    }
+    function gezogen(fertig) {
+      const alt = hex;
+      hex = hsvHex(h, s, v);
+      zeigen();
+      if (fertig || hex !== alt) aendern(hex, fertig);
+    }
+    function ort(e) {                        // Zeiger relativ zur Mitte, Radius des Kreises = 1, y nach oben
+      const r = el.getBoundingClientRect();
+      return [(e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2];
+    }
+    function ziehen(e) {
+      const [x, y] = ort(e);
+      if (zieht.art === griff) { if (x || y) h = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
+      else [s, v] = vonScheibe(x / INNEN, y / INNEN);
+      gezogen(false);
+    }
+    el.addEventListener('pointerdown', e => {
+      if (zieht || e.button > 0) return;
+      const weit = Math.hypot(...ort(e));
+      zieht = {id: e.pointerId, art: weit > (INNEN + RING) / 2 ? griff : punkt};
+      try { el.setPointerCapture(e.pointerId); } catch (_) { /* nachgestellte Ereignisse (Tests) */ }
+      zieht.art.focus({preventScroll: true});   // nimmt ihn auch dem Hexfeld: die Tastatur geht zu
+      zieht.art.classList.add('zieht');
+      ziehen(e);
+    });
+    el.addEventListener('mousedown', e => e.preventDefault());   // der Fokus bleibt am Griff
+    el.addEventListener('pointermove', e => { if (zieht && e.pointerId === zieht.id) ziehen(e); });
+    const los = e => {
+      if (!zieht || e.pointerId !== zieht.id) return;
+      zieht.art.classList.remove('zieht');
+      zieht = null;
+      gezogen(true);
+    };
+    el.addEventListener('pointerup', los);
+    el.addEventListener('pointercancel', los);
+    el.addEventListener('keydown', e => {
+      const r = {ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1]}[e.key];
+      if (!r || e.ctrlKey || e.altKey || e.metaKey) return;
+      e.preventDefault(); e.stopPropagation();   // sonst blaettern die Pfeiltasten die Seite
+      const k = e.shiftKey ? 5 : 1, auf = z => Math.max(0, Math.min(1, z));
+      if (e.target === griff) h = (h + (r[0] + r[1]) * 2 * k + 360) % 360;
+      else { s = auf(s + r[0] * .02 * k); v = auf(v + r[1] * .02 * k); }
+      gezogen(true);
+    });
+    zeigen();
+    return {element: el, setzen};
+  }
+
+  /* Fenster "Eigene Farbe" unter einem Knopf der Werkzeuge (liegt wie das Plus-Menue in .folien-werkzeuge und schwebt
+     gezoomt mit): Farbkreis und Hexcode, beide ziehen einander mit. Jede Wahl gilt sofort (gemerkt, gewaehlt(farbe));
+     Tipp daneben und Esc schliessen, auf der Seite tut der Tipp sonst nichts.
+     Hexfeld: sechs Zeichen gelten beim Tippen, die Kurzform (drei) erst mit Enter oder beim Verlassen - sonst spraenge
+     die Farbe beim Tippen und Loeschen ueber drei Zeichen. Ungueltiges wird beim Verlassen wieder zur letzten Farbe. */
+  function fenster(knopf, gewaehlt) {
+    const werkzeuge = knopf.closest('.folien-werkzeuge');
+    let feld = null, rad = null, hexFeld = null, farbe = null;   // feld: das Fenster, entsteht beim ersten Oeffnen
+    const offen = () => Boolean(feld && !feld.hidden);
+    const schreiben = () => { hexFeld.value = farbe.slice(1).toUpperCase(); };
+    const zeigen = () => { feld.style.setProperty('--wahl', farbe); };
+    function nehmen(neu, fertig) {
+      farbe = neu;
+      zeigen();
+      merken(neu, fertig);
+      gewaehlt(neu);
+    }
+    function bauen() {
+      farbe = gemerkt || START;
+      feld = document.createElement('div');
+      feld.className = 'farb-fenster'; feld.hidden = true;
+      feld.setAttribute('role', 'dialog'); feld.setAttribute('aria-label', 'Eigene Farbe');
+      feld.innerHTML = '<div class="auswahl-titel">Eigene Farbe</div><label class="farb-hex"><span class="farb-hex-probe"></span>' +
+        '<span>HEX</span><input type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" ' +
+        'enterkeyhint="done" aria-label="Hexcode"></label>';
+      hexFeld = feld.querySelector('input');
+      rad = kreis({farbe, aendern: (neu, fertig) => { nehmen(neu, fertig); schreiben(); }});
+      feld.insertBefore(rad.element, feld.lastElementChild);
+      hexFeld.addEventListener('input', () => {
+        const neu = hexFeld.value.trim().replace(/^#/, '').length === 6 && hexLesen(hexFeld.value);
+        if (neu) { rad.setzen(neu); nehmen(neu, true); }
+      });
+      const fertig = () => {
+        const neu = hexLesen(hexFeld.value);
+        if (neu && neu !== farbe) { rad.setzen(neu); nehmen(neu, true); }
+        schreiben();
+      };
+      hexFeld.addEventListener('blur', fertig);
+      hexFeld.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        fertig();
+        nehmen(farbe, true);                 // Enter nimmt auch die Startfarbe
+        zu(true);
+      });
+      werkzeuge.appendChild(feld);
+    }
+    function lage() {                        // mittig unter dem Knopf, in der Leiste gehalten (Lage in ihren px: auch gezoomt)
+      const w = werkzeuge.getBoundingClientRect(), k = knopf.getBoundingClientRect(), z = w.width / werkzeuge.offsetWidth || 1;
+      const mitte = (k.left + k.width / 2 - w.left) / z, platz = werkzeuge.offsetWidth - feld.offsetWidth;
+      feld.style.left = Math.max(0, Math.min(platz, mitte - feld.offsetWidth / 2)) + 'px';
+      feld.style.top = (k.bottom - w.top) / z + 12 + 'px';
+    }
+    function auf(fokus) {
+      if (!feld) bauen();
+      if (gemerkt) { farbe = gemerkt; rad.setzen(farbe); }
+      schreiben(); zeigen();
+      feld.hidden = false;
+      knopf.setAttribute('aria-expanded', 'true');
+      lage();
+      if (fokus) hexFeld.focus();
+    }
+    function zu(fokus) {
+      if (!offen()) return;
+      if (feld.contains(document.activeElement)) document.activeElement.blur();   // uebernimmt auch ein getipptes Kuerzel
+      feld.hidden = true;
+      knopf.setAttribute('aria-expanded', 'false');
+      if (fokus) knopf.focus();
+    }
+    knopf.setAttribute('aria-haspopup', 'dialog');
+    knopf.setAttribute('aria-expanded', 'false');
+    document.addEventListener('pointerdown', e => {
+      if (!offen() || feld.contains(e.target) || knopf.contains(e.target)) return;
+      zu(false);
+      if (e.target instanceof Element && e.target.matches('.stift-flaeche')) {
+        e.stopPropagation();
+        if (e.pointerType !== 'touch') e.preventDefault();
+      }
+    }, true);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && offen()) { e.preventDefault(); e.stopPropagation(); zu(true); }
+    }, true);
+    document.addEventListener('tafel-folie', () => zu(false));
+    document.addEventListener('tafel-eigene-farbe', () => {   // in einem anderen Fenster gewaehlt
+      if (!offen() || gemerkt === farbe) return;
+      farbe = gemerkt; rad.setzen(farbe); schreiben(); zeigen();
+    });
+    window.addEventListener('resize', () => { if (offen()) lage(); });
+    return {auf, zu, offen};
+  }
+
+  return {eigene: () => gemerkt, hexLesen, kreis, fenster};
+}());
+
 /* --- Stift wie in Goodnotes: auf die Folien schreiben. Eine Eingabeflaeche liegt ueber dem Folienbereich (Reiter
        und Werkzeuge bleiben bedienbar), gemalt wird auf eigenen Flaechen im Streifen (siehe streifenSetzen: auf
        scrollenden Seiten scrollen sie mit); solange der Stift an ist, faengt sie alles ab, nur ein kurzer Tipp auf etwas
@@ -620,6 +869,7 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   const DICKEN = {stift: [3, 5, 9], radierer: [8, 18, 36], marker: [16, 36, 72]};
   const dicke = {stift: 1, radierer: 1, marker: 1};   // gewaehlte Stufe je Werkzeug (0 duenn, 1 mittel, 2 dick)
   let an = false, farbe = FARBEN[0][1], werkzeug = 'stift', strich = null, zeiger = null;
+  let farbeEigen = false;                    // farbe kommt vom Knopf "Eigene Farbe" (nicht von einer der festen Farben)
   let wartet = null;                         // Stift auf Anklickbarem aufgesetzt (siehe pointerdown)
   let W = 1, H = 1;                          // Groesse des Folienbereichs (px); Punkte in "px der Flaeche" beziehen sich darauf
   let BW = 1, BH = 1, ST = 0, zr = 1;        // Streifen: Breite, Hoehe, oben (px im Inhalt des Blatts), Aufloesung
@@ -658,6 +908,31 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     b.style.setProperty('--farbe', wert); b.dataset.farbe = wert;
     palette.appendChild(b);
   });
+  /* Eigene Farbe (farbwahl.js, TafelFarbe): letzter Farbknopf, gefaerbt wie die zuletzt gewaehlte eigene Farbe, als
+     Regenbogen, solange noch nie eine gewaehlt wurde. Ein Tipp nimmt sie; ist sie schon gewaehlt (oder gibt es noch
+     keine), klappt er Farbkreis und Hexcode auf. Was man dort waehlt, gilt sofort und in jedem Dokument und Tafelbild. */
+  const TF = window.TafelFarbe;
+  const eigenKnopf = document.createElement('button');
+  eigenKnopf.type = 'button'; eigenKnopf.className = 'stift-farbe stift-eigen';
+  palette.appendChild(eigenKnopf);
+  const eigenFenster = TF.fenster(eigenKnopf, eigeneNehmen);
+  const markerUnsichtbar = f => werkzeug === 'marker' && f === '#ffffff';
+  function eigeneNehmen(f) {                 // schreiben wollen wie bei den festen Farben; Marker bleibt Marker
+    if (werkzeug === 'radierer' || werkzeug === 'lasso') { werkzeug = 'stift'; abwaehlen(); }
+    farbeEigen = !markerUnsichtbar(f);       // weisser Marker waere unsichtbar: die bisherige Farbe bleibt
+    if (farbeEigen) farbe = f;
+    markieren();
+  }
+  function eigeneTippen() {
+    const f = TF.eigene();
+    if (eigenFenster.offen()) eigenFenster.zu();
+    else if (f && eigenKnopf.getAttribute('aria-pressed') !== 'true' && !markerUnsichtbar(f)) eigeneNehmen(f);
+    else eigenFenster.auf();
+  }
+  document.addEventListener('tafel-eigene-farbe', () => {   // neu gewaehlt, auch in einem anderen Fenster
+    if (farbeEigen && !markerUnsichtbar(TF.eigene())) farbe = TF.eigene();
+    markieren(); leisteSetzen();
+  });
   palette.insertAdjacentHTML('beforeend', '<hr>' + ['dünn', 'mittel', 'dick'].map((name, i) =>
     `<button type="button" class="stift-dicke" data-dicke="${i}" title="${name}" aria-label="${name}">` +
     `<span style="--d:${[5, 9, 15][i]}px"></span></button>`).join(''));
@@ -690,16 +965,23 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
 
   function waehlen(w) {                     // Radierer/Marker/Lasso umschalten; erneut gedrueckt = zurueck zum Stift
     werkzeug = w === 'stift' || werkzeug === w ? 'stift' : w;
-    if (werkzeug === 'marker' && farbe === '#ffffff') farbe = '#facc15';
+    if (markerUnsichtbar(farbe)) { farbe = '#facc15'; farbeEigen = false; }
     if (werkzeug !== 'lasso') abwaehlen();
     markieren();
   }
   function markieren() {
     const ohneFarbe = werkzeug === 'radierer' || werkzeug === 'lasso';
-    palette.querySelectorAll('.stift-farbe').forEach(b => {
-      b.setAttribute('aria-pressed', String(!ohneFarbe && b.dataset.farbe === farbe));
-      b.disabled = werkzeug === 'marker' && b.dataset.farbe === '#ffffff';   // weisser Marker waere unsichtbar
+    palette.querySelectorAll('[data-farbe]').forEach(b => {
+      b.setAttribute('aria-pressed', String(!ohneFarbe && !farbeEigen && b.dataset.farbe === farbe));
+      b.disabled = markerUnsichtbar(b.dataset.farbe);
     });
+    const eigene = TF.eigene();
+    eigenKnopf.classList.toggle('bunt', !eigene);
+    if (eigene) eigenKnopf.style.setProperty('--farbe', eigene);
+    eigenKnopf.setAttribute('aria-pressed', String(!ohneFarbe && farbeEigen));
+    eigenKnopf.title = !eigene ? 'Eigene Farbe wählen'
+      : `Eigene Farbe ${eigene.toUpperCase()}${!ohneFarbe && farbeEigen ? ' (ändern)' : ''}`;
+    eigenKnopf.setAttribute('aria-label', eigenKnopf.title);
     ['stift', 'radierer', 'marker', 'lasso'].forEach(w =>
       palette.querySelector(`[data-werkzeug="${w}"]`).setAttribute('aria-pressed', String(werkzeug === w)));
     palette.querySelector('[data-werkzeug="lineal"]').setAttribute('aria-pressed', String(Boolean(lineal() && lineal().an)));
@@ -720,9 +1002,10 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.dataset.farbe) {                    // Farbe waehlen = schreiben wollen; Marker bleibt Marker
-      farbe = b.dataset.farbe;
+      farbe = b.dataset.farbe; farbeEigen = false;
       if (werkzeug === 'radierer' || werkzeug === 'lasso') { werkzeug = 'stift'; abwaehlen(); }
     }
+    else if (b === eigenKnopf) eigeneTippen();
     else if (b.dataset.dicke) dicke[werkzeug] = Number(b.dataset.dicke);   // gilt fuer das gerade gewaehlte Werkzeug
     else if (['stift', 'radierer', 'marker', 'lasso'].includes(b.dataset.werkzeug)) waehlen(b.dataset.werkzeug);
     else if (b.dataset.werkzeug === 'lineal') linealSchalten();   // Umschalter, kein Werkzeug: Stift/Marker/... bleiben
@@ -1238,7 +1521,7 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
 
   /* Auswahl-Leiste wie in Goodnotes: Unter einer fertigen Lasso-Auswahl (kein Platz: darueber, sonst unten im
      sichtbaren Ausschnitt) steht eine kleine Leiste. Ihr erster Knopf zeigt die Farbe der Auswahl, sind alle Striche
-     gleich gefaerbt, sonst einen Farbkreis; er klappt "Farbe ändern" mit den Stiftfarben auf. Jeder Tipp auf eine Farbe
+     gleich gefaerbt, sonst einen Farbkreis; er klappt "Farbe ändern" mit den Stiftfarben und der eigenen Farbe (wenn gewaehlt) auf. Jeder Tipp auf eine Farbe
      faerbt die ganze Auswahl um (ein Schritt fuers Rueckgaengigmachen), das Feld bleibt offen. Textmarker werden mit
      umgefaerbt, nur nicht weiss (unsichtbar). Ein Tipp daneben oder Esc schliesst das Feld, die Auswahl bleibt; der
      Tipp tut sonst nichts. Der Knopf daneben klappt "Strichdicke ändern" auf (dünn, mittel, dick wie im Stiftmenue):
@@ -1285,7 +1568,9 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
   const farbFeld = Object.assign(document.createElement('div'), {className: 'auswahl-feld auswahl-farben', hidden: true,
     innerHTML: '<div class="auswahl-titel">Farbe ändern</div><div class="auswahl-raster">' + FARBEN.map(([name, wert]) =>
       `<button type="button" data-farbe="${wert}" style="--farbe:${wert}" class="${hell(wert) ? 'hell' : ''}" ` +
-      `title="${name}" aria-label="${name}" aria-pressed="false">${HAKEN}</button>`).join('') + '</div>'});
+      `title="${name}" aria-label="${name}" aria-pressed="false">${HAKEN}</button>`).join('') +
+      `<button type="button" class="auswahl-eigen" aria-pressed="false" hidden>${HAKEN}</button></div>`});   // die eigene Farbe (leisteSetzen)
+  const eigenKreis = farbFeld.querySelector('.auswahl-eigen');
   farbFeld.setAttribute('role', 'group'); farbFeld.setAttribute('aria-label', 'Farbe ändern');
   const DICKE_NAMEN = ['dünn', 'mittel', 'dick'];
   const dickeFeld = Object.assign(document.createElement('div'), {className: 'auswahl-feld auswahl-dicken', hidden: true,
@@ -1553,6 +1838,15 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     farbKnopf.title = eine ? `Farbe: ${name} (ändern)` : 'Mehrere Farben (ändern)';
     farbKnopf.setAttribute('aria-label', farbKnopf.title);
     const nurMarker = strichAuswahl.every(s => s.marker);
+    const eigene = TF.eigene();
+    eigenKreis.hidden = !eigene;
+    if (eigene && eigenKreis.dataset.farbe !== eigene) {
+      eigenKreis.dataset.farbe = eigene;
+      eigenKreis.style.setProperty('--farbe', eigene);
+      eigenKreis.classList.toggle('hell', hell(eigene));
+      eigenKreis.title = `Eigene Farbe ${eigene.toUpperCase()}`;
+      eigenKreis.setAttribute('aria-label', eigenKreis.title);
+    }
     farbFeld.querySelectorAll('[data-farbe]').forEach(b => {
       b.setAttribute('aria-pressed', String(b.dataset.farbe === eine));
       b.disabled = nurMarker && b.dataset.farbe === '#ffffff';    // weisser Textmarker waere unsichtbar
@@ -1612,6 +1906,7 @@ document.querySelectorAll('[data-action="beschreibung"]').forEach(knopf => {
     flaeche.classList.remove('verschiebbar', 'klickbar');
     flaeche.classList.toggle('aktiv', an);
     palette.hidden = !an;
+    if (!an) eigenFenster.zu();
     knopf.setAttribute('aria-pressed', String(an));
     knopf.closest('.stift-gruppe').classList.toggle('offen', an);
     document.querySelector('.folien-kopf').classList.toggle('stift-an', an);   // Leiste ersetzt die Reiter

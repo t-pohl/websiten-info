@@ -357,7 +357,7 @@ window.TAFEL_PYTHON_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAA
         terrain: test.karte.map(z => [...z].map(c => (TERRAIN[c] ? c : 'w')).join('')),
         ziel: test.ziel ? test.ziel.slice() : victory.move_to ? [victory.move_to.x, victory.move_to.y] : null,
         vorlagen: victory.nachbau || [],
-        markierungen: markierungen(settings),
+        markierungen: markierungen(settings).concat(test.markierungen || []),
         nebel: settings.nebel || null,
         schatzkarte: test.schatzkarte || null,
         keine_kollision: Boolean(settings.keine_kollision),
@@ -600,6 +600,8 @@ window.TAFEL_PYTHON_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAA
       for (let dy = -radius; dy <= radius; dy++) {
         for (let dx = -radius; dx <= radius; dx++) ziel.add(`${cx + dx},${cy + dy}`);
       }
+      // Algorithmik ab A3: was der Held mit schaue(...) gesehen hat (welt.blickfelder)
+      (o.gesehen || []).forEach(([x, y]) => ziel.add(`${x},${y}`));
     });
     const sicht = new Set();
     umkreis(jetzt, sicht);
@@ -1252,7 +1254,8 @@ window.TAFEL_PYTHON_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAA
     'if', 'import', 'in', 'is', 'lambda', 'nonlocal', 'not', 'or', 'pass', 'raise',
     'return', 'try', 'while', 'with', 'yield'
   ]);
-  const builtins = new Set(['print', 'range', 'len', 'str', 'int', 'float', 'list', 'dict', 'set', 'sum', 'super']);
+  const builtins = new Set(['print', 'input', 'range', 'len', 'type', 'id', 'str', 'int', 'float', 'bool', 'list', 'tuple', 'dict', 'set', 'sum', 'min', 'max', 'abs',
+    'round', 'sorted', 'ord', 'chr', 'isinstance', 'super']);
   // Platzhalter und Verlauf: python-editor-core.js muss vorher geladen sein.
   const Kern = window.PythonEditorCore;
   const EINGABEN = new WeakSet();   // alle eingerichteten Editoren (Klammern beim Verschieben des Cursors)
@@ -2302,6 +2305,18 @@ window.TAFEL_PYTHON_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAA
       undo: () => blaettern(editor, -1),
       redo: () => blaettern(editor, 1),
       insert: text => insertSnippet(editor, text),
+      /** Zeichen an der Cursorstelle einsetzen, als waeren sie getippt (Zeichenleiste auf dem Tablet, gos.prog). */
+      tippe(text) {
+        const code = codeOf(input);
+        const imEditor = api.caret() !== null;
+        const auswahl = imEditor ? selectionRange(input) : { start: Math.min(Number(input.dataset.caret || code.length), code.length) };
+        input.dataset.aenderung = 'tippen';
+        delete input.dataset.errorLine;
+        delete input.dataset.runLine;
+        const caret = replaceCode(input, auswahl.start, auswahl.end === undefined ? auswahl.start : auswahl.end, text);
+        input.focus();
+        render(editor, { start: caret, end: caret });
+      },
       insertPalette: (text, praefix, springen) => insertFromPalette(editor, text, praefix, springen),
       markLine(line) {
         if (line) input.dataset.errorLine = String(line);
@@ -2350,7 +2365,17 @@ window.TAFEL_PYTHON_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAA
     document.querySelectorAll('.ov-tastenhinweis').forEach(e => { e.textContent = e.textContent.replace('Strg', '⌘'); });
   }
 
-  window.PythonEditor = { setup: setupEditor };
+  /** HTML einer Codestelle in den Farben des Editors - fuer Code ausserhalb des Editors (gos.prog: Hefte, Auftraege, Shell). */
+  function faerben(code) {
+    let offen = null;
+    return code.split('\n').map(zeile => {
+      const zerlegt = Kern.zeileZerlegen(zeile, offen);
+      offen = zerlegt.offen;
+      return zerlegt.teile.map(t => (t.art === 'kommentar' ? `<span class="tok-comment">${escapeHtml(t.text)}</span>` : highlightCode(t.text))).join('');
+    }).join('\n');
+  }
+
+  window.PythonEditor = { setup: setupEditor, faerben };
   // Ein einziger Listener fuer alle Editoren (vorher kam bei jedem setup einer dazu)
   document.addEventListener('selectionchange', () => {
     const aktiv = document.activeElement;
@@ -2360,7 +2385,7 @@ window.TAFEL_PYTHON_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAA
   document.querySelectorAll('[data-python-editor]:not([data-python-editor="manual"])').forEach(setupEditor);
 }());
 ;
-/* ===== Buch: app/codeventure/static/js/cv-python.js ===== */
+/* ===== Buch: app/ventures_kern/static/js/cv-python.js ===== */
 /* ProgVenture – Verbindung zum Python-Worker: laden, ausfuehren, bei Endlosschleifen neu starten. */
 (function () {
   'use strict';
@@ -2409,8 +2434,18 @@ window.TAFEL_PYTHON_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAA
       this.worker.postMessage({ typ: 'init', pyodideUrl: this.urls.pyodide, engineUrl: this.urls.engine });
     }
 
-    /** Ergebnis von codeventure.fuehre_aus. Laeuft das Programm zu lange, wird der Worker neu gestartet. */
-    async fuehreAus(code, tests, anforderungen = null, schritte = false) {
+    /** Ergebnis von codeventure.fuehre_aus. Laeuft das Programm zu lange, wird der Worker neu gestartet.
+     *  weiteres: {dateien: {'bib.py': code}, typen: true} (gos.prog). */
+    fuehreAus(code, tests, anforderungen = null, schritte = false, weiteres = {}) {
+      return this.sende({ typ: 'run', code, tests, anforderungen, schritte, ...weiteres }, fehler => ({ fehler, tests: [] }));
+    }
+
+    /** Shell-Sitzung (engine sitzung.py), ab Teil ab: {teile: [...], strecken, …} oder {fehler, teile: []}. */
+    sitzung(sitzung, ab = 0) {
+      return this.sende({ typ: 'sitzung', sitzung, ab }, fehler => ({ fehler, teile: [] }));
+    }
+
+    async sende(nachricht, beiAbbruch) {
       await this.bereit;
       const id = this.naechsteId++;
       return new Promise((aufloesen, ablehnen) => {
@@ -2418,13 +2453,10 @@ window.TAFEL_PYTHON_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAA
           this.offen.delete(id);
           this.worker.terminate();
           this.starte();
-          aufloesen({
-            fehler: { zeile: null, text: 'Das Programm läuft zu lange und wurde abgebrochen – vielleicht eine Endlosschleife?' },
-            tests: [],
-          });
+          aufloesen(beiAbbruch({ zeile: null, text: 'Das Programm läuft zu lange und wurde abgebrochen – vielleicht eine Endlosschleife?' }));
         }, ZEITLIMIT_MS);
         this.offen.set(id, { aufloesen, ablehnen, uhr });
-        this.worker.postMessage({ typ: 'run', id, code, tests, anforderungen, schritte });
+        this.worker.postMessage({ ...nachricht, id });
       });
     }
   }
@@ -2433,7 +2465,7 @@ window.TAFEL_PYTHON_MEDIA = {"1x1.gif": "data:image/gif;base64,R0lGODlhAQABAIAAA
 }());
 
 ;
-/* ===== Buch: app/codeventure/static/js/cv-turtle-core.js ===== */
+/* ===== Buch: app/ventures_kern/static/js/cv-turtle-core.js ===== */
 /* ProgVenture – Turtle ohne DOM (im Browser und in Node testbar).
  *
  * - Mini-Interpreter fuer Mockup und Vorschau beim Ordnen: versteht einen kleinen Ausschnitt
@@ -6169,6 +6201,7 @@ return Blockly.Msg;
  * Reihenfolge erhalten. Lose Bloecke (nicht unter dem Start) und deaktivierte Bloecke zaehlen nicht.
  *
  * ctx: {welt, stil: 'python' | 'natuerlich', namen: {englisch: deutsch}}
+ * Druckbilder derselben Bloecke (Leistungsnachweise): blockbild.py - Beschriftungen dort mit aendern (tools/blockbild_faelle.py).
  * Beschriftung: teile(block, ctx) liefert die Teile eines Blocks (Text, Feld, Wert-, Anweisungseingang) -
  * daraus baut cv-blockeditor.js den Blockly-Block und alsHtml die Nur-Lese-Ansicht im Heft.
  */
@@ -6252,7 +6285,7 @@ return Blockly.Msg;
   // In jeder Welt: Ausgabe/Eingabe und eingebaute Funktionen
   const ALLGEMEIN = {
     print: { p: ['wert'], natur: { 0: 'gib eine leere Zeile aus', 1: 'gib aus %1', 2: 'gib aus %1 %2', 3: 'gib aus %1 %2 %3' }, k: 'konsole' },
-    input: { p: ['"frage"'], natur: 'Eingabe mit Frage %1', k: 'konsole', art: 'wert' },
+    input: { p: ['"frage"'], natur: { 0: 'Eingabe', 1: 'Eingabe mit Frage %1' }, k: 'konsole', art: 'wert' },
     int: { p: ['wert'], natur: 'ganze Zahl aus %1', k: 'mathe', art: 'wert' },
     float: { p: ['wert'], natur: 'Kommazahl aus %1', k: 'mathe', art: 'wert' },
     str: { p: ['wert'], natur: 'Text aus %1', k: 'text', art: 'wert' },

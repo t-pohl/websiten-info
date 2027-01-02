@@ -292,6 +292,9 @@ body.laser-an .folien-werkzeuge .folien-neu { position: relative; z-index: 3001;
 .folien-werkzeuge .stift-farbe { flex: none; width: 1.35rem; height: 1.35rem; padding: 0; border-radius: 50%; background: var(--farbe);
   box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
 @media (hover: hover) { .folien-werkzeuge .stift-farbe:hover { background: var(--farbe); transform: scale(1.12); } }
+/* Eigene Farbe (letzter Farbknopf): Regenbogen, solange noch keine gewaehlt ist */
+.folien-werkzeuge .stift-eigen.bunt, .folien-werkzeuge .stift-eigen.bunt:hover {
+  background: conic-gradient(#ef4444, #f97316, #facc15, #22c55e, #06b6d4, #3b82f6, #a855f7, #ec4899, #ef4444); }
 .folien-werkzeuge .stift-farbe[aria-pressed=true] { box-shadow: inset 0 0 0 1px rgba(0,0,0,.25), 0 0 0 3px #f7f8fa, 0 0 0 5px #0f3d4a; }
 .folien-werkzeuge .stift-werkzeug { flex: none; color: #0f3d4a; padding: .2rem; }
 @media (hover: hover) { .folien-werkzeuge .stift-werkzeug:hover { color: #0f3d4a; background: #e3ebee; } }
@@ -383,10 +386,56 @@ body.laser-an .folien-werkzeuge .folien-neu { position: relative; z-index: 3001;
 .auswahl-raster button svg { width: 1.3rem; height: 1.3rem; visibility: hidden; }
 .auswahl-raster button[aria-pressed=true] svg { visibility: visible; }
 .auswahl-raster button:disabled { opacity: .25; cursor: default; transform: none; }
+.auswahl-raster button[hidden] { display: none; }
 .auswahl-dicken .auswahl-raster button { background: #f1f5f7; box-shadow: none; }
 @media (hover: hover) { .auswahl-dicken .auswahl-raster button:hover { transform: none; background: #e3ebee; } }
 .auswahl-dicken .auswahl-raster button[aria-pressed=true] { background: #d3e0e5; box-shadow: inset 0 0 0 2px #0f3d4a; }
 .auswahl-dicken .auswahl-raster span { width: var(--d); height: var(--d); border-radius: 50%; background: var(--farbe, #1b1f24); }
+
+/* --- Eigene Farbe (farbwahl.js, TafelFarbe): Farbkreis (Ring = Farbton, Scheibe = Saettigung und Helligkeit; Masse wie
+       RING und INNEN dort) und das Fenster darum unter dem Knopf der Stiftleiste. --farbrad: Durchmesser,
+       --farbrad-grund: Farbe zwischen Ring und Scheibe (Hintergrund des Wirts) --- */
+.farbrad { position: relative; flex: none; width: var(--farbrad, 13rem); height: var(--farbrad, 13rem); margin: 0 auto; cursor: crosshair;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.farbrad-ring { position: absolute; inset: 3%; border-radius: 50%;
+  background: conic-gradient(from 90deg, #f00, #f0f, #00f, #0ff, #0f0, #ff0, #f00); }
+.farbrad-ring::after { content: ""; position: absolute; inset: 3.8%; border-radius: 50%; background: var(--farbrad-grund, #fff); }
+.farbrad-scheibe { position: absolute; left: 19%; top: 19%; width: 62%; height: 62%;
+  clip-path: circle(calc(50% - .5px)); }   /* border-radius schnitt in WebKit eine Seite gerade ab */
+.farbrad-punkt, .farbrad-griff { position: absolute; box-sizing: border-box; border-radius: 50%; transform: translate(-50%, -50%); }
+.farbrad-punkt { width: 1.5rem; height: 1.5rem; background: var(--wahl); border: 2.5px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0,0,0,.18), 0 1px 4px rgba(0,0,0,.3); }
+.farbrad-griff { width: 1.6rem; height: 1.6rem; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 2px 6px rgba(0,0,0,.35); }
+/* beim Ziehen groesser, damit die Farbe neben dem Finger zu sehen ist */
+.farbrad-punkt.zieht { width: 3.4rem; height: 3.4rem; z-index: 1; }
+.farbrad-punkt:focus-visible, .farbrad-griff:focus-visible { outline: 3px solid #4fe0dc; outline-offset: 2px; }
+.farbrad-punkt.zieht, .farbrad-griff.zieht { outline: none; }
+.farb-fenster { position: absolute; z-index: 3003; box-sizing: border-box; width: 16rem; padding: .7rem .9rem .9rem; background: #fff;
+  color: #0f3d4a; border-radius: 14px; box-shadow: 0 0 0 1px rgba(15, 61, 74, .12), 0 8px 24px rgba(15, 23, 42, .28);
+  touch-action: manipulation; }
+.farb-fenster[hidden] { display: none; }
+.farb-hex { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: .8rem;
+  font: 600 1rem/1.2 system-ui, sans-serif; }
+.farb-hex-probe { width: 1.9rem; height: 1.9rem; border-radius: 50%; background: var(--wahl); box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+/* mindestens 16px: kleiner zoomt Safari (iOS) beim Antippen des Feldes hinein */
+.farb-hex input { width: 6.4rem; box-sizing: border-box; padding: .4rem .6rem; border: 1px solid #cbd5e1; border-radius: 999px;
+  background: #f7f8fa; color: #0f3d4a; text-align: center; font: 500 max(16px, 1rem)/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.farb-hex input:focus { outline: 3px solid #4fe0dc; outline-offset: 1px; }
+
+/* iPad hoch: Die Leiste steht ganz in der Kopfzeile, auch in myNotes (Knoepfe Home, Bild, Minus und Export daneben);
+   sonst verschwaende "Wiederholen" unter dem Stift-Knopf. 900 px: iPad und iPad Air (810 bis 834), 800 px: iPad mini
+   und aeltere (744, 768). Steht hier unten, damit es die Masse oben ueberschreibt. */
+@media (max-width: 900px) {
+  .folien-werkzeuge .stift-werkzeug { padding: .2rem .1rem; }
+  .folien-werkzeuge .stift-dicke { width: 1.55rem; }
+  .stift-palette hr { margin: 0 .05rem; }
+}
+@media (max-width: 800px) {
+  .stift-palette { gap: .04rem; padding: 0 .15rem 0 .25rem; }
+  .folien-werkzeuge .stift-werkzeug { padding: .2rem .05rem; }
+  .folien-werkzeuge .stift-dicke { width: 1.5rem; }
+  .folien-werkzeuge > button { padding-left: .2rem; padding-right: .2rem; }
+}
 
 /* --- PDF-Export (dialog.js, TafelDialog): Knopf rechts neben Plus, Dialog darunter, Schleier ueber den Seiten waehrend
        des Aufnehmens (die Seiten wechseln darunter); im Dialog die Zeile der Handschrift-Erkennung (schrift.js) --- */

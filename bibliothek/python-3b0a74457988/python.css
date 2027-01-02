@@ -171,7 +171,8 @@
 .pyed .ov-canvas-rahmen {width: 100%; overflow: hidden; display: flex; justify-content: center;}
 .pyed #ov-canvas {display: block; border: calc(2 * var(--pp)) solid #3f4a24; border-radius: calc(4 * var(--pp));}
 .pyed .ov-welt-meldung {margin: 0; padding: calc(.4 * var(--pr)) calc(.7 * var(--pr)); border-radius: calc(6 * var(--pp)); background: var(--ov-fehler-hell); color: var(--ov-fehler); font-weight: 600;}
-.pyed .ov-test-tabs {display: flex; border-bottom: calc(2 * var(--pp)) solid var(--ov-rand);}
+.pyed :where(.ov-body) button {font-family: inherit;}
+.pyed .ov-test-tabs {display: flex; flex-wrap: wrap; border-bottom: calc(2 * var(--pp)) solid var(--ov-rand);}
 .pyed .ov-tests-hinweis {margin: calc(.4 * var(--pr)) 0 calc(.3 * var(--pr)); font-size: calc(.85 * var(--pr)); font-weight: 600; color: var(--ov-gruen-dunkel);}
 .pyed .ov-test-tabs button {flex: 1; padding: calc(.45 * var(--pr)) calc(.75 * var(--pr)); background: none; border: 0; border-bottom: calc(3 * var(--pp)) solid transparent;
   font-size: calc(1 * var(--pr)); color: var(--ov-text-leise); cursor: pointer; margin-bottom: calc(-2 * var(--pp));}
@@ -249,7 +250,7 @@
 .pyed .ov-palette-abschnitt:not(.ist-offen) .ov-palette-liste {display: none;}
 .pyed .ov-palette-titel {font-size: calc(.95 * var(--pr)); font-weight: 700; color: var(--ov-gruen-dunkel);}
 .pyed .ov-palette-untertitel {font-size: calc(.78 * var(--pr)); color: var(--ov-text-leise);}
-.pyed .ov-palette-liste {display: grid; gap: calc(.35 * var(--pr)); padding: calc(.6 * var(--pr)); align-content: start; overflow: auto; min-height: 0;}
+.pyed .ov-palette-liste {display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(.35 * var(--pr)); padding: calc(.6 * var(--pr)); align-content: start; overflow: auto; min-height: 0;}
 .pyed .ov-palette-gruppe {font-size: calc(.78 * var(--pr)); font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
   color: var(--ov-text-leise); margin-top: calc(.2 * var(--pr));}
 .pyed .ov-palette-liste button {text-align: left; padding: calc(.3 * var(--pr)) calc(.55 * var(--pr)); background: #fff; border: calc(1 * var(--pp)) solid var(--ov-rand); border-radius: calc(6 * var(--pp));
@@ -579,6 +580,7 @@
 .pyed .ov-ordnen-ablage ul {list-style: none; margin: 0; padding: 0; display: grid; gap: calc(.25 * var(--pr));}
 .pyed .ov-ordnen-ablage li {display: flex; justify-content: space-between; align-items: center; gap: calc(.5 * var(--pr)); color: var(--ov-text-leise);}
 .pyed .ov-heft-info {border: calc(2 * var(--pp)) solid #2f4d7a; border-radius: calc(8 * var(--pp)); padding: calc(.6 * var(--pr)) calc(.9 * var(--pr)); background: #fff;}
+.pyed .ov-heft-info ul, .pyed .ov-heft-info ol, .pyed .ov-heft-schritt > ul:not([class]), .pyed .ov-heft-schritt > ol:not([class]) {padding-left: calc(1.25 * var(--pr));}
 .pyed .ov-heft-diagramme {display: flex; gap: calc(.9 * var(--pr)); flex-wrap: wrap; overflow-x: auto;}
 .pyed .ov-heft-od {border-collapse: collapse; font: calc(.84 * var(--pr))/1.45 Consolas, "Cascadia Code", monospace; background: #fff;}
 .pyed .ov-heft-od th, .pyed .ov-heft-od td {border: calc(1.5 * var(--pp)) solid var(--ov-text); padding: calc(.15 * var(--pr)) calc(.6 * var(--pr)); text-align: left;}
@@ -1202,7 +1204,7 @@
 .pyed .ov-stunde-banner ul {margin: calc(.4 * var(--pr)) 0 0; padding-left: 0; list-style: none; display: grid; gap: calc(.2 * var(--pr));}
 .pyed .ov-stunde-banner li.ist-fertig, .pyed .ov-stunde-banner li.ist-fertig a {color: #2f855a; text-decoration: line-through;}
 .pyed .ov-stunde fieldset {margin: calc(.5 * var(--pr)) 0;}
-.pyed .ov-klassenbild .ov-klassendiagramm {width: 100%;}
+.pyed .ov-klassenbild .ov-klassendiagramm {width: 100%; min-width: 0; overflow-wrap: anywhere;}
 .pyed .ov-klassenbild th small {font-weight: 400; color: var(--ov-text-leise); margin-left: calc(.3 * var(--pr));}
 .pyed .ov-klassenbild-leer {color: var(--ov-text-leise);}
 .pyed .ov-klassenbild {display: flex; flex-direction: column; gap: calc(.6 * var(--pr));}
@@ -1220,6 +1222,20 @@
 .pyed .rg-alpha {--rg-farbe: #dc2626; --rg-hell: #fee2e2;}
 .pyed .rg-beta {--rg-farbe: #eab308; --rg-hell: #fef9c3;}
 .pyed .rg-release {--rg-farbe: #16a34a; --rg-hell: #dcfce7;}
+.pyed .ov-wettbewerb-link {margin: 0 0 calc(.6 * var(--pr)); font-weight: 700;}
+.pyed .ov-heftseite-nav .ov-wettbewerb-link {float: right; margin: 0;}
+.pyed .ov-zu {list-style: none; margin: calc(.5 * var(--pr)) 0; padding: 0; display: grid; gap: calc(.4 * var(--pr));}
+.pyed .ov-zu li {display: grid; grid-template-columns: minmax(calc(10 * var(--pr)), 1fr) auto; gap: calc(.35 * var(--pr)) calc(.9 * var(--pr)); align-items: center; padding: calc(.35 * var(--pr)) calc(.6 * var(--pr)); border: calc(1 * var(--pp)) solid var(--ov-rand); border-radius: calc(8 * var(--pp)); background: #fff;}
+.pyed .ov-zu-wahl {display: flex; flex-wrap: wrap; gap: calc(.3 * var(--pr));}
+.pyed .ov-zu-knopf {min-height: calc(40 * var(--pp)); padding: calc(.2 * var(--pr)) calc(.8 * var(--pr)); border: calc(1 * var(--pp)) solid var(--ov-rand); border-radius: calc(999 * var(--pp)); background: #fff; color: var(--ov-text); font: inherit; font-size: calc(.9 * var(--pr)); cursor: pointer;}
+.pyed .ov-zu-knopf[aria-pressed="true"] {background: var(--ov-gruen); border-color: var(--ov-gruen); color: #fff; font-weight: 700;}
+.pyed .ov-zu-knopf:disabled {cursor: default;}
+.pyed .ov-zu-grund {margin: calc(.5 * var(--pr)) 0 calc(.3 * var(--pr));}
+.pyed .ov-heft-eingabe {width: calc(11 * var(--pr)); min-height: calc(44 * var(--pp)); margin: calc(.4 * var(--pr)) calc(.6 * var(--pr)) calc(.4 * var(--pr)) 0; padding: calc(.3 * var(--pr)) calc(.6 * var(--pr)); border: calc(1 * var(--pp)) solid var(--ov-rand); border-radius: calc(8 * var(--pp)); background: #fff; font: inherit; font-size: calc(16 * var(--pp));}
+.pyed .ov-ft-tabelle {overflow-x: auto; margin: calc(.5 * var(--pr)) 0;}
+.pyed .ov-ft-tabelle table {border-collapse: collapse;}
+.pyed .ov-ft-tabelle th, .pyed .ov-ft-tabelle td {border: calc(1 * var(--pp)) solid var(--ov-rand); padding: calc(.25 * var(--pr)) calc(.5 * var(--pr)); text-align: center;}
+.pyed .ov-ft-tabelle input {width: calc(6 * var(--pr)); min-height: calc(40 * var(--pp)); box-sizing: border-box; border: 0; background: transparent; font: inherit; font-size: calc(16 * var(--pp)); text-align: center;}
 /* ===== Buch: app/codeventure/static/css/codeventure.css (auf .pyed beschraenkt) ===== */
 .pyed [hidden] {display: none !important;}
 .pyed .cv-mock-leiste {display: flex; align-items: center; gap: calc(1 * var(--pr)); flex-wrap: wrap; padding: calc(.4 * var(--pr)) calc(1.25 * var(--pr));
@@ -1265,6 +1281,29 @@
 .pyed .cv-ausgabe .ist-ok {color: #b9f0a0;}
 .pyed .cv-ausgabe .ist-falsch {color: #ffb3a7; background: rgba(255, 120, 100, .14);}
 .pyed .cv-ausgabe-leer {margin: 0; color: #8a9870; font-style: italic; font-family: 'Segoe UI', system-ui, sans-serif; font-size: calc(.85 * var(--pr));}
+.pyed .cv-buehne.ist-fenster {display: block; height: auto; min-height: calc(230 * var(--pp)); max-height: 62vh; overflow: auto; background: #e6ebf3;}
+.pyed .cvf-welt {display: grid; gap: calc(.6 * var(--pr)) calc(.8 * var(--pr)); padding: calc(.7 * var(--pr)); align-items: start;}
+.pyed .cvf-welt.hat-soll {grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);}
+.pyed .cvf-welt h4 {margin: 0 0 calc(.35 * var(--pr)); font-size: calc(.78 * var(--pr)); color: #41506a; font-weight: 700;}
+.pyed .cvf-welt section {min-width: 0;}
+.pyed .cvf-ablauf {grid-column: 1 / -1; list-style: none; display: flex; flex-wrap: wrap; gap: calc(.3 * var(--pr)); margin: 0; padding: 0; font-size: calc(.8 * var(--pr));}
+.pyed .cvf-ablauf li {padding: calc(.15 * var(--pr)) calc(.6 * var(--pr)); border-radius: calc(999 * var(--pp)); background: #fff; border: calc(1 * var(--pp)) solid #c3cede; color: #55627a; overflow-wrap: anywhere;}
+.pyed .cvf-ablauf li.ist-vorbei {background: #dfe7f2;}
+.pyed .cvf-ablauf li.ist-jetzt {background: #1f4e8c; border-color: #1f4e8c; color: #fff; font-weight: 700;}
+.pyed .cvf-fenster {border: calc(1 * var(--pp)) solid #8a99b3; border-radius: calc(9 * var(--pp)); overflow: hidden; background: #f7f9fc; box-shadow: 0 calc(3 * var(--pp)) calc(10 * var(--pp)) rgba(30, 45, 80, .18);}
+.pyed .cvf-titel {display: flex; align-items: center; gap: calc(.35 * var(--pr)); padding: calc(.35 * var(--pr)) calc(.7 * var(--pr)); background: #33476b; color: #fff; font-weight: 700; font-size: calc(.9 * var(--pr));}
+.pyed .cvf-titel span {flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.pyed .cvf-titel i {width: calc(.6 * var(--pr)); height: calc(.6 * var(--pr)); border-radius: 50%; background: rgba(255, 255, 255, .45);}
+.pyed .cvf-inhalt {display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: calc(.55 * var(--pr)); padding: calc(.8 * var(--pr)); min-height: calc(90 * var(--pp)); align-content: start; color: #1c2733; font-size: calc(1.05 * var(--pr));}
+.pyed .cvf-text {max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.35;}
+.pyed .cvf-reihe {display: flex; flex-wrap: wrap; gap: calc(.5 * var(--pr));}
+.pyed .cvf-knopf {font: inherit; font-weight: 600; min-width: calc(44 * var(--pp)); min-height: calc(44 * var(--pp)); padding: calc(.35 * var(--pr)) calc(1 * var(--pr)); border: calc(1 * var(--pp)) solid #8a99b3; border-radius: calc(7 * var(--pp)); background: #fff; color: #1c2733;
+  touch-action: manipulation; overflow-wrap: anywhere;}
+.pyed .cvf-knopf:not(:disabled) {cursor: pointer; box-shadow: 0 calc(2 * var(--pp)) 0 #8a99b3;}
+.pyed .cvf-knopf:not(:disabled):active, .pyed .cvf-knopf.ist-gedrueckt {transform: translateY(calc(2 * var(--pp))); box-shadow: none; outline: calc(3 * var(--pp)) solid #f6ad55;}
+.pyed .cvf-eingabe {font: inherit; font-size: max(calc(16 * var(--pp)), 1em); min-height: calc(44 * var(--pp)); width: calc(16 * var(--pr)); max-width: 100%; box-sizing: border-box; padding: calc(.3 * var(--pr)) calc(.6 * var(--pr)); border: calc(1 * var(--pp)) solid #8a99b3; border-radius: calc(6 * var(--pp)); background: #fff; color: #1c2733;}
+.pyed .cvf-soll .cvf-fenster {opacity: .82; box-shadow: none;}
+.pyed .cvf-leer {padding: calc(1.6 * var(--pr)) calc(.8 * var(--pr)); border: calc(2 * var(--pp)) dashed #a9b6cb; border-radius: calc(9 * var(--pp)); color: #55627a; text-align: center; font-size: calc(.92 * var(--pr));}
 .pyed .cv-welt-svg .cv-zielbild line {stroke: #cdd2c4; stroke-width: 7; stroke-linecap: round; stroke-opacity: .85;}
 .pyed .cv-welt-svg .cv-spur line {stroke-width: 2.5; stroke-linecap: round;}
 .pyed .cv-welt-svg .cv-zielbild circle.cv-ziel-punkt {fill: #cdd2c4; fill-opacity: .6; stroke: #cdd2c4; stroke-width: 3;}
@@ -1415,63 +1454,6 @@
 .pyed .cv-mint-frei {font-size: calc(.85 * var(--pr));}
 .pyed .cv-heft-leiste {display: flex; align-items: center; gap: calc(.8 * var(--pr)); flex-wrap: wrap; margin: calc(.8 * var(--pr)) 0 calc(.5 * var(--pr));}
 .pyed .cv-heft-leiste select {font: inherit; padding: calc(.2 * var(--pr)) calc(.4 * var(--pr));}
-.pyed .cv-heft-alles {font-size: calc(.88 * var(--pr)); display: inline-flex; gap: calc(.3 * var(--pr)); align-items: center;}
-.pyed .cv-heft {max-width: calc(900 * var(--pp)); margin: 0 auto calc(2 * var(--pr));}
-.pyed .cv-heft .ov-heft-rechts {margin-left: auto;}
-.pyed .cv-info-titel {display: block; margin-bottom: calc(.3 * var(--pr)); color: #2f4d7a;}
-.pyed .ov-heft-info ul {padding-left: calc(1.2 * var(--pr)); margin: calc(.3 * var(--pr)) 0;}
-.pyed .ov-heft-info .ov-heft-code {margin: calc(.4 * var(--pr)) 0;}
-.pyed .cv-haltepunkt.ist-wartend {border-left: calc(4 * var(--pp)) solid #d69e2e; background: #fff8e6;}
-.pyed .cv-haltepunkt.ist-frei {opacity: .8;}
-.pyed .cv-haltepunkt-warten {font-weight: 600; color: #8a5a00; margin: calc(.4 * var(--pr)) 0 0;}
-.pyed .ov-heft-mc label code, .pyed .ov-heft-schritt code {background: var(--ov-gruen-zart); border: calc(1 * var(--pp)) solid var(--ov-rand); padding: 0 calc(.25 * var(--pr)); border-radius: calc(4 * var(--pp)); font-size: .92em;}
-.pyed .cv-ordnen {display: flex; gap: calc(1 * var(--pr)); align-items: flex-start; flex-wrap: wrap; margin: calc(.3 * var(--pr)) 0;}
-.pyed .cv-ordnen-liste {list-style: decimal; padding-left: calc(2 * var(--pr)); display: grid; gap: calc(.25 * var(--pr)); min-width: calc(220 * var(--pp));}
-.pyed .cv-ordnen-zeile {background: #fff; border: calc(1 * var(--pp)) solid var(--ov-rand); border-radius: calc(6 * var(--pp)); padding: calc(.15 * var(--pr)) calc(.3 * var(--pr)) calc(.15 * var(--pr)) calc(.55 * var(--pr)); display: flex; justify-content: space-between; align-items: center; gap: calc(.5 * var(--pr));}
-.pyed .cv-ordnen-zeile code {background: none !important; border: 0 !important; font: calc(.9 * var(--pr)) Consolas, 'Cascadia Code', ui-monospace, Menlo, monospace; white-space: pre;}
-.pyed .cv-ordnen-knoepfe {display: inline-flex; gap: calc(.2 * var(--pr));}
-.pyed .cv-ordnen-knoepfe button {width: calc(26 * var(--pp)); height: calc(24 * var(--pp)); border: calc(1 * var(--pp)) solid var(--ov-rand); background: var(--ov-gruen-zart); border-radius: calc(4 * var(--pp)); cursor: pointer; font-size: calc(.7 * var(--pr)); color: var(--ov-gruen-dunkel);}
-.pyed .cv-ordnen-knoepfe button:disabled {opacity: .35; cursor: default;}
-.pyed .cv-ordnen-vorschau {margin: 0; display: grid; justify-items: center; gap: calc(.2 * var(--pr));}
-.pyed .cv-ordnen-vorschau svg {width: calc(200 * var(--pp)); height: calc(150 * var(--pp)); background: #fff; border: calc(1 * var(--pp)) solid var(--ov-rand); border-radius: calc(8 * var(--pp));}
-.pyed .cv-ordnen-vorschau .cv-spur line {stroke: #1f2712; stroke-width: 2.5; stroke-linecap: round;}
-.pyed .cv-ordnen-vorschau .cv-start {fill: var(--ov-gold);}
-.pyed .cv-ordnen-vorschau figcaption {font-size: calc(.78 * var(--pr)); color: var(--ov-text-leise);}
-.pyed .cv-ordnen-zeile[draggable="true"] {cursor: grab;}
-.pyed .cv-ordnen-zeile.ist-gezogen {opacity: .45;}
-.pyed .cv-ordnen-hinweis {font-size: calc(.85 * var(--pr)); color: var(--ov-text-leise); margin: calc(.2 * var(--pr)) 0;}
-.pyed .cv-ordnen-ablage {min-width: calc(200 * var(--pp)); border: calc(1 * var(--pp)) dashed var(--ov-rand); border-radius: calc(8 * var(--pp)); padding: calc(.4 * var(--pr)) calc(.6 * var(--pr)); background: #fbfaf5;}
-.pyed .cv-ordnen-ablage small {display: block; color: var(--ov-text-leise); margin-bottom: calc(.3 * var(--pr));}
-.pyed .cv-ordnen-ablage ul {list-style: none; margin: 0; padding: 0; display: grid; gap: calc(.25 * var(--pr));}
-.pyed .cv-ordnen-ablage li {display: flex; justify-content: space-between; align-items: center; gap: calc(.5 * var(--pr)); text-decoration: line-through; color: var(--ov-text-leise);}
-.pyed .cv-ordnen-ablage li.cv-ordnen-leer {text-decoration: none; font-size: calc(.82 * var(--pr));}
-.pyed .cv-ordnen-ablage button {border: calc(1 * var(--pp)) solid var(--ov-rand); background: var(--ov-gruen-zart); border-radius: calc(4 * var(--pp)); cursor: pointer;}
-.pyed .cv-code-nummern .cv-zn {display: inline-block; width: 2.2ch; margin-right: 1ch; color: var(--ov-text-leise); text-align: right; user-select: none;}
-.pyed .cv-vorhersage-frage {margin: calc(.4 * var(--pr)) 0;}
-.pyed .cv-vorhersage-frage .ov-heft-mc label.ist-richtig {background: #e6f4d9; border-radius: calc(6 * var(--pp));}
-.pyed .cv-vorhersage-frage .ov-heft-mc label.ist-daneben {background: #fdecea; border-radius: calc(6 * var(--pp));}
-.pyed .cv-vorhersage-ergebnis {display: flex; flex-wrap: wrap; gap: calc(1 * var(--pr)); align-items: flex-start; margin: calc(.4 * var(--pr)) 0;}
-.pyed .cv-vorhersage-konsole {margin: 0;}
-.pyed .cv-vorhersage-konsole pre {background: #1f2712; color: #e8f5d0; padding: calc(.5 * var(--pr)) calc(.8 * var(--pr)); border-radius: calc(8 * var(--pp)); min-width: calc(200 * var(--pp)); margin: 0; font: calc(.9 * var(--pr)) Consolas, monospace;}
-.pyed .cv-vorhersage-konsole figcaption {font-size: calc(.78 * var(--pr)); color: var(--ov-text-leise);}
-.pyed .cv-vorhersage-vergleich {flex: 1 1 calc(220 * var(--pp)); margin: 0; font-weight: 600;}
-.pyed .cv-vorhersage-fehler {color: #a3261b; margin: calc(.2 * var(--pr)) 0;}
-.pyed .cv-linie-neu {opacity: 0; animation: cv-linie-erscheint .3s ease forwards;}
-@keyframes cv-linie-erscheint { to { opacity: 1; } }
-.pyed .cv-trace-rahmen {overflow-x: auto; margin: calc(.4 * var(--pr)) 0;}
-.pyed .cv-trace {border-collapse: collapse; font-size: calc(.9 * var(--pr));}
-.pyed .cv-trace th, .pyed .cv-trace td {border: calc(1 * var(--pp)) solid var(--ov-rand); padding: calc(.2 * var(--pr)) calc(.4 * var(--pr)); text-align: left;}
-.pyed .cv-trace th {background: var(--ov-gruen-zart);}
-.pyed .cv-trace td code {white-space: pre;}
-.pyed .cv-trace-nr {color: var(--ov-text-leise); text-align: right !important;}
-.pyed .cv-trace-leer {background: #f2f2ee;}
-.pyed .cv-trace-feld {width: 7em !important;}
-.pyed .cv-tafel td, .pyed .cv-tafel th {text-align: center !important;}
-.pyed .cv-tafel-vorgabe {background: #f2f2ee; font-family: var(--ov-mono, monospace);}
-.pyed .cv-tafel-ausdruck {min-width: 6em;}
-.pyed .cv-tafel-feld {font: inherit; padding: calc(.1 * var(--pr)) calc(.2 * var(--pr)); border: calc(1 * var(--pp)) solid var(--ov-rand); border-radius: calc(4 * var(--pp));}
-.pyed .cv-tafel-feld.ist-ok {border-color: #2f855a; background: #f0fff4;}
-.pyed .cv-tafel-feld.ist-falsch {border-color: #c53030; background: #fff5f5;}
 .pyed .cv-zahl-hinweis {margin: calc(.3 * var(--pr)) calc(.6 * var(--pr)); padding: calc(.35 * var(--pr)) calc(.6 * var(--pr)); border-radius: calc(6 * var(--pp)); font-size: calc(.85 * var(--pr));
   background: #fff7d6; border: calc(1 * var(--pp)) solid #e8c766; color: #5c4400;}
 .pyed .ov-heftseite-nav .cv-merk-link {margin-left: calc(1 * var(--pr));}
@@ -1483,15 +1465,6 @@
 .pyed .cv-heft-vorschau .ov-heft-knoepfe, .pyed .cv-heft-vorschau .cv-ordnen-knoepfe, .pyed .cv-heft-vorschau .ov-heft-rueck, .pyed .cv-heft-vorschau .cv-ordnen-hinweis, .pyed .cv-heft-vorschau .cv-vorhersage-vergleich, .pyed .cv-heft-vorschau .ov-heft-raten, .pyed .cv-heft-vorschau .ov-uebung-lohn, .pyed .cv-heft-vorschau .cv-sz-hinweis {display: none;}
 .pyed .cv-heft-vorschau.ist-loesungen .ov-heft-mc input:checked + span {font-weight: 700; color: #2f855a;}
 .pyed .cv-heft-vorschau.ist-loesungen .ov-heft-mc input:checked + span::after {content: " ✔";}
-.pyed .cv-vorschau-level {display: grid; gap: calc(.6 * var(--pr)); margin: calc(.5 * var(--pr)) 0 0;}
-.pyed .cv-vorschau-teil {border: calc(1 * var(--pp)) solid var(--ov-rand); border-radius: calc(8 * var(--pp)); padding: calc(.5 * var(--pr)) calc(.7 * var(--pr)); background: #fbfbf8;}
-.pyed .cv-vorschau-stufe {display: block; margin-bottom: calc(.2 * var(--pr));}
-.pyed .cv-vorschau-auftrag > :first-child {margin-top: 0;}
-.pyed .cv-vorschau-auftrag > :last-child {margin-bottom: calc(.4 * var(--pr));}
-.pyed .cv-vorschau-code {margin-top: calc(.4 * var(--pr));}
-.pyed .cv-vorschau-code > small {display: block; font-weight: 700; color: var(--ov-text-leise); margin-bottom: calc(.15 * var(--pr));}
-.pyed .cv-vorschau-muster > small {color: #2f855a;}
-.pyed .cv-vorschau-ohne {margin: calc(.4 * var(--pr)) 0 0; font-size: calc(.85 * var(--pr)); font-style: italic; color: var(--ov-text-leise);}
 .pyed .cvu-vorschau {display: flex; flex-wrap: wrap; align-items: center; gap: calc(.2 * var(--pr)) calc(.6 * var(--pr)); margin-top: calc(.45 * var(--pr)); font-size: calc(.8 * var(--pr)); color: var(--ov-text-leise);}
 .pyed .cvu-vorschau a {font-weight: 600;}
 .pyed .cv-heftuebersicht-nav {display: flex; align-items: center; justify-content: space-between; gap: calc(1 * var(--pr));}
@@ -1502,48 +1475,6 @@
 .pyed .cv-eingabe-wert {background: #fff3b0; color: #3d2f00; border-radius: calc(3 * var(--pp)); padding: 0 .25em; outline: calc(1 * var(--pp)) dashed #c9a400;}
 .pyed .cv-ausgabe .ist-eingabezeile::before {content: '⌨ '; opacity: .7;}
 .pyed .cv-eingabe-legende {font-size: calc(.75 * var(--pr)); color: #c9d4b8; margin: calc(.25 * var(--pr)) 0 0;}
-.pyed .cv-probe-liste {display: flex; flex-wrap: wrap; gap: calc(.6 * var(--pr)); margin: calc(.5 * var(--pr)) 0;}
-.pyed .cv-probe {margin: 0; flex: 1 1 calc(260 * var(--pp)); max-width: calc(360 * var(--pp)); border: calc(2 * var(--pp)) solid var(--ov-rand); border-radius: calc(8 * var(--pp)); overflow: hidden; background: #fff;}
-.pyed .cv-probe.ist-ok {border-color: #2f855a;}
-.pyed .cv-probe.ist-falsch {border-color: #c53030;}
-.pyed .cv-probe svg {display: block; width: 100%; height: auto;}
-.pyed .cv-probe figcaption {font-size: calc(.85 * var(--pr)); padding: calc(.3 * var(--pr)) calc(.5 * var(--pr));}
-.pyed .cv-sz {border: calc(1 * var(--pp)) solid var(--ov-rand); border-radius: calc(10 * var(--pp)); background: #fff; overflow: hidden; margin: calc(.4 * var(--pr)) 0;}
-.pyed .cv-sz-reiterleiste {display: flex; flex-wrap: wrap; background: var(--ov-gruen-zart); border-bottom: calc(1 * var(--pp)) solid var(--ov-rand);}
-.pyed .cv-sz-reiter {font: inherit; font-weight: 700; padding: calc(.4 * var(--pr)) calc(.8 * var(--pr)); border: 0; background: transparent; cursor: pointer; color: var(--ov-text-leise);}
-.pyed .cv-sz-reiter.ist-aktiv {background: #fff; color: var(--ov-text); box-shadow: inset 0 calc(-3 * var(--pp)) 0 var(--ov-gruen);}
-.pyed .cv-sz-inhalt {padding: calc(.5 * var(--pr)) calc(.7 * var(--pr)) calc(.6 * var(--pr));}
-.pyed .cv-sz-satz {font-size: calc(1.05 * var(--pr)); margin: calc(.1 * var(--pr)) 0 calc(.3 * var(--pr)); line-height: 2;}
-.pyed .cv-sz-op {color: #6b46c1;}
-.pyed .cv-sz-schalter {font: inherit; font-weight: 700; padding: calc(.1 * var(--pr)) calc(.6 * var(--pr)); border-radius: calc(999 * var(--pp)); cursor: pointer;
-  border: calc(2 * var(--pp)) solid #c53030; background: #fff5f5; color: #9b2c2c;}
-.pyed .cv-sz-schalter.ist-an {border-color: #2f855a; background: #f0fff4; color: #22543d;}
-.pyed .cv-sz-reiter.ist-neu, .pyed .cv-sz-schalter.ist-neu {animation: cv-sz-blinken 1.2s ease-in-out infinite;}
-@keyframes cv-sz-blinken {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(214, 158, 46, 0); }
-  50% { box-shadow: 0 0 0 calc(4 * var(--pp)) rgba(214, 158, 46, .75); background-color: #fffbea; }
-}
-.pyed .cv-sz-aktion {font-weight: 700; color: var(--ov-text-leise); text-decoration: line-through;}
-.pyed .cv-sz-aktion.ist-an {color: #22543d; text-decoration: none;}
-.pyed .cv-sz-code {margin: 0 0 calc(.4 * var(--pr)); font-size: calc(.9 * var(--pr));}
-.pyed .cv-sz-code .ist-wahr {color: #22543d; font-weight: 700;}
-.pyed .cv-sz-code .ist-falsch {color: #9b2c2c; font-weight: 700;}
-.pyed .cv-sz-bild {display: block; width: 100%; max-width: calc(480 * var(--pp)); border-radius: calc(8 * var(--pp)); border: calc(1 * var(--pp)) solid var(--ov-rand);}
-.pyed .cv-sz-hinweis {font-size: calc(.8 * var(--pr)); color: var(--ov-text-leise); margin: calc(.3 * var(--pr)) 0 0;}
-.pyed .cv-zu-titel {display: block; margin-bottom: calc(.2 * var(--pr));}
-.pyed .cv-zu {list-style: none; margin: calc(.4 * var(--pr)) 0; padding: 0; display: grid; gap: calc(.3 * var(--pr));}
-.pyed .cv-zu-zeile {display: grid; grid-template-columns: minmax(calc(12 * var(--pr)), 1fr) auto; gap: calc(.3 * var(--pr)) calc(.8 * var(--pr)); align-items: center;
-  padding: calc(.3 * var(--pr)) calc(.5 * var(--pr)); border: calc(1 * var(--pp)) solid var(--ov-rand); border-radius: calc(8 * var(--pp)); background: #fff;}
-.pyed .cv-zu-zeile.ist-ok {border-color: #2f855a; background: #f0fff4;}
-.pyed .cv-zu-zeile.ist-falsch {border-color: #c53030; background: #fff5f5;}
-.pyed .cv-zu-wahl {display: flex; flex-wrap: wrap; align-items: center; gap: calc(.3 * var(--pr)); justify-content: flex-end;}
-.pyed .cv-zu-gruppe {display: inline-flex; flex-wrap: wrap; gap: calc(.2 * var(--pr));}
-.pyed .cv-zu-pfeil {color: var(--ov-text-leise); font-weight: 700;}
-.pyed .cv-zu-option {font: inherit; font-size: calc(.85 * var(--pr)); padding: calc(.12 * var(--pr)) calc(.55 * var(--pr)); border-radius: calc(999 * var(--pp)); cursor: pointer;
-  border: calc(1 * var(--pp)) solid var(--ov-rand); background: #fff; color: var(--ov-text);}
-.pyed .cv-zu-option:hover:not(:disabled) {border-color: var(--ov-gruen);}
-.pyed .cv-zu-option.ist-gewaehlt {background: var(--ov-gruen); border-color: var(--ov-gruen); color: #fff; font-weight: 700;}
-.pyed .cv-zu-option:disabled {cursor: default;}
 .pyed .cv-module-gross {display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(330 * var(--pp)), 1fr)); gap: calc(.7 * var(--pr)); margin-top: calc(.5 * var(--pr));}
 .pyed .cv-modul-gross {padding: calc(.55 * var(--pr)) calc(.65 * var(--pr)) calc(.65 * var(--pr)); gap: calc(.3 * var(--pr)); align-content: start;}
 .pyed .cv-modul-gross .cv-modul-kopf h3 {font-size: calc(.95 * var(--pr));}
@@ -1570,6 +1501,21 @@
 .pyed .cv-fertig strong {font-size: calc(1.3 * var(--pr));}
 .pyed .cv-fertig .ov-belohnung {font-size: calc(.9 * var(--pr));}
 .pyed a.ov-auftrag-weiter {display: inline-block; text-decoration: none;}
+.pyed .cv-zum-heft {align-self: center; padding: calc(.4 * var(--pr)) calc(.6 * var(--pr)); font-weight: 600;}
+.pyed .hat-frage {position: relative;}
+.pyed .ov-welt.hat-frage {min-height: calc(24 * var(--pr));}
+.pyed .cv-fragen {position: absolute; inset: 0 0 auto; z-index: 9; box-sizing: border-box; display: flex; flex-direction: column; gap: calc(.8 * var(--pr)); width: 100%; max-width: none; min-height: 100%; margin: 0;
+  padding: calc(.7 * var(--pr)) calc(.9 * var(--pr)) calc(1 * var(--pr)); border: calc(2 * var(--pp)) solid var(--ov-gruen); border-radius: calc(8 * var(--pp)); background: #fff; color: var(--ov-text); outline: 0; box-shadow: 0 calc(8 * var(--pp)) calc(24 * var(--pp)) rgba(31,39,18,.22);}
+.pyed .hat-frage > .cv-blockbereich {isolation: isolate;}
+.pyed .cv-fragen[hidden], .pyed .cv-fragen-weiter[hidden], .pyed .cv-frage-knopf[hidden] {display: none;}
+.pyed .ov-spalte-code > .cv-fragen {inset: 0; overflow: auto; border-radius: 0 0 calc(10 * var(--pp)) 0;}
+.pyed .cv-fragen-kopf {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: calc(.4 * var(--pr)) calc(1 * var(--pr)); color: var(--ov-gruen-dunkel); font-size: calc(1.05 * var(--pr));}
+.pyed .cv-fragen-kopf button, .pyed .cv-frage-knopf {min-height: calc(44 * var(--pp)); padding: calc(.3 * var(--pr)) calc(.9 * var(--pr)); border: calc(1.5 * var(--pp)) solid var(--ov-gruen); border-radius: calc(999 * var(--pp)); background: #fff; color: var(--ov-gruen-dunkel); font: inherit; font-size: calc(.95 * var(--pr)); font-weight: 700; cursor: pointer;}
+.pyed .cv-fragen-kopf button:hover, .pyed .cv-frage-knopf:hover {background: var(--ov-gruen-zart);}
+.pyed .cv-frage-knopf {margin-top: calc(.6 * var(--pr));}
+.pyed .cv-fragen .ov-heft-inhalt {max-width: none; padding: 0; gap: calc(.8 * var(--pr));}
+.pyed .cv-fragen .ov-heft-schritt {max-width: none;}
+.pyed .cv-fragen-weiter {display: flex; flex-wrap: wrap; align-items: center; gap: calc(.5 * var(--pr));}
 .pyed a.ov-auftrag-weiter:hover {color: #fff; text-decoration: none;}
 .pyed .cv-raster {background: #2a2333;}
 .pyed .cv-sprachwahl {margin: calc(.6 * var(--pr)) 0 calc(.2 * var(--pr)); font-size: calc(.85 * var(--pr)); display: flex; gap: calc(.3 * var(--pr)); align-items: center; flex-wrap: wrap;}
@@ -1594,10 +1540,6 @@
 .pyed .cv-live-temp {display: inline-flex; align-items: center; gap: calc(.35 * var(--pr));}
 .pyed .cv-live-temp input {width: calc(9 * var(--pr));}
 .pyed .cv-calliope .cv-taste {cursor: pointer;}
-.pyed .ov-heft-knopf.ist-klein {font-size: calc(.8 * var(--pr)); padding: calc(.15 * var(--pr)) calc(.55 * var(--pr)); background: #fff; color: var(--ov-gruen-dunkel); border: calc(1 * var(--pp)) solid var(--ov-rand);}
-.pyed .cv-heft-geschafft {position: fixed; left: 50%; bottom: calc(1.5 * var(--pr)); transform: translateX(-50%); z-index: 70; background: #fff;
-  border: calc(2 * var(--pp)) solid var(--ov-ok, #2f855a); border-radius: calc(12 * var(--pp)); padding: calc(.7 * var(--pr)) calc(1.2 * var(--pr)); box-shadow: 0 calc(10 * var(--pp)) calc(30 * var(--pp)) rgba(0,0,0,.18);
-  display: flex; gap: calc(.7 * var(--pr)); align-items: center; font-size: calc(1.05 * var(--pr));}
 .pyed .cv-klassen-banner {display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(.3 * var(--pr)) calc(1 * var(--pr)); margin: calc(1.6 * var(--pr)) 0 calc(.6 * var(--pr));
   padding: calc(.8 * var(--pr)) calc(1.2 * var(--pr)); border-radius: calc(12 * var(--pp)); color: #fff;}
 .pyed .cv-klassen-banner h2 {margin: 0; font-size: calc(1.9 * var(--pr)); letter-spacing: .02em; color: #fff;}
@@ -1611,9 +1553,6 @@
 .pyed .cv-heft-kachel.ist-erledigt {border: calc(2 * var(--pp)) solid #2f855a;}
 .pyed .cv-heft-kachel.ist-teilweise {border: calc(2 * var(--pp)) dashed #9ae6b4;}
 .pyed .cv-modul-gross.ist-fertig {border-color: #9ae6b4;}
-.pyed .cv-ordnen-bilder {display: flex; flex-wrap: wrap; gap: calc(.8 * var(--pr)); margin: calc(.5 * var(--pr)) 0;}
-.pyed .cv-ordnen-vorschau.ist-fehler {color: #c53030; font-size: calc(.85 * var(--pr)); max-width: calc(16 * var(--pr));}
-.pyed .ov-heft-knopf[data-sperre]:disabled {opacity: .6; cursor: wait;}
 .pyed .cv-buehne:focus {outline: calc(3 * var(--pp)) solid #f6ad55; outline-offset: calc(2 * var(--pp));}
 .pyed .cv-tastatur-start {font-size: calc(1.05 * var(--pr)); font-weight: 700; padding: calc(.45 * var(--pr)) calc(1 * var(--pr));}
 .pyed .cv-tastatur-start.ist-hervor {background: #fff7d6; border: calc(2 * var(--pp)) solid var(--ov-gold, #d69e2e); color: #7a5200;
@@ -1715,7 +1654,6 @@
 .pyed .cvb-inline {--cvb-farbe: #7a8ca6; display: inline-flex; gap: calc(.25 * var(--pr)); align-items: center; background: var(--cvb-farbe); color: #fff; border-radius: calc(5 * var(--pp)); padding: 0 calc(.4 * var(--pr)); font: 600 .85em/1.5 system-ui, sans-serif; vertical-align: baseline;}
 .pyed .cvb-inline.cvb-wert {border-radius: calc(999 * var(--pp));}
 .pyed .cvb-zeile {display: inline-block;}
-.pyed .cv-ordnen-zeile .cvb-block {min-width: 0;}
 .pyed .cv-lk-modus {display: inline-block; font-size: calc(.78 * var(--pr)); background: #fef3c7; color: #78350f; border-radius: calc(5 * var(--pp)); padding: calc(.05 * var(--pr)) calc(.45 * var(--pr)); margin: 0 0 calc(.3 * var(--pr));}
 .pyed .cv-deko-plaetze {margin: calc(.2 * var(--pr)) 0 calc(.8 * var(--pr));}
 .pyed .cv-deko-plaetze p {margin: 0 0 calc(.35 * var(--pr)); font-size: calc(.9 * var(--pr));}
@@ -1765,7 +1703,6 @@
 .pyed .cvk-bild {width: 100%; height: 100%; display: block; color: #2c3320;}
 .pyed .cvu-bild {position: relative; aspect-ratio: 16 / 9; max-width: 100%; background: #fffdf6; border-radius: calc(8 * var(--pp)); padding: calc(.3 * var(--pr));}
 .pyed .cvu-bild .ov-schloss {inset: calc(.2 * var(--pr)) calc(.3 * var(--pr)) auto auto; display: block; font-size: calc(1 * var(--pr));}
-.pyed .cvu-stand .ov-heft-leiste, .pyed .cvu-zeile-stand .ov-heft-leiste {display: block; max-width: none;}
 .pyed .cvu-zeile-stand {display: grid;}
 .pyed .cvu-status {font-size: calc(.8 * var(--pr)); color: var(--ov-text-leise);}
 .pyed .cvu-aktuell .cvu-status {color: #7a5200; font-weight: 700;}
@@ -1872,10 +1809,6 @@
 .pyed .cv-lk-pin:hover, .pyed .cv-lk-pin.ist-an {opacity: 1;}
 .pyed .cv-lk-pin.ist-an {background: #ffe9a8; border-color: #d4a017;}
 .pyed .cv-stunde-besprechen {margin: calc(.3 * var(--pr)) 0 calc(.3 * var(--pr)) calc(1 * var(--pr)); font-size: .95em;}
-.pyed .cv-wunsch {display: flex; flex-wrap: wrap; gap: calc(.4 * var(--pr)) calc(.6 * var(--pr)); align-items: center; margin: calc(.2 * var(--pr)) 0 calc(.8 * var(--pr)); font-size: .9em; color: #555;}
-.pyed .cv-wunsch-knopf {min-height: calc(2.2 * var(--pr)); padding: calc(.2 * var(--pr)) calc(.7 * var(--pr)); border: calc(1 * var(--pp)) solid #b9cdf2; border-radius: calc(1 * var(--pr)); background: #f4f8ff; cursor: pointer; font-size: calc(16 * var(--pp));}
-.pyed .cv-wunsch-ok {color: #2a7a2a;}
-.pyed .cv-wunsch-fehler {color: #a33;}
 .pyed .cv-lk-wunsch {margin: calc(.3 * var(--pr)) 0; font-size: .95em;}
 /* ===== eigen: tafelbild folien/python.css ===== */
 /* Python-Folie (art "python"): Die Code-Spalte des Buchs fuellt die Folie. Alle px/rem des Buchs laufen ueber --pp/--pr
